@@ -27,6 +27,11 @@ a{color:inherit}
 .brand .bs{display:none}
 @media(max-width:520px){.brand .bn{display:none}.brand .bs{display:inline}}
 .ordh{margin:-4px 0 14px}
+.tright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.langsw{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf)}
+.langsw button{font:800 13px Manrope,sans-serif;min-width:42px;min-height:42px;padding:0 8px;border:0;background:none;color:var(--mut);cursor:pointer;letter-spacing:.03em}
+.langsw button+button{border-left:1.5px solid var(--line)}
+.langsw button[aria-pressed=true]{background:var(--head);color:var(--bg)}
 .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .who{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;text-decoration:none;padding:8px 10px;border-radius:12px;color:var(--head)}
 a.who:hover{background:var(--bg2)}
@@ -359,7 +364,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <header class="top">
 <div class="bar0">
 <a class="brand" href="#events" aria-label="Wander &amp; Discover"><svg viewBox="0 0 78 44" aria-hidden="true"><text x="1" y="35" font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" letter-spacing="-4" fill="currentColor">WD</text><path d="M7 42C25 31 45 18 64 11" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round"/><path d="M69 1.5l1.4 5 5.1 1.5-5.1 1.4-1.4 5.1-1.4-5.1-5.1-1.4 5.1-1.5z" fill="var(--acc)"/></svg><span class="bn">Wander &amp; Discover</span><span class="bs">W&amp;D</span></a>
-<nav class="nav" id="nav"></nav>
+<div class="tright"><div class="langsw" id="langsw" role="group" aria-label="Язык"><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="kk" lang="kk">KZ</button><button type="button" data-lang="en" lang="en">EN</button></div><nav class="nav" id="nav"></nav></div>
 </div>
 <div class="hd" id="hd"></div>
 </header>
@@ -391,7 +396,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <section class="wrap" id="vAuth" hidden>
 <div class="authw">
 <form class="card" id="fLogin" novalidate>
-<h2>Вход</h2>
+<h2>Вход в аккаунт</h2>
 <label class="f">Email<input type="email" id="li-email" autocomplete="email" required></label>
 <label class="f">Пароль<input type="password" id="li-pass" autocomplete="current-password" required></label>
 <button class="btn">Войти</button>
@@ -580,6 +585,822 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <footer>Аккаунты, мероприятия и данные о здоровье хранятся только в этом браузере и никуда не отправляются.</footer>
 
 <script>
+/* languages: the page is written in Russian; English and Kazakh are applied on top of the rendered page */
+(()=>{
+const RAW=`Ёлка	Tree	Шырша
+Ёлка-фотозона	Christmas tree photo spot	Шыршалы фотоаймақ
+Автограф-зона	Autograph zone	Қолтаңба аймағы
+Автографы	Autographs	Қолтаңбалар
+Аккаунт	Account	Аккаунт
+Аккаунты и мероприятия хранятся в этом браузере. Пароли сохраняются только в зашифрованном (хешированном) виде.	Accounts and events are stored in this browser. Passwords are saved only in encrypted (hashed) form.	Аккаунттар мен іс-шаралар осы браузерде сақталады. Құпиясөздер тек шифрланған (хэштелген) түрде сақталады.
+Аккаунты, мероприятия и данные о здоровье хранятся только в этом браузере и никуда не отправляются.	Accounts, events and health data are stored only in this browser and are never sent anywhere.	Аккаунттар, іс-шаралар және денсаулық деректері тек осы браузерде сақталады және ешқайда жіберілмейді.
+Актовый зал · 1 этаж	Assembly hall · 1st floor	Мәжіліс залы · 1-қабат
+Аллея грилей	Grill alley	Гриль аллеясы
+Аллея к лаборатории	Alley to the lab	Зертханаға апаратын аллея
+Аллея к полигону	Alley to the test field	Полигонға апаратын аллея
+Аллея к фудкорту	Alley to the food court	Фудкортқа апаратын аллея
+Аллея к шатру	Alley to the tent	Шатырға апаратын аллея
+Аллея мастеров	Craftsmen's alley	Шеберлер аллеясы
+Аллея от проспекта	Alley from the avenue	Даңғылдан келетін аллея
+Ассистент перебрал	The assistant tried	Ассистент тексерді:
+Ассистент сам переставит площадки так, чтобы дойти быстрее всего и успеть к началу событий.	The assistant will reorder the places so you get there fastest and make it to the start of events.	Ассистент алаңдарды өзі ретке келтіреді: жолыңыз ең қысқа болады және іс-шаралардың басталуына үлгересіз.
+Ассистент учитывает первые 8 выбранных площадок.	The assistant uses the first 8 selected places.	Ассистент таңдалған алғашқы 8 алаңды ескереді.
+Астана	Astana	Астана
+Атриум	Atrium	Атриум
+Аудитории 221–245; ещё 353 и 357 на 3 этаже	Rooms 221–245; also 353 and 357 on the 3rd floor	221–245 аудиториялар; 3-қабатта 353 және 357
+Баскетбольная площадка	Basketball court	Баскетбол алаңы
+Баурсаки, пироги, самса	Baursaks, pies, samsa	Бауырсақ, бәліш, самса
+Без лестниц	No stairs	Баспалдақсыз
+Без названия	Untitled	Атауы жоқ
+Без ограничений	No limitations	Шектеусіз
+Безлюдный участок	Deserted section	Адамсыз учаске
+Ближайшее:	Next:	Ең жақыны:
+Больше времени	More time	Көбірек уақыт
+Браузер не поддерживает шифрование паролей. Откройте сайт по адресу https://.	This browser can't encrypt passwords. Open the site via https://.	Браузер құпиясөзді шифрлай алмайды. Сайтты https:// арқылы ашыңыз.
+Брусчатка	Paving stones	Тас төсеме
+Было	Was	Болды
+Быстрый	Fastest	Жылдам
+В	At	Сағ.
+В день события откройте «Пульт дня»: перекрывайте проходы, закрывайте площадки, пишите объявления. Маршруты гостей перестроятся сами.	On event day, open the «Day console»: close passages and places, post announcements. Guests' routes will rebuild automatically.	Іс-шара күні «Күн пультін» ашыңыз: өткелдерді жабыңыз, алаңдарды жабыңыз, хабарландыру жазыңыз. Қонақтардың маршруттары өздігінен қайта құрылады.
+В запасе	Spare time	Қорда
+В мой календарь (.ics)	Add to my calendar (.ics)	Күнтізбеме қосу (.ics)
+В этом месяце	This month	Осы айда
+В этом месяце мероприятий нет.	No events this month.	Осы айда іс-шара жоқ.
+В этот день мероприятий нет.	No events on this day.	Бұл күні іс-шара жоқ.
+Ваш маршрут	Your route	Сіздің маршрутыңыз
+Ваши характеристики	Your details	Сіздің деректеріңіз
+Ваши характеристики уже подставлены из профиля.	Your details are filled in from your profile.	Деректеріңіз профильден алынды.
+Верхняя дорожка	Upper path	Жоғарғы жолақ
+Вес, кг	Weight, kg	Салмақ, кг
+Вестибюль	Lobby	Вестибюль
+Вечерний концерт	Evening concert	Кешкі концерт
+Вечером	Evening	Кешке
+Визит	Visit	Бару
+Визит, мин	Visit, min	Бару, мин
+Возраст	Age	Жас
+Войдите как организатор, чтобы управлять мероприятиями.	Log in as an organizer to manage events.	Іс-шараларды басқару үшін ұйымдастырушы ретінде кіріңіз.
+Войдите, чтобы ваши данные подставлялись в маршрут.	Log in so your details are filled into routes automatically.	Деректеріңіз маршрутқа өзі қойылуы үшін кіріңіз.
+Войдите, чтобы управлять своими мероприятиями.	Log in to manage your events.	Іс-шараларыңызды басқару үшін кіріңіз.
+Войти	Log in	Кіру
+Восточный проход	East passage	Шығыс өткел
+Временно закрыто:	Temporarily closed:	Уақытша жабық:
+Время	Time	Уақыт
+Время закрытия раньше открытия	Closing time is before opening time	Жабылу уақыты ашылудан ерте
+Время на площадках подобрано под лимит	Time at places is fitted to your limit of	Алаңдардағы уақыт лимитке сай бөлінді:
+Время начала убрано	Start time removed	Басталу уақыты алынды
+Время начала:	Start time:	Басталу уақыты:
+Вс	Su	Жс
+Все	All	Барлығы
+Все ваши мероприятия в	All your events are in the	Барлық іс-шараларыңыз мұнда:
+Все мероприятия	All events	Барлық іс-шаралар
+Все мероприятия по датам. Нажмите на день, чтобы увидеть, что в нём проходит, или скачайте событие в свой календарь.	All events by date. Click a day to see what's on, or download an event to your calendar.	Барлық іс-шаралар күн бойынша. Күнді басып, не өтетінін көріңіз немесе іс-шараны күнтізбеңізге жүктеңіз.
+Все площадки соединены со входом	All places are connected to the entrance	Барлық алаң кіреберіспен жалғасқан
+Все проходы и площадки открыты. Если организатор что-то изменит, маршрут перестроится сам.	All passages and places are open. If the organizer changes something, the route will rebuild itself.	Барлық өткелдер мен алаңдар ашық. Ұйымдастырушы бірдеңе өзгертсе, маршрут өздігінен қайта құрылады.
+Всего минут	Total minutes	Барлығы, минут
+Вт	Tu	Сс
+Вход	Entrance	Кіреберіс
+Вход в Актовый зал	Assembly hall entrance	Мәжіліс залына кіру
+Вход в Атриум	Atrium entrance	Атриумға кіру
+Вход в спортзал	Gym entrance	Спортзалға кіру
+Вход в фойе	Foyer entrance	Фойеге кіру
+Вход для организаторов	Organizer login	Ұйымдастырушыларға кіру
+Вход отмечен	Entrance is set	Кіреберіс белгіленді
+Вход с проспекта	Entrance from the avenue	Даңғыл жақтан кіру
+Вход у парковки	Entrance by the parking	Тұрақ жанындағы кіреберіс
+Вход через Атриум	Entrance via the Atrium	Атриум арқылы кіру
+Вы вошли как гость, данные остаются в этом браузере.	You're a guest; your data stays in this browser.	Сіз қонақ ретінде кірдіңіз, деректер осы браузерде қалады.
+Вы идёте медленнее плана (	You're walking slower than planned (	Жоспардан баяу жүріп келесіз (
+Вы организатор	You're an organizer	Сіз ұйымдастырушысыз
+Вы смотрите как организатор. Данные хранятся в вашем аккаунте.	You're viewing as an organizer. Data is stored in your account.	Сіз ұйымдастырушы ретінде қарап отырсыз. Деректер аккаунтыңызда сақталады.
+Выберите мероприятие	Choose an event	Іс-шараны таңдаңыз
+Выберите мероприятие и площадки. Ассистент построит маршрут под ваш темп, здоровье и время.	Choose an event and places. The assistant builds a route for your pace, health and time.	Іс-шара мен алаңдарды таңдаңыз. Ассистент қарқыныңызға, денсаулығыңызға және уақытыңызға сай маршрут құрады.
+Выберите мероприятие, и ассистент построит маршрут под ваш темп, здоровье и время.	Choose an event and the assistant will build a route for your pace, health and time.	Іс-шараны таңдаңыз, ассистент қарқыныңызға, денсаулығыңызға және уақытыңызға сай маршрут құрады.
+Выберите площадки	Choose places	Алаңдарды таңдаңыз
+Выберите площадки, и здесь появится расписание.	Choose places and the schedule will appear here.	Алаңдарды таңдаңыз, кесте осында пайда болады.
+Выберите площадки, чтобы увидеть профиль высот.	Choose places to see the elevation profile.	Биіктік профилін көру үшін алаңдарды таңдаңыз.
+Выбор роли	Choose role	Рөлді таңдау
+Выбранный объект	Selected object	Таңдалған нысан
+Выбрать и двигать	Select and move	Таңдау және жылжыту
+Выйти	Log out	Шығу
+Выпечка	Bakery	Тоқаш
+Высота над уровнем входа, м	Height above the entrance, m	Кіреберіс деңгейінен биіктік, м
+Выставочный зал, павильон 2	Exhibition hall, pavilion 2	Көрме залы, 2-павильон
+Выход	Exit	Шығу
+Главная аллея	Main alley	Басты аллея
+Главная сцена	Main stage	Басты сахна
+Главный вход	Main entrance	Басты кіреберіс
+Город	City	Қала
+Горячие напитки	Hot drinks	Ыстық сусындар
+Гости на колясках не смогут туда попасть.	Wheelchair users won't be able to get there.	Арбадағы қонақтар ол жерге жете алмайды.
+Гости смогут строить по ней личные маршруты.	Guests will be able to build personal routes on it.	Қонақтар ол бойынша жеке маршрут құра алады.
+Гость	Guest	Қонақ
+Гравий, грунт	Gravel, dirt	Қиыршық тас, топырақ
+Гриль	Grill	Гриль
+Громкие чтения и раскраски	Read-alouds and colouring	Дауыстап оқу және бояу
+Даже в лучшем порядке опоздание	Even in the best order you'll be late by	Ең жақсы ретте де кешігу:
+Даже одна площадка не помещается	Not even one place fits	Бір алаң да сыймайды
+Данные подставлены из вашего профиля. Изменения здесь тоже сохраняются в	Data is taken from your profile. Changes here are also saved to your	Деректер профиліңізден алынды. Мұндағы өзгерістер де сақталады:
+Дата	Date	Күні
+Дата не указана	No date	Күні көрсетілмеген
+Демо: на самом деле вы идёте	Demo: you actually walk at	Демо: сіз шын мәнінде жүресіз
+Дети	Kids	Балалар
+Детская зона	Kids' zone	Балалар аймағы
+Детская коляска	Baby stroller	Балалар арбасы
+Детская мастерская	Kids' workshop	Балалар шеберханасы
+Диагональная аллея	Diagonal alley	Диагональ аллея
+Длина, м	Length, m	Ұзындығы, м
+Добавьте хотя бы одну площадку	Add at least one place	Кемінде бір алаң қосыңыз
+Дом культуры, 1 этаж	House of Culture, 1st floor	Мәдениет үйі, 1-қабат
+Домбра	Dombra	Домбыра
+Дорожка	Path	Жолақ
+Дорожка к мастерской	Path to the workshop	Шеберханаға жолақ
+Дорожка к ёлке	Path to the tree	Шыршаға жолақ
+Дорожка от парковки	Path from the parking	Тұрақтан жолақ
+Дорожка у катка	Path by the rink	Мұз айдыны жанындағы жолақ
+Другое	Other	Басқа
+Еда	Food	Тамақ
+Если это неудобно, выберите другой режим выше.	If that's inconvenient, choose another mode above.	Бұл ыңғайсыз болса, жоғарыдан басқа режимді таңдаңыз.
+Есть бордюры без съездов	Curbs without ramps	Пандуссыз жиектастар бар
+Есть объявление	Has an announcement	Хабарландыру бар
+Есть скамейки	Has benches	Орындықтар бар
+Есть ступени	Has steps	Баспалдақ бар
+Ждёте начала:	Waiting for the start:	Басталуын күтудесіз:
+Живая музыка	Live music	Тірі музыка
+Завершить	Finish	Аяқтау
+Закончить прогулку у входа	End the walk at the entrance	Серуенді кіреберісте аяқтау
+Закрытие	Closing	Жабылуы
+Закрытую площадку маршруты обходят. Время начала можно сдвинуть, если расписание поменялось.	Routes avoid closed places. You can shift the start time if the schedule changed.	Маршруттар жабық алаңды айналып өтеді. Кесте өзгерсе, басталу уақытын жылжытуға болады.
+Зал домбры	Dombra hall	Домбыра залы
+Зал новинок	New releases hall	Жаңа кітаптар залы
+Замер скорости каждые 5 минут ходьбы. Черта — расчётный темп	Speed is measured every 5 minutes of walking. The line is the planned pace	Жылдамдық әр 5 минут сайын өлшенеді. Сызық — есептік қарқын
+Заново	Start over	Қайта бастау
+Западная аллея	West alley	Батыс аллея
+Западный проход	West passage	Батыс өткел
+Заполнить примером	Fill with example	Үлгімен толтыру
+Зарегистрироваться	Sign up	Тіркелу
+Зарегистрироваться как организатор	Sign up as an organizer	Ұйымдастырушы ретінде тіркелу
+Зарегистрируйтесь	Sign up	Тіркеліңіз
+Зимний гастрофест	Winter food fest	Қысқы гастрофест
+Идём в том порядке, в котором вы отмечаете площадки. Менять порядок можно стрелками в «Расписании».	We go in the order you tick the places. Change the order with the arrows in the «Schedule».	Алаңдарды қандай ретпен белгілесеңіз, сол ретпен жүреміз. Ретті «Кестедегі» бағыттауыштармен өзгертуге болады.
+Идёте	Walking	Барасыз
+Изменения сразу видят гости, у которых открыт маршрут.	Guests with an open route see changes instantly.	Маршруты ашық қонақтар өзгерістерді бірден көреді.
+Изменить	Edit	Өзгерту
+Изменить профиль	Edit profile	Профильді өзгерту
+Или взять за основу пример	Or start from an example	Немесе үлгіні негізге алыңыз
+Импорт из файла .json	Import from .json file	.json файлынан импорттау
+Имя	Name	Аты
+Индекс массы тела	Body mass index	Дене салмағының индексі
+Искусство	Art	Өнер
+История	History	Тарих
+К амфитеатру	To the amphitheatre	Амфитеатрға
+Как вас зовут	Your name	Атыңыз кім
+Как видит гость	Guest view	Қонақ көрінісі
+Как вы передвигаетесь	How you get around	Қалай жүресіз
+Как дорожка, но со ступенями. Посетители на колясках её обойдут.	Like a path, but with steps. Wheelchair users will avoid it.	Жолақ сияқты, бірақ баспалдақты. Арбадағы қонақтар оны айналып өтеді.
+Как успеть: убрать «	To make it: remove «	Үлгеру үшін алып тастаңыз: «
+Как это работает	How it works	Бұл қалай жұмыс істейді
+Календарь	Calendar	Күнтізбе
+Календарь мероприятий	Events calendar	Іс-шаралар күнтізбесі
+Каменная лестница	Stone stairs	Тас баспалдақ
+Карта ещё не готова.	The map isn't ready yet.	Карта әлі дайын емес.
+Карта и данные	Map and details	Карта және деректер
+Карта мероприятия	Event map	Іс-шара картасы
+Карта площадок и маршрута	Map of places and route	Алаңдар мен маршрут картасы
+Карту заранее опубликовал организатор.	The organizer published the map in advance.	Картаны ұйымдастырушы алдын ала жариялады.
+Категория	Category	Санат
+Каток	Ice rink	Мұз айдыны
+Кафе	Café	Кафе
+Кино	Cinema	Кино
+Кино и видео	Film and video	Кино және бейне
+Книги	Books	Кітаптар
+Книжная ярмарка «Страницы»	«Pages» book fair	«Беттер» кітап жәрмеңкесі
+Коворкинг	Coworking	Коворкинг
+Коляска	Wheelchair	Арба
+Команда или компания	Team or company	Команда немесе компания
+Комфортный	Comfortable	Жайлы
+Контактное лицо	Contact person	Байланыс тұлғасы
+Концерт на холме	Concert on the hill	Төбедегі концерт
+Копия	Copy	Көшірме
+Коридор 2 этажа к C1.2	2nd floor corridor to C1.2	2-қабат дәлізі, C1.2-ге
+Коридор 3 этажа к Open Space	3rd floor corridor to Open Space	3-қабат дәлізі, Open Space-ке
+Коридор за 168	Corridor behind 168	168-нің артындағы дәліз
+Коридор к C1.1	Corridor to C1.1	C1.1-ге дәліз
+Коридор к C1.3	Corridor to C1.3	C1.3-ке дәліз
+Коридор к залу домбры	Corridor to the dombra hall	Домбыра залына дәліз
+Коридор к лифту	Corridor to the lift	Лифтіге дәліз
+Коридор к фотогалерее	Corridor to the photo gallery	Фотогалереяға дәліз
+Коридор мимо 139	Corridor past 139	139-дың жанынан дәліз
+Коридор мимо 142	Corridor past 142	142-нің жанынан дәліз
+Коротко для телефона	Short name for phones	Телефонға арналған қысқа атау
+Коротко о вас	About you, briefly	Өзіңіз туралы қысқаша
+Коротко о событии	About the event, briefly	Іс-шара туралы қысқаша
+Кофе и выпечка	Coffee and pastries	Кофе және тоқаш
+Кто вы сегодня?	Who are you today?	Бүгін сіз кімсіз?
+Куда идём сегодня?	Where are we going today?	Бүгін қайда барамыз?
+Культура	Culture	Мәдениет
+Культурная прогулка за один час	One-hour culture walk	Бір сағаттық мәдени серуен
+Лекторий	Lecture hall	Дәрісхана
+Лекторий на антресоли	Mezzanine lecture hall	Антресольдегі дәрісхана
+Лекция	Lecture	Дәріс
+Лекция о кочевой астрономии	Lecture on nomadic astronomy	Көшпелі астрономия туралы дәріс
+Лекция о новой прозе	Lecture on new prose	Жаңа проза туралы дәріс
+Лестниц	Stairs	Баспалдақ
+Лестница	Stairs	Баспалдақ
+Лестница C1.1 на 2 этаж	C1.1 stairs to the 2nd floor	C1.1 баспалдағы, 2-қабатқа
+Лестница на 3 этаж	Stairs to the 3rd floor	3-қабатқа баспалдақ
+Лестница на антресоль	Stairs to the mezzanine	Антресольге баспалдақ
+Лестница на холм	Stairs up the hill	Төбеге баспалдақ
+Лестница через холм	Stairs over the hill	Төбе арқылы баспалдақ
+Лифт C1.1 на 2 этаж	C1.1 lift to the 2nd floor	C1.1 лифті, 2-қабатқа
+Лифт C1.1 на 3 этаж	C1.1 lift to the 3rd floor	C1.1 лифті, 3-қабатқа
+Лифт на антресоль	Lift to the mezzanine	Антресольге лифт
+Макс. уклон	Max slope	Ең үлкен еңіс
+Маршрут перестроен	Route rebuilt	Маршрут қайта құрылды
+Маршрут пуст.	The route is empty.	Маршрут бос.
+Маршрут строится без ступеней	The route avoids steps	Маршрут баспалдақсыз құрылады
+Маршрут это учитывает.	The route takes this into account.	Маршрут мұны ескереді.
+Мастера и сувениры	Craftsmen and souvenirs	Шеберлер және кәдесыйлар
+Мастерская	Workshop	Шеберхана
+Мастерская орнамента	Ornament workshop	Ою-өрнек шеберханасы
+Медленно (трость, травма, одышка)	Slowly (cane, injury, shortness of breath)	Баяу (таяқ, жарақат, ентігу)
+Медленный шаг	Slow pace	Баяу қадам
+Между стендами	Between the stands	Стендтер арасы
+Меньше времени	Less time	Азырақ уақыт
+Мероприятие	Event	Іс-шара
+Мероприятие «	Event «	Іс-шара «
+Мероприятие пока черновик: гости его не видят.	The event is a draft: guests can't see it.	Іс-шара әзірге жоба: қонақтар оны көрмейді.
+Мероприятие удалено.	Event deleted.	Іс-шара жойылды.
+Мероприятия	Events	Іс-шаралар
+Место и адрес	Venue and address	Орны және мекенжайы
+Мои маршруты	My routes	Менің маршруттарым
+Мой порядок	My order	Менің ретім
+Мостик через ручей	Bridge over the stream	Бұлақ үстіндегі көпір
+Музыка	Music	Музыка
+Музыка, ремёсла и лекции под открытым небом. Учебные данные для демонстрации.	Music, crafts and lectures in the open air. Sample data for the demo.	Ашық аспан астындағы музыка, қолөнер және дәрістер. Демонстрацияға арналған оқу деректері.
+На инвалидной коляске	In a wheelchair	Мүгедектер арбасында
+На площадке «	At «	«
+На пути:	On the way:	Жолда:
+На этой карте нет участков, которых стоит избегать в режиме «	This map has no sections to avoid in «	Бұл картада «
+Нажимайте на точки по очереди: каждая следующая соединится с предыдущей. Нажмите на пустое место, чтобы начать новую линию.	Click points one by one: each next point connects to the previous one. Click an empty spot to start a new line.	Нүктелерді кезекпен басыңыз: әр келесісі алдыңғысымен жалғасады. Жаңа сызық бастау үшін бос жерді басыңыз.
+Нажмите на карту, чтобы поставить вход. Вход один, с него начинаются все маршруты.	Click the map to place the entrance. There is one entrance; all routes start there.	Кіреберісті қою үшін картаны басыңыз. Кіреберіс біреу, барлық маршрут сол жерден басталады.
+Нажмите на карту, чтобы поставить площадку: сцену, шатёр, фудкорт.	Click the map to add a place: a stage, tent, food court.	Алаң қою үшін картаны басыңыз: сахна, шатыр, фудкорт.
+Нажмите на площадку, чтобы добавить или убрать её	Click a place to add or remove it	Алаңды қосу не алып тастау үшін оны басыңыз
+Нажмите на точку или дорожку, чтобы изменить её. Точки можно перетаскивать.	Click a point or path to edit it. Points can be dragged.	Өзгерту үшін нүктені не жолақты басыңыз. Нүктелерді сүйреуге болады.
+Назад к выбору	Back to choice	Таңдауға оралу
+Название	Name	Атауы
+Название (для гостей и пульта)	Name (for guests and the console)	Атауы (қонақтар мен пульт үшін)
+Название организации или команды	Organization or team name	Ұйым немесе команда атауы
+Найти мероприятие, место или организатора	Find an event, venue or organizer	Іс-шараны, орынды не ұйымдастырушыны іздеу
+Напитки	Drinks	Сусындар
+Например, Главная аллея	For example, Main alley	Мысалы, Басты аллея
+Например, Городской джаз-фест	For example, City Jazz Fest	Мысалы, Қалалық джаз-фест
+Например, концерт или мастер-класс	For example, a concert or workshop	Мысалы, концерт немесе шеберлік сабағы
+Например: концерт на главной сцене начнётся на 20 минут позже	For example: the main stage concert starts 20 minutes late	Мысалы: басты сахнадағы концерт 20 минут кеш басталады
+Нарисуйте карту: вход, площадки, дорожки, лестницы.	Draw the map: entrance, places, paths, stairs.	Картаны салыңыз: кіреберіс, алаңдар, жолақтар, баспалдақтар.
+Наука	Science	Ғылым
+Научный пикник	Science picnic	Ғылыми пикник
+Национальная кухня	National cuisine	Ұлттық тағамдар
+Начало	Start	Басталуы
+Начало по расписанию	Scheduled start	Кесте бойынша басталуы
+Начало:	Start:	Басталуы:
+Начать прогулку	Start the walk	Серуенді бастау
+Не соединены дорожками со входом:	Not connected to the entrance by paths:	Кіреберіспен жолақ арқылы жалғанбаған:
+Не удалось войти.	Couldn't log in.	Кіру мүмкін болмады.
+Не удалось зарегистрироваться.	Couldn't sign up.	Тіркелу мүмкін болмады.
+Не удалось сменить пароль	Couldn't change the password	Құпиясөзді өзгерту мүмкін болмады
+Не удалось сохранить	Couldn't save	Сақтау мүмкін болмады
+Не удалось сохранить изменения.	Couldn't save the changes.	Өзгерістерді сақтау мүмкін болмады.
+Не удалось сохранить.	Couldn't save.	Сақтау мүмкін болмады.
+Не удалось удалить.	Couldn't delete.	Жою мүмкін болмады.
+Не успеваете	Won't make it	Үлгермейсіз
+Не успеваете ·	Won't make it ·	Үлгермейсіз ·
+Не успеваете к началу:	You'll miss the start:	Басталуына үлгермейсіз:
+Не хочу	Skip	Қаламаймын
+Неверный email или пароль	Wrong email or password	Email немесе құпиясөз қате
+Недоступно:	Unavailable:	Қолжетімсіз:
+Нельзя опубликовать «	Can't publish «	Жариялау мүмкін емес: «
+Нет аккаунта?	No account?	Аккаунтыңыз жоқ па?
+Ни один набор площадок не помещается	No set of places fits	Алаңдардың ешбір жиыны сыймайды
+Ни одна выбранная площадка недоступна.	None of the selected places is reachable.	Таңдалған алаңдардың ешқайсысы қолжетімсіз.
+Ничего не нашлось. Попробуйте другое слово или категорию.	Nothing found. Try another word or category.	Ештеңе табылмады. Басқа сөзді не санатты көріңіз.
+Новинки	New releases	Жаңа кітаптар
+Новинки, встречи с авторами и лекторий на антресоли. Учебные данные.	New releases, author meetings and a mezzanine lecture hall. Sample data.	Жаңа кітаптар, авторлармен кездесу және антресольдегі дәрісхана. Оқу деректері.
+Новое мероприятие	New event	Жаңа іс-шара
+Новый пароль	New password	Жаңа құпиясөз
+Новый пароль не короче 6 символов	New password must be at least 6 characters	Жаңа құпиясөз кемінде 6 таңба
+Нужен путь без ступеней	I need a step-free path	Баспалдақсыз жол керек
+О вас	About you	Сіз туралы
+Обед и кофе	Lunch and coffee	Түскі ас және кофе
+Обстановка на месте	On-site status	Орындағы жағдай
+Объявление для гостей	Announcement for guests	Қонақтарға хабарландыру
+Объявление опубликовано	Announcement published	Хабарландыру жарияланды
+Объявление организатора.	Organizer's announcement.	Ұйымдастырушы хабарландыруы.
+Объявление убрано	Announcement removed	Хабарландыру алынды
+Обычно на мероприятие у меня	I usually have this much time for an event	Іс-шараға әдетте менде бар уақыт
+Один раз расскажите о себе, и маршруты будут учитывать это автоматически.	Tell us about yourself once, and routes will take it into account automatically.	Өзіңіз туралы бір рет айтыңыз, маршруттар мұны автоматты түрде ескереді.
+Ожидание начала	Waiting for start	Басталуын күту
+Окончание ≈	Ends ≈	Аяқталуы ≈
+Опоздаете к началу «	You'll be late for «	Басталуына кешігесіз: «
+Опоздание	Late by	Кешігу
+Опоздание к началу на	Late for the start by	Басталуына кешігу:
+Опубликовано	Published	Жарияланды
+Опубликовано: мероприятие появилось в каталоге.	Published: the event is now in the catalogue.	Жарияланды: іс-шара каталогта пайда болды.
+Опубликовать	Publish	Жариялау
+Опубликуйте карту	Publish the map	Картаны жариялаңыз
+Опубликуйте карту мероприятия, чтобы гости строили по ней маршруты. В день события управляйте обстановкой.	Publish your event map so guests can build routes on it. Manage the situation on event day.	Қонақтар маршрут құруы үшін іс-шара картасын жариялаңыз. Іс-шара күні жағдайды басқарыңыз.
+Опыты, роботы, планетарий и мастерские для детей. Учебные данные.	Experiments, robots, a planetarium and kids' workshops. Sample data.	Тәжірибелер, роботтар, планетарий және балаларға шеберханалар. Оқу деректері.
+Организатор	Organizer	Ұйымдастырушы
+Организатор изменил обстановку на месте.	The organizer changed the on-site situation.	Ұйымдастырушы орындағы жағдайды өзгертті.
+Организатор не указал высоты точек, поэтому профиль высот недоступен. Считаем, что территория ровная.	The organizer didn't set point heights, so there's no elevation profile. We assume the area is flat.	Ұйымдастырушы нүктелердің биіктігін көрсетпеді, сондықтан биіктік профилі жоқ. Аумақты тегіс деп есептейміз.
+Организация	Organization	Ұйым
+Орнамент	Ornament	Ою-өрнек
+Освещено вечером	Lit in the evening	Кешке жарықтандырылған
+Оставили маршрут. Следующий замер покажет, успеваете ли вы.	Route kept. The next measurement will show whether you'll make it.	Маршрут қалдырылды. Келесі өлшем үлгеретініңізді көрсетеді.
+Оставить как есть	Keep as is	Сол күйінде қалдыру
+Останется	Remaining:	Қалады:
+Отдых	Rest	Демалыс
+Отдых ·	Rest ·	Демалыс ·
+Открыта	Open	Ашық
+Открытие	Opening	Ашылуы
+Открыть	Open	Ашу
+Открыть календарь	Open calendar	Күнтізбені ашу
+Открыть пульт дня	Open the day console	Күн пультін ашу
+Отмена	Cancel	Болдырмау
+Отметьте вход, площадки и дорожки, затем опубликуйте или сохраните черновик.	Mark the entrance, places and paths, then publish or save a draft.	Кіреберісті, алаңдарды және жолақтарды белгілеп, жариялаңыз не жобаны сақтаңыз.
+Отметьте перекрытые проходы, и маршруты пойдут в обход.	Mark closed passages and routes will go around them.	Жабық өткелдерді белгілеңіз, маршруттар айналып өтеді.
+Отметьте площадки	Tick the places	Алаңдарды белгілеңіз
+Отметьте площадки на карте или в разделе «Что посетить».	Tick places on the map or in «What to visit».	Алаңдарды картада немесе «Не көру керек» бөлімінде белгілеңіз.
+Пандус к сцене	Ramp to the stage	Сахнаға пандус
+Панель организатора	Organizer dashboard	Ұйымдастырушы панелі
+Парк у реки	Riverside park	Өзен жағасындағы саябақ
+Парк, адрес	Park, address	Саябақ, мекенжай
+Пароли не совпадают	Passwords don't match	Құпиясөздер сәйкес емес
+Пароль	Password	Құпиясөз
+Пароль должен быть не короче 6 символов	Password must be at least 6 characters	Құпиясөз кемінде 6 таңба болуы керек
+Пароль изменён	Password changed	Құпиясөз өзгертілді
+Пароль, от 6 символов	Password, 6+ characters	Құпиясөз, кемінде 6 таңба
+Пауза	Pause	Үзіліс
+Паузы: 5 мин отдыха после каждых двух площадок	Breaks: 5 min rest after every two places	Үзілістер: әр екі алаңнан кейін 5 мин демалыс
+Первый замер через 5 минут ходьбы.	First measurement after 5 minutes of walking.	Алғашқы өлшем 5 минут жүргеннен кейін.
+Перебор	Over by	Асып кетті:
+Перебор лимита	Over the limit	Лимиттен асу
+Передышки на скамейках	Rests on benches	Орындықтарда тыныстау
+Перекрывайте проходы и пишите объявления.	Close passages and post announcements.	Өткелдерді жабыңыз, хабарландыру жазыңыз.
+Перекрыто	Closed	Жабық
+Перекрыто:	Closed:	Жабық:
+Перекрёсток	Junction	Қиылыс
+Перекрёсток — место, где сходятся дорожки. Без него не проложить повороты.	A junction is where paths meet. You need it to make turns.	Қиылыс — жолақтар тоғысатын жер. Онсыз бұрылыс салу мүмкін емес.
+Перестроить	Rebuild	Қайта құру
+Переход	Walk	Өту
+Переход без светофора	Crossing without traffic lights	Бағдаршамсыз өткел
+Пешком	On foot	Жаяу
+Пешком ≈	On foot ≈	Жаяу ≈
+Планетарий	Planetarium	Планетарий
+Планетарий-купол	Planetarium dome	Планетарий күмбезі
+Площадка	Place	Алаң
+Площадка закрыта	Place closed	Алаң жабық
+Площадка снова открыта	Place reopened	Алаң қайта ашылды
+Площадка у ёлки	Square by the tree	Шырша жанындағы алаң
+Площадка фудтраков	Food truck area	Фудтрактар алаңы
+Площадки	Places	Алаңдар
+Пн	Mo	Дс
+По ним ассистент считает ваш темп. Потом они будут подставляться в каждый маршрут сами.	The assistant uses these to estimate your pace. They'll be filled into every route automatically.	Ассистент осылар бойынша қарқыныңызды есептейді. Кейін олар әр маршрутқа өзі қойылады.
+Повторите	Repeat	Қайталаңыз
+Повторите пароль	Repeat password	Құпиясөзді қайталаңыз
+Подложка: ваша схема для обводки (не сохраняется)	Background: your plan to trace over (not saved)	Астар: сызып алуға арналған сызбаңыз (сақталмайды)
+Подписание книг	Book signing	Кітапқа қолтаңба қою
+Подсказки, если начинаете опаздывать	Hints if you start running late	Кешіге бастасаңыз, кеңестер
+Подтвердите согласие на хранение данных	Confirm consent to store data	Деректерді сақтауға келісіміңізді растаңыз
+Подъём	Ascent	Көтерілу
+Позже:	Later:	Кейінірек:
+Поиск мероприятий	Event search	Іс-шараларды іздеу
+Пока нет ни одного мероприятия.	No events yet.	Әзірге бірде-бір іс-шара жоқ.
+Пока пусто	Nothing yet	Әзірге бос
+Пока пусто.	Nothing yet.	Әзірге бос.
+Показать гостям	Show to guests	Қонақтарға көрсету
+Покрытие	Surface	Жабын
+Пологий подъём к куполу	Gentle slope to the dome	Күмбезге жайпақ көтерілу
+Получите маршрут	Get your route	Маршрутты алыңыз
+Порядок ваш, как вы его задали.	The order is yours, as you set it.	Рет — сіз белгілеген рет.
+Порядок обхода, при котором вы всё успеете	An order that lets you make it everywhere	Бәріне үлгеретін жүру реті
+Порядок площадок	Order of places	Алаңдар реті
+Порядок, время и подсказки, если не успеваете.	Order, timing and hints if you're running late.	Рет, уақыт және үлгермесеңіз кеңестер.
+Посетитель	Visitor	Келуші
+Посетитель сможет выбрать до 8 площадок за раз.	A visitor can choose up to 8 places at a time.	Келуші бір рет 8 алаңға дейін таңдай алады.
+После регистрации откроется панель: карты, расписание, публикация и пульт дня.	After signing up you'll get a dashboard: maps, schedule, publishing and the day console.	Тіркелгеннен кейін панель ашылады: карталар, кесте, жариялау және күн пульті.
+Поставьте вход	Place the entrance	Кіреберісті қойыңыз
+Построить маршрут	Build a route	Маршрут құру
+Почему этот путь	Why this path	Неге бұл жол
+Предлагаю новый маршрут	Suggested new route	Жаңа маршрут ұсынамын
+Предпочитаемый режим маршрута	Preferred route mode	Таңдаулы маршрут режимі
+Предыдущий месяц	Previous month	Алдыңғы ай
+При удалении аккаунта удалятся и все ваши мероприятия.	Deleting the account also deletes all your events.	Аккаунтты жойғанда барлық іс-шараларыңыз да жойылады.
+Пример скопирован в черновики. Откройте «Карта и данные», чтобы изменить его.	The example was copied to drafts. Open «Map and details» to edit it.	Үлгі жобаларға көшірілді. Өзгерту үшін «Карта және деректер» бөлімін ашыңыз.
+Причина:	Reason:	Себебі:
+Причины указаны на карточках площадок.	The reasons are shown on the place cards.	Себептері алаң карточкаларында көрсетілген.
+Проверка перед публикацией	Pre-publish check	Жариялау алдындағы тексеру
+Проверьте email	Check the email	Email-ді тексеріңіз
+Проводите мероприятие?	Running an event?	Іс-шара өткізесіз бе?
+Прогулка завершена в	Walk finished at	Серуен аяқталды, уақыты:
+Прогулка началась. Ассистент замеряет скорость каждые 5 минут ходьбы.	The walk has started. The assistant measures your speed every 5 minutes of walking.	Серуен басталды. Ассистент әр 5 минут сайын жылдамдығыңызды өлшейді.
+Продолжить	Continue	Жалғастыру
+Продолжить как гость	Continue as guest	Қонақ ретінде жалғастыру
+Прокат коньков	Skate rental	Коньки жалға беру
+Профиль	Profile	Профиль
+Профиль высот	Elevation profile	Биіктік профилі
+Профиль высот маршрута: подъём	Route elevation profile: ascent	Маршруттың биіктік профилі: көтерілу
+Профиль организации	Organization profile	Ұйым профилі
+Проход к автографам	Passage to autographs	Қолтаңбаларға өткел
+Проход к детской зоне	Passage to the kids' zone	Балалар аймағына өткел
+Проход к катку	Passage to the rink	Мұз айдынына өткел
+Проход к кафе	Passage to the café	Кафеге өткел
+Проход к напиткам	Passage to drinks	Сусындарға өткел
+Проход к новинкам	Passage to new releases	Жаңа кітаптарға өткел
+Проход открыт	Passage open	Өткел ашық
+Проход перекрыт	Passage closed	Өткел жабық
+Проход у лифта C1.2	Passage by the C1.2 lift	C1.2 лифті жанындағы өткел
+Проход у сцены	Passage by the stage	Сахна жанындағы өткел
+Проходы	Passages	Өткелдер
+Прошло	Done	Өтті
+Пт	Fr	Жм
+Пульт дня	Day console	Күн пульті
+Пульт дня: перекрытия, объявления, закрытые площадки	Day console: closures, announcements, closed places	Күн пульті: жабылулар, хабарландырулар, жабық алаңдар
+Путь без ступеней для колясок	Step-free path for wheelchairs	Арбаларға баспалдақсыз жол
+Путь совпадает по длине с самым быстрым и идёт	The path is as long as the fastest one and goes	Жол ұзындығы ең жылдаммен бірдей және өтеді:
+Разговор с автором	Talk with the author	Автормен әңгіме
+Раньше:	Earlier:	Ертерек:
+Расписание	Schedule	Кесте
+Распределить всё время по площадкам автоматически	Spread all my time across places automatically	Бар уақытты алаңдарға автоматты түрде бөлу
+Регистрация	Sign up	Тіркелу
+Регистрация организатора	Organizer sign-up	Ұйымдастырушыны тіркеу
+Регистрация посетителя	Visitor sign-up	Келушіні тіркеу
+Редактор карты	Map editor	Карта редакторы
+Редактор карты, площадок и расписания	Editor for map, places and schedule	Карта, алаң және кесте редакторы
+Редактор мероприятия	Event editor	Іс-шара редакторы
+Режим маршрута	Route mode	Маршрут режимі
+Рекомендуемое время на посещение, мин (необязательно)	Suggested visit time, min (optional)	Ұсынылатын бару уақыты, мин (міндетті емес)
+Ремёсла	Crafts	Қолөнер
+Решения нет	No solution	Шешім жоқ
+Роботы	Robots	Роботтар
+Роботы и дроны	Robots and drones	Роботтар мен дрондар
+Ровный асфальт или плитка	Smooth asphalt or tiles	Тегіс асфальт немесе плитка
+Рост	Height	Бой
+Рост, см	Height, cm	Бой, см
+Ряд выпечки	Bakery row	Тоқаш қатары
+С аккаунтом ваши данные подставятся в маршрут сами. Есть аккаунт?	With an account your details fill into routes automatically. Have an account?	Аккаунтпен деректеріңіз маршрутқа өзі қойылады. Аккаунтыңыз бар ма?
+С грузом	With luggage	Жүкпен
+С детской коляской	With a baby stroller	Балалар арбасымен
+С коляской или тростью	With a wheelchair or cane	Арбамен немесе таяқпен
+С местами отдыха	With rest stops	Демалыс орындарымен
+Сайт	Website	Сайт
+Сайт (необязательно)	Website (optional)	Сайт (міндетті емес)
+Сайт должен начинаться с https://	The website must start with https://	Сайт https:// деп басталуы керек
+Сайт или билеты (необязательно)	Website or tickets (optional)	Сайт немесе билеттер (міндетті емес)
+Самый безопасный	Safest	Ең қауіпсіз
+Самый быстрый порядок	Fastest order	Ең жылдам рет
+Самый короткий путь:	Shortest path:	Ең қысқа жол:
+Сб	Sa	Сн
+Свежие издания и скидки	Fresh releases and discounts	Жаңа басылымдар мен жеңілдіктер
+Светлая тема	Light theme	Ашық тақырып
+Сеанс о звёздном небе	Starry sky show	Жұлдызды аспан туралы сеанс
+Северная аллея	North alley	Солтүстік аллея
+Сегодня	Today	Бүгін
+Сейчас показывается: «	Now showing: «	Қазір көрсетілуде: «
+Секции IT Fest в корпусе C1. 2 и 3 этажи вынесены вниз схемы, туда ведут лифт и лестницы. Длительность визитов примерная.	IT Fest sections in building C1. Floors 2 and 3 are shown at the bottom of the map; a lift and stairs lead there. Visit times are approximate.	C1 ғимаратындағы IT Fest секциялары. 2 және 3-қабаттар сызбаның төменгі жағында, оларға лифт пен баспалдақ апарады. Бару ұзақтығы шамамен.
+Секция у амфитеатра · C1.2 · Коворкинг · 1 этаж	Section by the amphitheatre · C1.2 · Coworking · 1st floor	Амфитеатр жанындағы секция · C1.2 · Коворкинг · 1-қабат
+Скопировать как черновик	Copy as draft	Жоба ретінде көшіру
+Скорость демо	Demo speed	Демо жылдамдығы
+Следующий месяц	Next month	Келесі ай
+Смена пароля	Change password	Құпиясөзді ауыстыру
+Сменить пароль	Change password	Құпиясөзді ауыстыру
+Сменить роль	Switch role	Рөлді ауыстыру
+Снято с публикации: гости его больше не видят.	Unpublished: guests can no longer see it.	Жариялаудан алынды: қонақтар оны енді көрмейді.
+Снять с публикации	Unpublish	Жариялаудан алу
+Снять с публикации и сохранить	Unpublish and save	Жариялаудан алып, сақтау
+Собираем простые схемы	Building simple circuits	Қарапайым схемалар құрастырамыз
+Согласен хранить данные о здоровье в этом браузере	I agree to store health data in this browser	Денсаулық деректерін осы браузерде сақтауға келісемін
+Создавайте и редактируйте мероприятия в	Create and edit events in the	Іс-шараларды мұнда құрып, өңдеңіз:
+Создайте первое с нуля или возьмите за основу пример справа.	Create your first one from scratch or start from an example on the right.	Біріншісін нөлден құрыңыз немесе оң жақтағы үлгіні негізге алыңыз.
+Создан	Created	Құрылды
+Создана копия-черновик.	A draft copy was created.	Жоба-көшірме құрылды.
+Создать мероприятие	Create event	Іс-шара құру
+Создать с нуля	Create from scratch	Нөлден құру
+Соревнования и демо-полёты	Contests and demo flights	Жарыстар және демо-ұшулар
+Сохранено	Saved	Сақталды
+Сохраните черновик или опубликуйте.	Save a draft or publish.	Жобаны сақтаңыз немесе жариялаңыз.
+Сохранить	Save	Сақтау
+Сохранить и оставить опубликованным	Save and keep published	Сақтап, жарияланған күйде қалдыру
+Сохранить черновик	Save draft	Жобаны сақтау
+Спорт	Sport	Спорт
+Спортзал · 1 этаж	Gym · 1st floor	Спортзал · 1-қабат
+Спуск	Descent	Түсу
+Ср	We	Ср
+Сразу к выходу	Straight to the exit	Бірден шығуға
+Ссылка должна начинаться с https://	The link must start with https://	Сілтеме https:// деп басталуы керек
+Старт:	Start:	Бастау:
+Стать организатором	Become an organizer	Ұйымдастырушы болу
+Ступени у сцены	Steps by the stage	Сахна жанындағы баспалдақ
+Схема по карте itfest.kz/map	Map based on itfest.kz/map	itfest.kz/map картасы бойынша сызба
+Сцена	Stage	Сахна
+Сцена встреч	Meeting stage	Кездесу сахнасы
+Таймлайн прогулки	Walk timeline	Серуен таймлайны
+Текущий пароль	Current password	Қазіргі құпиясөз
+Текущий пароль неверный	Current password is wrong	Қазіргі құпиясөз қате
+Телефон	Phone	Телефон
+Телефон (необязательно)	Phone (optional)	Телефон (міндетті емес)
+Темп на мероприятии ≈	Pace at the event ≈	Іс-шарадағы қарқын ≈
+Толпа на мероприятии	Crowd at the event	Іс-шарадағы адам көптігі
+Только по ступеням:	Steps only:	Тек баспалдақпен:
+Точка, где сходятся дорожки. Посетители её не выбирают, через неё только проходят.	A point where paths meet. Visitors don't choose it, they just pass through.	Жолақтар тоғысатын нүкте. Келушілер оны таңдамайды, тек өтеді.
+Точно в срок	Right on time	Дәл уақытында
+Точно удалить?	Delete for sure?	Шынымен жою керек пе?
+Точно удалить? Нажмите ещё раз	Delete for sure? Click again	Шынымен жою керек пе? Қайта басыңыз
+Трава	Grass	Шөп
+Три зала и один час. Переход между залами занимает около 5 минут. Задание: успеть всё или выбрать лучшее.	Three halls and one hour. Walking between halls takes about 5 minutes. Task: see it all or pick the best.	Үш зал және бір сағат. Залдар арасында өту шамамен 5 минут. Тапсырма: бәріне үлгеру немесе ең жақсысын таңдау.
+Тропа к фотозоне	Trail to the photo spot	Фотоаймаққа соқпақ
+Тропа к юрте	Trail to the yurt	Киіз үйге соқпақ
+Тропа между корпусами	Trail between buildings	Ғимараттар арасындағы соқпақ
+Тропа от шатра	Trail from the tent	Шатырдан соқпақ
+Тёмная тема	Dark theme	Қараңғы тақырып
+У вас пока нет мероприятий	You have no events yet	Сізде әзірге іс-шара жоқ
+У мероприятия нет входа или площадок.	The event has no entrance or places.	Іс-шарада кіреберіс немесе алаң жоқ.
+Убрать и пересчитать	Remove and recalculate	Алып тастап, қайта есептеу
+Убрать объявление	Remove announcement	Хабарландыруды алып тастау
+Увеличьте время или выберите другие места.	Add time or choose other places.	Уақытты көбейтіңіз немесе басқа орындарды таңдаңыз.
+Удалить	Delete	Жою
+Удалить аккаунт	Delete account	Аккаунтты жою
+Удалить вход	Delete entrance	Кіреберісті жою
+Удалить мероприятие	Delete event	Іс-шараны жою
+Удалить перекрёсток	Delete junction	Қиылысты жою
+Удалить площадку	Delete place	Алаңды жою
+Уже есть аккаунт?	Already have an account?	Аккаунтыңыз бар ма?
+Узкий проход (меньше 1,2 м)	Narrow passage (under 1.2 m)	Тар өткел (1,2 м-ден аз)
+Уйти нужно до	You need to leave by	Кету уақыты:
+Укажите вес от 15 до 250 кг	Enter a weight from 15 to 250 kg	Салмақты 15-тен 250 кг-ға дейін көрсетіңіз
+Укажите возраст от 3 до 100 лет	Enter an age from 3 to 100	Жасты 3-тен 100-ге дейін көрсетіңіз
+Укажите длительность визитов и время начала событий.	Set visit durations and event start times.	Бару ұзақтығын және іс-шаралардың басталу уақытын көрсетіңіз.
+Укажите имя	Enter a name	Атыңызды көрсетіңіз
+Укажите контактное лицо	Enter a contact person	Байланыс тұлғасын көрсетіңіз
+Укажите название	Enter a name	Атауын көрсетіңіз
+Укажите название мероприятия	Enter the event name	Іс-шара атауын көрсетіңіз
+Укажите название организации	Enter the organization name	Ұйым атауын көрсетіңіз
+Укажите организацию	Enter the organization	Ұйымды көрсетіңіз
+Укажите рост от 80 до 230 см	Enter a height from 80 to 230 cm	Бойды 80-нен 230 см-ге дейін көрсетіңіз
+Уклон ≈	Slope ≈	Еңіс ≈
+Уличная еда, горячие напитки, каток и вечерний концерт. Учебные данные.	Street food, hot drinks, an ice rink and an evening concert. Sample data.	Көше тағамы, ыстық сусындар, мұз айдыны және кешкі концерт. Оқу деректері.
+Уложились	Made it	Үлгердіңіз
+Университетский кампус	University campus	Университет кампусы
+Управляйте в день события	Manage on event day	Іс-шара күні басқарыңыз
+Успеваете	On track	Үлгересіз
+Успеваете ·	On track ·	Үлгересіз ·
+Учебный пример	Sample event	Оқу үлгісі
+Файл можно получить кнопкой «Экспорт» у любого мероприятия. Так мероприятие можно перенести на другое устройство.	Get the file with the «Export» button on any event. That's how to move an event to another device.	Файлды кез келген іс-шарадағы «Экспорт» батырмасымен алуға болады. Осылай іс-шараны басқа құрылғыға көшіруге болады.
+Файл слишком большой.	The file is too large.	Файл тым үлкен.
+Фестиваль «Степной звук»	«Steppe Sound» festival	«Дала үні» фестивалі
+Фойе	Foyer	Фойе
+Фото	Photo	Фото
+Фото у главной ёлки	Photos by the main tree	Басты шырша жанында сурет
+Фотогалерея	Photo gallery	Фотогалерея
+Фотозона	Photo spot	Фотоаймақ
+Фудкорт	Food court	Фудкорт
+Фудтраки	Food trucks	Фудтрактар
+Характеристики для маршрута	Details for routes	Маршрутқа арналған деректер
+Химические опыты	Chemistry experiments	Химиялық тәжірибелер
+Химия	Chemistry	Химия
+Холл лифта C1.1	C1.1 lift hall	C1.1 лифт холы
+Хранилище браузера заполнено.	Browser storage is full.	Браузер жады толы.
+Хранилище браузера заполнено. Удалите старые мероприятия.	Browser storage is full. Delete old events.	Браузер жады толы. Ескі іс-шараларды жойыңыз.
+Центральная аллея	Central alley	Орталық аллея
+Центральная площадь	Central square	Орталық алаң
+Центральный коридор	Central corridor	Орталық дәліз
+Центральный проход	Central passage	Орталық өткел
+Чай, глинтвейн без алкоголя	Tea, alcohol-free mulled wine	Шай, алкогольсіз глинтвейн
+Черновик	Draft	Жоба
+Черновик: видите только вы	Draft: only you can see it	Жоба: тек сіз көресіз
+Черновики, публикация, копии и экспорт	Drafts, publishing, copies and export	Жобалар, жариялау, көшірмелер және экспорт
+Чт	Th	Бс
+Что осталось на пути:	Still on the way:	Жолда қалғаны:
+Что посетить	What to visit	Не көру керек
+Что там	What's there	Онда не бар
+Шатёр лекций	Lecture tent	Дәріс шатыры
+Шашлык и овощи на углях	Shashlik and grilled vegetables	Шашлық және шоқта піскен көкөніс
+Ширина территории слева направо, м	Area width from left to right, m	Аумақтың солдан оңға ені, м
+Шоу с жидким азотом	Liquid nitrogen show	Сұйық азотпен шоу
+Экспорт	Export	Экспорт
+Это не файл мероприятия Wander & Discover.	This is not a Wander & Discover event file.	Бұл Wander & Discover іс-шара файлы емес.
+Этот email уже зарегистрирован. Войдите в аккаунт.	This email is already registered. Log in.	Бұл email тіркелген. Аккаунтқа кіріңіз.
+Этот маршрут длиннее на	This route is longer by	Бұл маршрут ұзағырақ:
+Этот маршрут на	This route is	Бұл маршрут
+Южная аллея	South alley	Оңтүстік аллея
+Юрта домбры	Dombra yurt	Домбыра киіз үйі
+Юрты и костюмы	Yurts and costumes	Киіз үйлер мен костюмдер
+Я организатор	I'm an organizer	Мен ұйымдастырушымын
+Я посетитель	I'm a visitor	Мен келушімін
+Ярмарка	Fair	Жәрмеңке
+Ярмарка ремёсел	Crafts fair	Қолөнер жәрмеңкесі
+без «	without «	«
+без безлюдных участков	without deserted sections	адамсыз учаскелерсіз
+без бордюров	without curbs	жиектассыз
+без даты	no date	күнсіз
+без лестниц	without stairs	баспалдақсыз
+без освещения	unlit	жарықсыз
+без светофора	without traffic lights	бағдаршамсыз
+без узких проходов	without narrow passages	тар өткелсіз
+безлюдные участки	deserted sections	адамсыз учаскелер
+безлюдных участков	deserted sections	адамсыз учаскелер
+бордюр	curb	жиектас
+бордюр. вместо	curbs instead of	жиектас, орнына
+бордюра	curbs	жиектас
+бордюров	curbs	жиектас
+в	at
+в режиме «	in «	«
+вариант	option	нұсқа
+варианта	options	нұсқа
+вариантов	options	нұсқа
+вместо	instead of	орнына
+все переходы со светофором	all crossings have traffic lights	барлық өткел бағдаршаммен
+дорожек	paths	жолақ
+дорожка	path	жолақ
+дорожки	paths	жолақ
+ещё	more	тағы
+ждать начала	wait for start	басталуын күту
+закрыто площадок:	places closed:	жабық алаңдар:
+и выбрал самый быстрый	and picked the fastest	және ең жылдамын таңдады
+и выбрал самый быстрый, где вы успеваете к началу событий	and picked the fastest one that gets you to events on time	және іс-шараларға үлгеретін ең жылдамын таңдады
+и идёт	and goes	және өтеді:
+и отметьте площадки, маршрут сохранится здесь.	and tick places; the route will be saved here.	да, алаңдарды белгілеңіз, маршрут осында сақталады.
+и технологии	and technology	және технологиялар
+из	of	/
+изменить	edit	өзгерту
+импортировано как черновик.	imported as a draft.	жоба ретінде импортталды.
+исключена из маршрута	removed from the route	маршруттан алынды
+к выходу	to the exit	шығуға
+к площадке «	to «	«
+км	km	км
+км · на площадках	km · at places	км · алаңдарда
+км/ч	km/h	км/сағ
+контактного лица	contact person	байланыс тұлғасы
+копия)	copy)	көшірме)
+короче самого быстрого варианта	shorter than the fastest option	ең жылдам нұсқадан қысқа
+крупным площадкам больше, небольшим меньше, минимум 5 мин. Кнопки − и + выключат авто-режим.	more for big places, less for small ones, at least 5 min. The − and + buttons turn auto mode off.	үлкен алаңдарға көбірек, кішілерге азырақ, кемінде 5 мин. − және + батырмалары авто-режимді өшіреді.
+лестниц	stairs	баспалдақ
+лестница	stairs	баспалдақ
+лестницы	stairs	баспалдақ
+лимит	limit	лимит
+людные аллеи, переходы со светофором	busy alleys, crossings with traffic lights	адамы көп аллеялар, бағдаршамды өткелдер
+м	m	м
+м ·	m ·	м ·
+м, максимальный уклон	m, max slope	м, ең үлкен еңіс
+маршрут открывали	route opened	маршрут ашылды
+мероприятие	event	іс-шара
+мероприятий	events	іс-шара
+мероприятий:	events:	іс-шара:
+мероприятия	events	іс-шара
+мин	min	мин
+минимум уклонов и лестниц	fewest slopes and stairs	еңіс пен баспалдақ барынша аз
+моя версия)	my version)	менің нұсқам)
+на	by
+на картах	on maps	карталарда
+на месте, до	on site, until	орнында, дейін:
+на месте.	on site.	орнында.
+например, 60	for example, 60	мысалы, 60
+начало	starts	басталуы
+неосвещённых участков	unlit sections	жарықсыз учаскелер
+неровного покрытия	uneven surface	тегіс емес жабын
+неровное покрытие	uneven surface	тегіс емес жабын
+нет пути	no path	жол жоқ
+но	but	бірақ
+ожидание	waiting	күту
+опубликовано	published	жарияланды
+опубликовано и видно в каталоге.	published and visible in the catalogue.	жарияланды және каталогта көрінеді.
+освещённые дорожки	lit paths	жарықтандырылған жолақтар
+осталось	left	қалды
+от расчётного темпа	of the planned pace	есептік қарқыннан
+отдых	rest	демалыс
+отдых 5 мин	5 min rest	5 мин демалыс
+открытий маршрута на этом устройстве	route opens on this device	осы құрылғыда маршрут ашылды
+панели организатора	organizer dashboard	ұйымдастырушы панелінде
+перекрыто:	closed:	жабық:
+переход	crossing	өткел
+перехода	crossings	өткел
+переходов	crossings	өткел
+переходов без светофора	crossings without traffic lights	бағдаршамсыз өткел
+пешком	on foot	жаяу
+площадка	place	алаң
+площадка временно закрыта организатором	the organizer has temporarily closed the place	алаңды ұйымдастырушы уақытша жапты
+площадки	places	алаң
+площадок	places	алаң
+по карте:	on the map:	картада:
+по людным аллеям	along busy alleys	адамы көп аллеялармен
+по ровному покрытию	on a smooth surface	тегіс жабынмен
+порядка	orders	рет
+поэтому путь совпадает с самым быстрым.	so the path matches the fastest one.	сондықтан жол ең жылдамымен бірдей.
+прогноз	forecast	болжам
+профиль	profile	профиль
+проход перекрыт организаторами	the organizers closed the passage	өткелді ұйымдастырушылар жапты
+пульт дня	day console	күн пульті
+пути	of the path	жолдың
+раз, прогулок	times, walks	рет, серуен
+ровное покрытие, меньше бордюров	smooth surface, fewer curbs	тегіс жабын, жиектас аз
+с	with
+с короткими остановками отдохнуть ≈	with short rest stops ≈	қысқа демалыспен ≈
+с приходом к началу событий	arriving at event starts	іс-шаралардың басталуына үлгеріп
+с уклоном до	with a slope up to	еңісі ең көбі
+с учётом передышек на скамейках.	including rests on benches.	орындықтардағы тыныстауды қоса.
+сайт мероприятия	event website	іс-шара сайты
+самый короткий путь	shortest path	ең қысқа жол
+сейчас	now	қазір
+сейчас · уйти до	now · leave by	қазір · кету уақыты
+скамейки вдоль	benches along	орындықтар бойында:
+см, длина шага	cm, stride length	см, қадам ұзындығы
+сохранено как черновик.	saved as a draft.	жоба ретінде сақталды.
+станет	will be	болады
+строит личный маршрут по фестивалю и помогает организаторам публиковать карты мероприятий.	builds a personal festival route and helps organizers publish event maps.	фестиваль бойынша жеке маршрут құрады және ұйымдастырушыларға іс-шара картасын жариялауға көмектеседі.
+ступени)	steps)	баспалдақ)
+считается по высотам точек)	based on point heights)	нүкте биіктігі бойынша есептеледі)
+темп	pace	қарқын
+только пандусы и лифты	ramps and lifts only	тек пандустар мен лифттер
+только по освещённым дорожкам	only along lit paths	тек жарықтандырылған жолақтармен
+точка	point	нүкте
+туда ведут только ступени	only steps lead there	онда тек баспалдақ апарады
+туда нет пути без лестниц	there's no stair-free path there	онда баспалдақсыз жол жоқ
+узкие проходы	narrow passages	тар өткелдер
+узких проходов	narrow passages	тар өткелдер
+уклон до	slope up to	еңіс ең көбі
+ч	h	сағ
+через скамейки, с передышками	past benches, with rests	орындықтар арқылы, тыныстаумен
+черновик	draft	жоба
+чтобы они заполнялись сами.	so they fill in automatically.	олар өзі толтырылуы үшін.
+широкие проходы и съезды	wide passages and ramps	кең өткелдер мен түсетін жолдар
+этаж	floor	қабат
+января	January	қаңтар
+февраля	February	ақпан
+марта	March	наурыз
+апреля	April	сәуір
+мая	May	мамыр
+июня	June	маусым
+июля	July	шілде
+августа	August	тамыз
+сентября	September	қыркүйек
+октября	October	қазан
+ноября	November	қараша
+декабря	December	желтоқсан
+январь	January	Қаңтар
+февраль	February	Ақпан
+март	March	Наурыз
+апрель	April	Сәуір
+май	May	Мамыр
+июнь	June	Маусым
+июль	July	Шілде
+август	August	Тамыз
+сентябрь	September	Қыркүйек
+октябрь	October	Қазан
+ноябрь	November	Қараша
+декабрь	December	Желтоқсан
+Январь	January	Қаңтар
+Февраль	February	Ақпан
+Март	March	Наурыз
+Апрель	April	Сәуір
+Май	May	Мамыр
+Июнь	June	Маусым
+Июль	July	Шілде
+Август	August	Тамыз
+Сентябрь	September	Қыркүйек
+Октябрь	October	Қазан
+Ноябрь	November	Қараша
+Декабрь	December	Желтоқсан
+г.	 	ж.
+точно в срок	right on time	дәл уақытында
+в запасе	spare	қорда
+перебор	over by	асып кетті:
+выберите мероприятие, и ассистент построит маршрут под ваш темп, здоровье и время.	choose an event and the assistant will build a route for your pace, health and time.	іс-шараны таңдаңыз, ассистент қарқыныңызға, денсаулығыңызға және уақытыңызға сай маршрут құрады.
+Вход в аккаунт	Log in	Аккаунтқа кіру
+Язык	Language	Тіл`;
+const D={en:new Map(),kk:new Map()};
+RAW.split(/\r?\n/).forEach(l=>{const p=l.split('\t');if(!p[0]||p.length<2)return;D.en.set(p[0],p[1]);D.kk.set(p[0],p[2]??'')});
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const RE=new RegExp('(?<![\\p{L}\\p{N}])(?:'+[...D.en.keys()].sort((a,b)=>b.length-a.length).map(k=>rx(k)+(/\p{L}$/u.test(k)?'(?!\\p{L})':'')).join('|')+')','gu');
+const CYR=/[Ѐ-ӿ]/,ATTRS=['placeholder','aria-label','title','alt'],SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','NOSCRIPT']);
+const pick=()=>{try{const s=localStorage.getItem('wd-lang');if(['ru','kk','en'].includes(s))return s}catch(e){}
+ for(const l of navigator.languages||[navigator.language||'']){const c=String(l).slice(0,2).toLowerCase();if(c==='kk'||c==='ru'||c==='en')return c}return'ru'};
+let LANG=pick();
+const tr=s=>{if(LANG==='ru'||!CYR.test(s))return s;const m=D[LANG];return s.replace(RE,k=>m.get(k)??k).replace(/ {2,}/g,' ').replace(/ ([·:,.])(?=\s|$)/g,(x,c)=>c===':'||c===','||c==='.'?c:x)};
+const orig=new WeakMap(),out=new WeakMap(),oa=new WeakMap();
+function doText(n){const p=n.parentNode;if(!p||SKIP.has(p.nodeName))return;const cur=n.data;if(out.get(n)===cur)return;orig.set(n,cur);const t=tr(cur);out.set(n,t);if(t!==cur)n.data=t}
+function reText(n){const o=orig.get(n);if(o==null||out.get(n)!==n.data)return doText(n);const t=tr(o);out.set(n,t);if(t!==n.data)n.data=t}
+function doEl(el,re){if(!el.getAttribute)return;for(const a of ATTRS){if(!el.hasAttribute(a))continue;const v=el.getAttribute(a);let o=oa.get(el);if(!o){o={};oa.set(el,o)}
+ if(v!==o['@'+a])o[a]=v;else if(!re)continue;const t=tr(o[a]);o['@'+a]=t;if(t!==v)el.setAttribute(a,t)}}
+function walk(root,re){if(root.nodeType===3)return re?reText(root):doText(root);if(root.nodeType!==1)return;doEl(root,re);if(SKIP.has(root.nodeName))return;
+ const w=document.createTreeWalker(root,5,{acceptNode:n=>{if(n.nodeType===1&&SKIP.has(n.nodeName)){doEl(n,re);return 2}return 1}});let n;while(n=w.nextNode()){if(n.nodeType===3)re?reText(n):doText(n);else doEl(n,re)}}
+function mark(){document.documentElement.lang=LANG==='kk'?'kk':LANG;document.querySelectorAll('#langsw [data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))}
+window.wdLang={get:()=>LANG,set(l){if(!D[l]&&l!=='ru')return;LANG=l;try{localStorage.setItem('wd-lang',l)}catch(e){}mark();walk(document.body,true)}};
+mark();walk(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')doText(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(n=>walk(n))}})
+ .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+document.getElementById('langsw').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)wdLang.set(b.dataset.lang)});
+})();
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -751,7 +1572,7 @@ function wireChars(px,root){const upd=()=>{const g=id=>$('#'+px+'-'+id);if(!g('a
 $('#sv-chars').innerHTML=charFields('sv',null);wireChars('sv',$('#fVisitor'));
 function openAuth(mode){$('#fLogin').hidden=!mode.startsWith('login');$('#fVisitor').hidden=mode!=='signup-visitor';$('#fOrg').hidden=mode!=='signup-org';
  ['li-err','sv-err','so-err'].forEach(id=>$('#'+id).textContent='');
- const H={login:['Вход','Войдите, чтобы ваши данные подставлялись в маршрут.'],'login-org':['Вход для организаторов','Войдите, чтобы управлять своими мероприятиями.'],'signup-visitor':['Регистрация посетителя','Один раз расскажите о себе, и маршруты будут учитывать это автоматически.'],'signup-org':['Регистрация организатора','После регистрации откроется панель: карты, расписание, публикация и пульт дня.']}[mode];
+ const H={login:['Вход в аккаунт','Войдите, чтобы ваши данные подставлялись в маршрут.'],'login-org':['Вход для организаторов','Войдите, чтобы управлять своими мероприятиями.'],'signup-visitor':['Регистрация посетителя','Один раз расскажите о себе, и маршруты будут учитывать это автоматически.'],'signup-org':['Регистрация организатора','После регистрации откроется панель: карты, расписание, публикация и пульт дня.']}[mode];
  header(`<a class="back" href="#welcome">← Выбор роли</a><h1>${H[0]}</h1><p>${AUTHNOTE?esc(AUTHNOTE):H[1]}</p>`);AUTHNOTE=''}
 const findByEmail=em=>Object.values(USERS).find(u=>u.email===em);
 async function createUser(type,data,pass,errEl){if(findByEmail(data.email)){errEl.textContent='Этот email уже зарегистрирован. Войдите в аккаунт.';return}
