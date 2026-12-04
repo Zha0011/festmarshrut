@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фестмаршрут</title>
+<meta name="description" content="Личный маршрут по фестивалю: ассистент учитывает темп, здоровье, расписание площадок и время до отъезда.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm TravelTech guide: warm, minimal, precise with numbers
+   IDEA a paper travel guide on felt: ivory pages, white cards, terracotta ink like steppe ceramics
+   PICTURE the route map up top and a timeline scale of visits and walks, red where it overruns
+   COLOUR ivory #FAF7F2 60%, white cards with sand edges 20%, graphite text, terracotta #C85A32, sage #2E7D6B ok, coral #D94343 over
+   TYPE Manrope throughout, tabular numerals for every time and minute
+   LAYOUT laptop: map band, then bento: places and profile left, sticky timeline right; phone: map, timeline, controls, bottom summary bar */
+:root{color-scheme:light;--bg:light-dark(#FAF7F2,#1D1A17);--bg2:light-dark(#F4EFE6,#25211D);--surf:light-dark(#FFFFFF,#2A2521);--line:light-dark(#E6DFD3,#3D352E);--ink:light-dark(#231F20,#F3EDE4);--mut:light-dark(#6F655C,#B3A79A);--acc:light-dark(#C85A32,#E27A52);--acc2:light-dark(#F6E4DA,#3F2A20);--ok:light-dark(#2E7D6B,#55B79E);--ok2:light-dark(#E3F0EC,#1F3530);--bad:light-dark(#D94343,#F07070);--bad2:light-dark(#FBE4E2,#43231F);--path:light-dark(#DCD2C3,#4A4139);--walk:light-dark(#B9AE9F,#7A6E62)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;overflow-x:clip;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23C85A32' stroke-opacity='.05' stroke-width='2'%3E%3Cpath d='M70 92c-14 0-22-9-22-19s8-16 16-16 12 6 12 11-4 8-8 8M70 92c14 0 22-9 22-19s-8-16-16-16-12 6-12 11 4 8 8 8M70 92v22M58 114h24'/%3E%3Cpath d='M0 20h20M120 20h20M10 10v20M130 10v20' /%3E%3C/g%3E%3C/svg%3E")}
+h1,h2,h3{letter-spacing:-.02em;margin:0}
+a{color:inherit}
+.num,time,.tnum{font-variant-numeric:tabular-nums}
+.top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.bar0{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.hd{max-width:1240px;margin:0 auto;padding:26px max(16px,3vw) 6px}
+.hd h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+.hd p{margin:8px 0 0;color:var(--mut);font-size:17px;max-width:64ch}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:10px;text-decoration:none;color:var(--acc)}
+.btn{font:700 15px Manrope,sans-serif;padding:10px 16px;min-height:44px;border-radius:12px;border:1.5px solid transparent;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{filter:brightness(1.06)}
+.btn.gh{background:var(--surf);color:var(--ink);border-color:var(--line)}
+.btn.dk{background:var(--ink);color:var(--bg)}
+.btn.danger{background:var(--surf);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card h2{font-size:18px;font-weight:800;margin:0 0 14px}
+.f{display:grid;gap:5px;font-size:13px;color:var(--mut);font-weight:700;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:700 14px Manrope,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* catalog */
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 56px}
+[hidden]{display:none!important}
+.cbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:20px}
+.cbar input{max-width:440px;background:var(--surf)}
+.cstat{font-size:14px;color:var(--mut);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.ev{background:var(--surf);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.ev:hover{transform:translateY(-2px);box-shadow:0 10px 30px -18px rgba(80,50,30,.35)}
+.mini{display:block;width:100%;aspect-ratio:1000/560;background:var(--bg2)}
+.mini line{stroke:var(--path);stroke-width:12;stroke-linecap:round}
+.mini line.st{stroke-dasharray:4 6;stroke-linecap:butt;stroke-width:18}
+.mini .mp{fill:var(--acc)}
+.mini .mg{fill:var(--ink)}
+.evb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:5px;flex:1}
+.when{display:inline-flex;align-self:flex-start;font-weight:700;color:var(--acc);background:var(--acc2);font-size:13px;padding:3px 10px;border-radius:999px}
+.ev h3{font-size:20px;line-height:1.2;font-weight:800}
+.where{margin:0;font-size:14px;color:var(--mut)}
+.desc{margin:0;font-size:15px}
+.evf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:12px}
+.evf span{font-size:13px;font-weight:700;color:var(--mut);margin-right:auto}
+.empty{font-size:16px}
+.how{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 24px}
+.how h2{grid-column:1/-1;margin:0}
+.how p{margin:0;font-size:15px;color:var(--mut)}
+.how b{display:block;color:var(--ink);font-size:16px}
+/* planner bento */
+.plan{max-width:1240px;margin:0 auto;padding:14px max(16px,3vw) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);grid-template-areas:"map map" "left right";gap:20px 22px;align-items:start}
+.mapc{grid-area:map;padding:0;overflow:hidden}
+.left{grid-area:left;display:grid;gap:18px}
+.right{grid-area:right;display:grid;gap:18px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;border-radius:20px;scrollbar-width:thin}
+@media(max-width:900px){.plan{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "right" "left"}.right{position:static;max-height:none;overflow:visible}}
+.fig{position:relative;width:100%;aspect-ratio:1000/560;max-height:480px;background:var(--bg2)}
+@media(max-width:600px){#vPlan .fig{aspect-ratio:1000/700}}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+#tok{pointer-events:none}
+.maplg{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);font-weight:600}
+.maplg i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.maplg .s{background:repeating-linear-gradient(90deg,var(--path) 0 3px,transparent 3px 7px);height:10px}
+.fld{fill:var(--bg2)}
+.tree{fill:color-mix(in srgb,var(--ok) 10%,var(--bg2))}
+.ed{stroke:var(--path);stroke-linecap:round;fill:none}
+.ed.st{stroke-linecap:butt;stroke-dasharray:3 4}
+.ed.cl{stroke:var(--bad);opacity:.45}
+.ed.sel{stroke:var(--acc)}
+.xm{stroke:var(--bad);stroke-width:4;stroke-linecap:round}
+.rt{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 9;animation:flow 1s linear infinite}
+.rt.dn{opacity:.3;animation:none;stroke-dasharray:none}
+@keyframes flow{to{stroke-dashoffset:-23}}
+@media(prefers-reduced-motion:reduce){.rt{animation:none}.ev{transition:none}}
+.pl{cursor:pointer}
+.pl circle{fill:var(--surf);stroke:var(--walk);stroke-width:2}
+.pl.on circle{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:4 3}
+.pl.inr circle{fill:var(--acc);stroke:var(--surf);stroke-width:3;stroke-dasharray:none}
+.pl.vis circle{fill:var(--walk);stroke:var(--surf)}
+.num2{fill:var(--ink);font:800 14px Manrope,sans-serif;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.pl.inr .num2,.pl.vis .num2{fill:#fff}
+.lb,.tm{font:700 13px Manrope,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
+.tm{fill:var(--acc);font-variant-numeric:tabular-nums}
+.gate{fill:var(--ink)}
+.tk{fill:var(--surf);stroke:var(--acc);stroke-width:4}
+.halo{fill:var(--acc);opacity:.2}
+/* places as cards */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.pc{position:relative;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:18px;padding:14px;background:var(--surf);cursor:pointer;transition:border-color .15s,background .15s}
+.pc:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.pc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--surf))}
+.pc .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--bg2);color:var(--acc)}
+.pc.on .ic{background:var(--acc);color:#fff}
+.pc .ic .ico{width:26px;height:26px}
+.pc .ck{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.pc.on .ck{background:var(--acc);border-color:var(--acc)}
+.pc.on .ck::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.pc b{font-size:16px;line-height:1.25;padding-right:26px}
+.pc small{color:var(--mut);font-size:13px;line-height:1.35}
+.pc .fx{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 8px;border-radius:999px}
+.pc .warn{font-size:13px;color:var(--bad);font-weight:700;margin:0}
+.stp{display:flex;align-items:center;gap:4px;margin-top:auto}
+.stp button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer}
+.stp b{font-size:14px;white-space:nowrap;min-width:62px;text-align:center;padding:0}
+.pace{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--bg2)}
+.pace b{font-size:22px;font-weight:800}
+.pace ul{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
+.pace li{display:flex;justify-content:space-between;gap:8px}
+.priv{font-size:13px;color:var(--mut);margin:10px 0 0}
+.dep{font-size:14px;color:var(--mut);margin:10px 0 6px}
+.dep b{color:var(--ink)}
+/* timeline card */
+.tlc h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.big{font-size:clamp(34px,4.6vw,48px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big small{display:block;font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok2);color:var(--ok)}
+.pill.bad{background:var(--bad2);color:var(--bad)}
+.scale{margin:30px 0 6px}
+.track{position:relative;height:38px;border-radius:10px;background:var(--bg2)}
+.sg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sg span{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.sg.visit{background:var(--acc);border-radius:8px;border:2px solid var(--surf)}
+.sg.walk{background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 8px);top:17px;bottom:17px;border-radius:2px}
+.sg.wait{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--walk) 35%,transparent) 0 4px,transparent 4px 8px);border-radius:6px;top:6px;bottom:6px}
+.sg.rest{background:var(--line);border-radius:6px;top:8px;bottom:8px}
+.sg.over.visit{background:var(--bad)}
+.sg.over.walk{background:repeating-linear-gradient(90deg,var(--bad) 0 4px,transparent 4px 8px)}
+.sg.past{opacity:.45}
+.overz{position:absolute;top:-4px;bottom:-4px;background:var(--bad2);border-radius:0 10px 10px 0}
+.limk{position:absolute;top:-24px;bottom:-6px;width:0;border-left:2px solid var(--ink)}
+.limk b{position:absolute;top:0;left:6px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.limk.r b{left:auto;right:6px}
+.nowk{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--ok);border-radius:2px}
+.ticks{position:relative;height:20px;margin-top:6px;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.ticks span.end{transform:translateX(-100%)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);font-weight:600;margin-top:8px}
+.lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg i{display:inline-block;width:18px;height:10px;border-radius:3px;background:var(--c)}
+.lg i.w{background:repeating-linear-gradient(90deg,var(--walk) 0 3px,transparent 3px 6px);height:3px}
+.lg i.t{background:repeating-linear-gradient(135deg,var(--walk) 0 2px,transparent 2px 4px)}
+.note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--bad2);font-size:15px}
+.note.sug{background:var(--acc2)}
+.note.inf{background:var(--bg2)}
+.note b{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.why{font-size:13px;color:var(--mut);margin:12px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.rng{display:grid;gap:2px;flex:1 1 220px;font-size:13px;color:var(--mut);font-weight:700}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--acc);border:0;background:none}
+.rate{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);font-weight:700;flex-wrap:wrap}
+.rate .chip{min-height:36px;padding:6px 10px}
+.act{font-weight:700;font-size:16px;margin-top:6px}
+.ms{display:grid;gap:5px;margin-top:12px}
+.mrow{display:grid;grid-template-columns:3.4em minmax(0,1fr) 5.8em;gap:8px;align-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.mrow b{text-align:right;white-space:nowrap}
+.tr{position:relative;height:8px;background:var(--bg2);border-radius:4px}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.tr .pm{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+#plan{list-style:none;margin:0;padding:0}
+.tl{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.tl:first-child{border-top:0;padding-top:0}
+.tl time{font-weight:800;font-size:17px;white-space:nowrap;line-height:1.35}
+.tl b{display:block}
+.tl small{color:var(--mut);font-size:14px;display:block}
+.tl small.lt{color:var(--bad);font-weight:700}
+.tl.dn{opacity:.45}
+.tl.now time{color:var(--acc)}
+.x{font:700 13px Manrope,sans-serif;padding:6px 10px;min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--mut);cursor:pointer;white-space:nowrap}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surf);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px -16px rgba(60,40,20,.3)}
+.mbar b{font-size:20px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){body.planning .mbar{display:flex}body.planning{padding-bottom:70px}}
+/* editor */
+.edv{max-width:1240px;margin:0 auto;padding:14px max(16px,3vw) 56px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 22px;align-items:start}
+.edside{display:grid;gap:16px}
+.edmain{display:grid;gap:12px;position:sticky;top:12px}
+@media(max-width:900px){.edv{grid-template-columns:minmax(0,1fr)}.edmain{order:-1;position:static}}
+.edmain .card{padding:0;overflow:hidden}
+.edmain .fig{aspect-ratio:1000/620;max-height:none}
+#edmap{touch-action:none;cursor:crosshair}
+#edmap .en circle,#edmap .en rect{stroke:var(--ink);stroke-width:3}
+#edmap .en.p circle{fill:var(--acc)}
+#edmap .en.c circle{fill:var(--path)}
+#edmap .en.g rect{fill:var(--ink)}
+#edmap .en.sel circle,#edmap .en.sel rect{stroke:var(--ok);stroke-width:7}
+#edmap .en.pa circle,#edmap .en.pa rect{stroke:var(--acc);stroke-width:7}
+#edmap .elb{font:700 22px Manrope,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg2);stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+#edmap .hit{stroke:transparent;stroke-width:30;cursor:pointer}
+#edmap .dot{fill:var(--path)}
+.edextra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 14px;align-items:end}
+#checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+#checks li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok)}
+#checks li.bad::before{background:var(--bad)}
+#checks li.inf::before{background:var(--acc)}
+.edmsg{font-size:14px;margin:10px 0 0;font-weight:700}
+footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13px;color:var(--mut)}
+@media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}.tl{grid-template-columns:3.4em minmax(0,1fr)}.tl .x{grid-column:2;justify-self:start}.card{padding:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-dombra" viewBox="0 0 24 24"><path d="M5 19.5c-2-2-1.6-5.4.8-7.2 1.7-1.3 3.9-1.1 5.4.4s1.7 3.7.4 5.4c-1.8 2.4-5.2 2.8-6.6 1.4z"/><path d="M11 13 20 4M18 3l3 3M7.5 16.5l2-2"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5h3l1.5-2.5h5l1.5 2.5h6v10h-17z"/><circle cx="12" cy="13.5" r="3.3"/><path d="M5 6h2"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M4.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM16.5 10.5h1.5a2.3 2.3 0 0 1 0 4.6h-1.8M8 3.5c-.8 1 .8 1.8 0 3M12 3.5c-.8 1 .8 1.8 0 3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3.5 5.5c3-1 5.8-.8 8.5 1 2.7-1.8 5.5-2 8.5-1v13c-3-1-5.8-.8-8.5 1-2.7-1.8-5.5-2-8.5-1zM12 6.5v13"/></symbol>
+<symbol id="i-orn" viewBox="0 0 24 24"><path d="M12 20v-6M12 14c-1.2-3-5.5-3.5-6.5-.8-.7 1.9.8 3.3 2.2 2.8 1.1-.4 1-1.8.1-2M12 14c1.2-3 5.5-3.5 6.5-.8.7 1.9-.8 3.3-2.2 2.8-1.1-.4-1-1.8-.1-2M12 10V4M9 6.5 12 4l3 2.5"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21M10 10h4v4h-4z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5.5L5 18.5a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L13.5 9V3.5M7.5 15h9"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.2 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3 7 9.5h3L6 15h4l-3.5 4.5h11L14 15h4l-4-5.5h3zM12 19.5V21.5"/></symbol>
+<symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="2.8"/><path d="M7 21l1.5-6.5L6 11.5l3-1.8h6l3 1.8-2.5 3L17 21M10 21l2-4 2 4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+</svg>
+
+<header class="top">
+<div class="bar0">
+<a class="brand" href="#events"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#C85A32"/><path d="M17 25v-6M17 19c-1.4-3.4-6-4-7.2-1-.8 2 .9 3.6 2.4 3.1 1.2-.4 1.1-2 .1-2.2M17 19c1.4-3.4 6-4 7.2-1 .8 2-.9 3.6-2.4 3.1-1.2-.4-1.1-2-.1-2.2M17 14V8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Фестмаршрут</a>
+<nav class="nav" id="nav"></nav>
+</div>
+<div class="hd" id="hd"><h1>Куда идём сегодня?</h1><p>Загружаем мероприятия…</p></div>
+</header>
+
+<main>
+<section class="wrap" id="vCat">
+<div class="cbar"><input type="search" id="q" placeholder="Найти мероприятие, место или организатора" aria-label="Поиск мероприятий"><span class="cstat" id="cstat"></span></div>
+<div class="cards" id="cards"></div>
+<section class="card how"><h2>Для организаторов</h2>
+<p><b>1. Нарисуйте карту</b>Вход, площадки, дорожки и лестницы. Можно обвести поверх своей схемы.</p>
+<p><b>2. Укажите расписание</b>Сколько длится визит и во сколько начинаются концерты и лекции.</p>
+<p><b>3. Опубликуйте</b>Мероприятие появится в каталоге, посетители построят по нему личный маршрут.</p>
+<p><b>4. В день события</b>Перекрыли проход? Отметьте это, и маршруты перестроятся.</p>
+</section>
+</section>
+
+<section class="plan" id="vPlan" hidden>
+<section class="card mapc" aria-label="Карта мероприятия">
+<div class="fig" id="fig"><svg id="map" role="img" aria-label="Карта площадок и маршрута"></svg><svg id="tok" aria-hidden="true"></svg></div>
+<div class="maplg"><span><i style="--c:var(--acc)"></i>Ваш маршрут</span><span><i class="s"></i>Лестница</span><span><i style="--c:var(--bad)"></i>Перекрыто</span><span>Нажмите на площадку, чтобы добавить или убрать её</span></div>
+</section>
+
+<div class="left">
+<section class="card"><h2>Что посетить</h2><div class="pgrid" id="places"></div></section>
+<section class="card"><h2>О вас</h2>
+<div class="row">
+<label class="f">Возраст<input type="number" id="age" min="3" max="100" inputmode="numeric"></label>
+<label class="f">Рост, см<input type="number" id="h" min="80" max="230" inputmode="numeric"></label>
+<label class="f">Вес, кг<input type="number" id="w" min="15" max="250" inputmode="numeric"></label>
+</div>
+<label class="f">Как вы передвигаетесь<select id="mob"><option value="free">Без ограничений</option><option value="slow">Медленно (трость, травма, одышка)</option><option value="chair">На инвалидной коляске</option><option value="pram">С детской коляской</option></select></label>
+<label class="chk"><input type="checkbox" id="sf">Нужен путь без ступеней</label>
+<label class="chk"><input type="checkbox" id="rest">Паузы: 5 мин отдыха после каждых двух площадок</label>
+<div class="pace" id="pace"></div>
+<p class="priv">Данные о здоровье хранятся только в этом браузере и подходят для всех мероприятий.</p>
+</section>
+<section class="card"><h2>Время</h2>
+<div class="row2">
+<label class="f">Начало<input type="time" id="start"></label>
+<label class="f">Всего минут<input type="number" id="limit" min="5" step="5" inputmode="numeric"></label>
+</div>
+<div class="chips" id="lims"><button class="chip" data-l="60">1 ч</button><button class="chip" data-l="90">1,5 ч</button><button class="chip" data-l="120">2 ч</button><button class="chip" data-l="180">3 ч</button><button class="chip" data-l="240">4 ч</button></div>
+<p class="dep" id="dep"></p>
+<label class="chk"><input type="checkbox" id="ret">Закончить прогулку у входа</label>
+</section>
+<section class="card" id="orgc"></section>
+</div>
+
+<aside class="right">
+<section class="card tlc" id="stat" aria-live="polite">
+<h2><span>Таймлайн прогулки</span></h2>
+<div id="dyn"></div>
+<div id="alert"></div>
+<div class="ctl">
+<button class="btn" id="go">Начать прогулку</button>
+<button class="btn gh" id="stop" hidden>Завершить</button>
+<label class="rng" for="fact"><span>Демо: на самом деле вы идёте <span id="factv" class="tnum">80%</span> от расчётного темпа</span><input type="range" id="fact" min="50" max="130" step="5" value="80"></label>
+<div class="rate">Скорость демо <button class="chip" data-r="1" aria-pressed="false">×1</button><button class="chip" data-r="4" aria-pressed="true">×4</button><button class="chip" data-r="10" aria-pressed="false">×10</button></div>
+</div>
+</section>
+<section class="card" id="planw"><h2>Расписание</h2><ol id="plan"></ol></section>
+</aside>
+</section>
+
+<section class="edv" id="vEd" hidden>
+<div class="edside">
+<section class="card"><h2>Мероприятие</h2>
+<label class="f">Название<input id="ed-name" maxlength="80" placeholder="Например, Городской джаз-фест"></label>
+<label class="f">Место<input id="ed-place" maxlength="80" placeholder="Парк, адрес"></label>
+<div class="row2"><label class="f">Дата<input type="date" id="ed-date"></label><label class="f">Открытие<input type="time" id="ed-start"></label></div>
+<label class="f">Организатор<input id="ed-org" maxlength="60" placeholder="Команда или компания"></label>
+<label class="f">Коротко о событии<textarea id="ed-desc" maxlength="240"></textarea></label>
+</section>
+<section class="card"><h2 id="propH">Выбранный объект</h2><div id="props"></div></section>
+<section class="card"><h2>Проверка перед публикацией</h2><ul id="checks"></ul>
+<div class="btns"><button class="btn" id="edSave">Опубликовать</button><a class="btn gh" href="#events">Отмена</a></div>
+<p class="edmsg" id="edMsg" role="status"></p>
+<div class="btns"><button class="btn danger" id="edDel" hidden>Удалить мероприятие</button></div>
+</section>
+</div>
+<div class="edmain">
+<div class="chips" id="tools">
+<button class="chip" data-tool="select">Выбрать и двигать</button>
+<button class="chip" data-tool="place">Площадка</button>
+<button class="chip" data-tool="cross">Перекрёсток</button>
+<button class="chip" data-tool="gate">Вход</button>
+<button class="chip" data-tool="edge">Дорожка</button>
+<button class="chip" data-tool="stairs">Лестница</button>
+</div>
+<div class="card"><div class="fig"><svg id="edmap" viewBox="0 0 1000 620" aria-label="Редактор карты"></svg></div><div class="maplg" id="edhint"></div></div>
+<div class="edextra">
+<label class="f">Ширина территории слева направо, м<input type="number" id="ed-width" min="50" max="20000" step="10"></label>
+<label class="f">Подложка: ваша схема для обводки (не сохраняется)<input type="file" id="ed-bg" accept="image/*"></label>
+<button class="btn gh" id="edDemo" style="margin-bottom:12px">Заполнить примером</button>
+</div>
+</div>
+</section>
+</main>
+<div class="mbar" id="mbar" aria-hidden="true"></div>
+<footer id="foot"></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=m=>{m=Math.round(m);if(m<60)return m+' мин';const h=Math.floor(m/60),r=m%60;return h+' ч'+(r?' '+r+' мин':'')};
+const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const parseT=s=>{const m=/^(\d\d):(\d\d)/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+const kmh=v=>(v*0.06).toFixed(1).replace('.',',')+' км/ч';
+const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
+const fact=n=>n<2?1:n*fact(n-1);
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})};
+const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ICONS=[[/домбр|музык|джаз/i,'dombra'],[/кино|видео|фильм/i,'film'],[/сцен|концерт|выступ/i,'mic'],[/фото/i,'camera'],[/ctf|cup|designathon|хакат|робот|дрон|it\b/i,'chip'],[/хими|опыт|лаборат/i,'flask'],[/планет|звёзд|астроно/i,'star'],[/каток|коньк/i,'snow'],[/ёлк|елк/i,'tree'],[/дет/i,'kid'],[/еда|кафе|фуд|кухн|выпеч|грил|напит|кофе/i,'cup'],[/лекц|книг|новин|автограф|лектор|minds|чтен/i,'book'],[/ремёс|ремес|ярмар|мастер|орнамент|сувенир/i,'orn']];
+const iconOf=(n,t)=>{const s=(n||'')+' '+(t||'');for(const[r,i]of ICONS)if(r.test(s))return i;return'pin'};
+const ico=id=>`<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+/* built-in catalog: used when the page runs outside Claude (e.g. GitHub Pages) */
+const E=(a,b,name,st,len)=>({a,b,name,st:st?1:0,...(len?{len}:{})});
+const BUILTIN=[
+{id:'itfest-2026',name:'IT Fest 2026 · Human + AI',place:'Astana IT University, Астана',date:'2026-12-04',start:600,org:'Схема по карте itfest.kz/map',desc:'Секции IT Fest в корпусе C1. 2 и 3 этажи вынесены вниз схемы, туда ведут лифт и лестницы. Длительность визитов примерная.',widthM:240,closed:[],
+nodes:[{id:'G',k:'gate',x:474,y:420,n:'Вход через Атриум'},{id:'A',k:'cross',x:474,y:289},{id:'J',k:'cross',x:474,y:226},{id:'CW',k:'cross',x:471,y:185},{id:'COW',k:'cross',x:471,y:94},
+{id:'MM',k:'place',x:340,y:96,n:'Minds and Machines',s:'Minds',t:'Секция у амфитеатра · C1.2 · Коворкинг · 1 этаж',v:60},{id:'CL1',k:'cross',x:287,y:211},{id:'CL2',k:'cross',x:162,y:243},{id:'EL',k:'cross',x:78,y:208},{id:'AHE',k:'cross',x:133,y:260},
+{id:'KV',k:'place',x:60,y:345,n:'Кино и видео',s:'Кино',t:'C1.1 · Актовый зал · 1 этаж',v:40},{id:'CR1',k:'cross',x:658,y:211},{id:'CR2',k:'cross',x:783,y:243},{id:'GE',k:'cross',x:829,y:281},
+{id:'DS',k:'place',x:838,y:370,n:'Designathon Central Asia',s:'Designathon',t:'C1.3 · Спортзал · 1 этаж',v:45},{id:'F2',k:'cross',x:290,y:460},{id:'F3',k:'cross',x:170,y:520},
+{id:'CP',k:'place',x:490,y:500,n:'CP CUP · 2 этаж',s:'CP CUP',t:'Аудитории 221–245; ещё 353 и 357 на 3 этаже',v:30},{id:'CTF',k:'place',x:330,y:540,n:'CTF · 3 этаж',s:'CTF',t:'C1.1 · Open Space · 3 этаж',v:30}],
+edges:[E('G','A','Вход в Атриум'),E('A','J','Атриум'),E('J','CW','Проход у лифта C1.2'),E('CW','COW','Коворкинг'),E('COW','MM','К амфитеатру'),E('J','CL1','Коридор к C1.1'),E('CL1','CL2','Коридор мимо 142'),E('CL2','EL','Холл лифта C1.1'),E('CL2','AHE','Коридор за 168'),E('AHE','KV','Вход в Актовый зал'),E('J','CR1','Коридор к C1.3'),E('CR1','CR2','Коридор мимо 139'),E('CR2','GE','Вход в спортзал'),E('GE','DS','Баскетбольная площадка'),E('EL','F2','Лифт C1.1 на 2 этаж',0,40),E('EL','F3','Лифт C1.1 на 3 этаж',0,60),E('CL2','F2','Лестница C1.1 на 2 этаж',1,30),E('F2','F3','Лестница на 3 этаж',1,25),E('F2','CP','Коридор 2 этажа к C1.2',0,70),E('F3','CTF','Коридор 3 этажа к Open Space',0,30)]},
+{id:'stepnoy-zvuk',name:'Фестиваль «Степной звук»',place:'Парк у реки',date:'2026-12-12',start:840,org:'Учебный пример',desc:'Музыка, ремёсла и лекции под открытым небом. Учебные данные для демонстрации.',widthM:700,closed:[],
+nodes:[{id:'E',k:'gate',x:90,y:560,n:'Вход'},{id:'P',k:'cross',x:300,y:450},{id:'J',k:'cross',x:620,y:130},{id:'D',k:'place',x:150,y:270,n:'Юрта домбры',s:'Домбра',t:'Живая музыка',v:20},{id:'M',k:'place',x:340,y:190,n:'Ярмарка ремёсел',s:'Ярмарка',t:'Мастера и сувениры',v:30},{id:'F',k:'place',x:500,y:480,n:'Фудкорт',s:'Еда',t:'Национальная кухня',v:25},{id:'L',k:'place',x:610,y:320,n:'Шатёр лекций',s:'Лекция',t:'Лекция о кочевой астрономии',v:40,fx:870},{id:'S',k:'place',x:860,y:150,n:'Главная сцена',s:'Сцена',t:'Концерт на холме',v:45,fx:930},{id:'Z',k:'place',x:860,y:480,n:'Фотозона',s:'Фото',t:'Юрты и костюмы',v:15}],
+edges:[E('E','P','Главная аллея'),E('P','D','Тропа к юрте'),E('P','M','Аллея мастеров'),E('P','F','Аллея к фудкорту'),E('D','M','Мостик через ручей',1),E('M','J','Верхняя дорожка'),E('J','S','Лестница на холм',1),E('L','J','Тропа от шатра'),E('F','L','Аллея к шатру'),E('L','S','Каменная лестница',1),E('F','Z','Южная аллея'),E('Z','S','Пандус к сцене',0,312),E('L','Z','Тропа к фотозоне')]},
+{id:'book-fair',name:'Книжная ярмарка «Страницы»',place:'Выставочный зал, павильон 2',date:'2026-12-19',start:660,org:'Учебный пример',desc:'Новинки, встречи с авторами и лекторий на антресоли. Учебные данные.',widthM:150,closed:[],
+nodes:[{id:'G',k:'gate',x:500,y:580,n:'Главный вход'},{id:'H',k:'cross',x:500,y:450},{id:'W',k:'cross',x:250,y:450},{id:'E2',k:'cross',x:750,y:450},{id:'LF',k:'cross',x:900,y:230},{id:'N',k:'place',x:250,y:300,n:'Зал новинок',s:'Новинки',t:'Свежие издания и скидки',v:25},{id:'K',k:'place',x:110,y:450,n:'Детская зона',s:'Дети',t:'Громкие чтения и раскраски',v:30},{id:'S',k:'place',x:500,y:270,n:'Сцена встреч',s:'Сцена',t:'Разговор с автором',v:40,fx:780},{id:'A',k:'place',x:750,y:300,n:'Автограф-зона',s:'Автографы',t:'Подписание книг',v:20,fx:900},{id:'C',k:'place',x:860,y:560,n:'Кафе',s:'Кафе',t:'Кофе и выпечка',v:20},{id:'T',k:'place',x:500,y:80,n:'Лекторий на антресоли',s:'Лекторий',t:'Лекция о новой прозе',v:45,fx:960}],
+edges:[E('G','H','Вестибюль'),E('H','W','Западный проход'),E('H','E2','Восточный проход'),E('W','N','Проход к новинкам'),E('W','K','Проход к детской зоне'),E('H','S','Центральный проход'),E('N','S','Между стендами'),E('S','A','Проход у сцены'),E('E2','A','Проход к автографам'),E('E2','C','Проход к кафе'),E('S','T','Лестница на антресоль',1),E('E2','LF','Коридор к лифту'),E('LF','T','Лифт на антресоль',0,40)]},
+{id:'winter-food',name:'Зимний гастрофест',place:'Центральная площадь',date:'2026-12-26',start:720,org:'Учебный пример',desc:'Уличная еда, горячие напитки, каток и вечерний концерт. Учебные данные.',widthM:300,closed:[],
+nodes:[{id:'G',k:'gate',x:100,y:540,n:'Вход с проспекта'},{id:'X',k:'cross',x:300,y:450},{id:'Y',k:'cross',x:600,y:450},{id:'Z',k:'cross',x:800,y:300},{id:'U',k:'cross',x:450,y:250},{id:'B',k:'place',x:300,y:575,n:'Ряд выпечки',s:'Выпечка',t:'Баурсаки, пироги, самса',v:20},{id:'SH',k:'place',x:600,y:575,n:'Аллея грилей',s:'Гриль',t:'Шашлык и овощи на углях',v:30},{id:'HD',k:'place',x:290,y:300,n:'Горячие напитки',s:'Напитки',t:'Чай, глинтвейн без алкоголя',v:15},{id:'RK',k:'place',x:870,y:520,n:'Каток',s:'Каток',t:'Прокат коньков',v:40},{id:'SC',k:'place',x:820,y:110,n:'Сцена',s:'Сцена',t:'Вечерний концерт',v:45,fx:1080},{id:'EL',k:'place',x:470,y:100,n:'Ёлка-фотозона',s:'Ёлка',t:'Фото у главной ёлки',v:15}],
+edges:[E('G','X','Аллея от проспекта'),E('X','B','Ряд выпечки'),E('X','Y','Главная аллея'),E('Y','SH','Аллея грилей'),E('Y','RK','Проход к катку'),E('X','HD','Проход к напиткам'),E('HD','U','Дорожка к ёлке'),E('U','EL','Площадка у ёлки'),E('U','Z','Северная аллея'),E('Y','Z','Диагональная аллея'),E('Z','SC','Пандус к сцене'),E('EL','SC','Ступени у сцены',1),E('Z','RK','Дорожка у катка')]},
+{id:'science-picnic',name:'Научный пикник',place:'Университетский кампус',date:'2027-01-16',start:600,org:'Учебный пример',desc:'Опыты, роботы, планетарий и мастерские для детей. Учебные данные.',widthM:500,closed:[],
+nodes:[{id:'G',k:'gate',x:900,y:560,n:'Вход у парковки'},{id:'P',k:'cross',x:700,y:450},{id:'Q',k:'cross',x:450,y:400},{id:'R',k:'cross',x:250,y:300},{id:'PL',k:'place',x:150,y:140,n:'Планетарий-купол',s:'Планетарий',t:'Сеанс о звёздном небе',v:30,fx:720},{id:'RB',k:'place',x:450,y:200,n:'Роботы и дроны',s:'Роботы',t:'Соревнования и демо-полёты',v:35},{id:'CH',k:'place',x:700,y:250,n:'Химические опыты',s:'Химия',t:'Шоу с жидким азотом',v:25,fx:840},{id:'KM',k:'place',x:250,y:520,n:'Детская мастерская',s:'Мастерская',t:'Собираем простые схемы',v:30},{id:'FT',k:'place',x:880,y:330,n:'Фудтраки',s:'Еда',t:'Обед и кофе',v:20}],
+edges:[E('G','P','Дорожка от парковки'),E('P','FT','Площадка фудтраков'),E('P','CH','Аллея к лаборатории'),E('P','Q','Центральная аллея'),E('Q','RB','Аллея к полигону'),E('Q','KM','Дорожка к мастерской'),E('Q','R','Западная аллея'),E('R','PL','Пологий подъём к куполу'),E('RB','PL','Лестница через холм',1),E('CH','RB','Тропа между корпусами')]}];
+
+/* ---------- storage: shared Claude db, or this browser ---------- */
+let db=null,me=null,amOwner=false,mode='loading',dbState='loading',EVENTS=[];
+const LKEY='festroute-events';
+function clean(raw,id,owner){if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return null;
+ const nodes=raw.nodes.filter(n=>n&&typeof n.id==='string').map(n=>({id:n.id,k:['gate','cross','place'].includes(n.k)?n.k:'cross',x:Math.max(0,Math.min(1000,+n.x||0)),y:Math.max(0,Math.min(620,+n.y||0)),n:String(n.n||'').slice(0,80),s:String(n.s||'').slice(0,14),t:String(n.t||'').slice(0,120),v:Math.max(5,Math.min(600,Math.round(+n.v||20))),fx:n.fx!=null&&n.fx!==''&&Number.isFinite(+n.fx)?Math.round(+n.fx):null}));
+ return{id,owner,name:String(raw.name||'Без названия').slice(0,80),place:String(raw.place||'').slice(0,80),date:String(raw.date||''),start:Number.isFinite(+raw.start)?+raw.start:600,org:String(raw.org||'').slice(0,60),desc:String(raw.desc||'').slice(0,240),widthM:Math.max(50,+raw.widthM||700),closed:Array.isArray(raw.closed)?raw.closed.filter(Number.isInteger):[],nodes,
+  edges:raw.edges.filter(e=>e&&typeof e.a==='string'&&typeof e.b==='string').map(e=>({a:e.a,b:e.b,st:e.st?1:0,name:String(e.name||'').slice(0,60),len:+e.len>0?Math.round(+e.len):null})),updated:+raw.updated||0}}
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}};
+function refreshLocal(){const loc=loadLocal(),list=BUILTIN.map(b=>clean(b,b.id,'builtin'));for(const k in loc){const ev=clean(loc[k],k,'local');if(ev)list.push(ev)}EVENTS=list;onEvents()}
+const canCreate=()=>mode==='local'||!!(db&&me);
+const canEdit=ev=>!!ev&&(mode==='local'?ev.owner==='local':!!(db&&me&&(ev.owner===me||amOwner)));
+async function writeEvents(owner,fn){
+ if(mode==='local'){const loc=loadLocal();fn(loc);try{localStorage.setItem(LKEY,JSON.stringify(loc))}catch(e){throw{code:'quota_exceeded'}}refreshLocal();return}
+ const ref=db.doc('events/'+owner),snap=await ref.get();const data=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};data.events=data.events||{};fn(data.events);
+ if(!Object.keys(data.events).length)await ref.delete();else await ref.set(data)}
+function goLocal(){db=null;mode='local';dbState='local';refreshLocal()}
+(async()=>{await null;if(!window.claude||!window.claude.use){goLocal();return}
+ const tm=setTimeout(()=>{if(dbState==='loading'){dbState='slow';onEvents()}},10000);
+ try{db=await window.claude.use('db');const u=await window.claude.use('user');if(u){me=await u.id();amOwner=(await u.isOwner())??false}}catch(e){db=null}
+ if(!db){clearTimeout(tm);goLocal();return}
+ mode='shared';
+ db.collection('events').onSnapshot(snap=>{const list=[];snap.docs.forEach(d=>{const evs=(d.data()||{}).events||{};for(const k in evs){const ev=clean(evs[k],k,d.id);if(ev)list.push(ev)}});
+  EVENTS=list;if(!snap.metadata.fromCache){clearTimeout(tm);dbState='ok'}else if(dbState==='loading')dbState='cache';onEvents()},
+  ()=>{clearTimeout(tm);dbState='error';onEvents()})})();
+
+/* ---------- catalog ---------- */
+function miniMap(ev){const N={};ev.nodes.forEach(n=>N[n.id]=n);
+ return`<svg class="mini" viewBox="0 30 1000 560" aria-hidden="true">${ev.edges.filter(e=>N[e.a]&&N[e.b]).map(e=>`<line x1="${N[e.a].x}" y1="${N[e.a].y}" x2="${N[e.b].x}" y2="${N[e.b].y}"${e.st?' class="st"':''}/>`).join('')}${ev.nodes.map(n=>n.k==='gate'?`<rect x="${n.x-20}" y="${n.y-20}" width="40" height="40" rx="9" class="mg"/>`:n.k==='place'?`<circle cx="${n.x}" cy="${n.y}" r="24" class="mp"/>`:'').join('')}</svg>`}
+function renderCat(){const q=$('#q').value.trim().toLowerCase();
+ const list=EVENTS.filter(ev=>!q||(ev.name+' '+ev.place+' '+ev.org).toLowerCase().includes(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.name.localeCompare(b.name));
+ const st={loading:'Загружаем мероприятия…',slow:'Общий каталог пока не отвечает. Проверьте связь.',cache:'Показана сохранённая копия, обновляем…',error:'Не удалось загрузить каталог.',local:'',ok:''}[dbState];
+ $('#cstat').textContent=st||(EVENTS.length+' '+plural(EVENTS.length,'мероприятие','мероприятия','мероприятий'));
+ let h=list.map(ev=>{const np=ev.nodes.filter(n=>n.k==='place').length;
+  return`<article class="ev">${miniMap(ev)}<div class="evb"><span class="when tnum">${esc(fmtDate(ev.date)||'Дата не указана')} · с ${clock(ev.start)}</span><h3>${esc(ev.name)}</h3><p class="where">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}<div class="evf"><span>${np} ${plural(np,'площадка','площадки','площадок')}</span>${canEdit(ev)?`<a class="btn gh" href="#edit-${esc(ev.id)}">Изменить</a>`:''}<a class="btn" href="#ev-${esc(ev.id)}">Построить маршрут</a></div></div></article>`}).join('');
+ if(!list.length&&dbState!=='loading')h=`<p class="empty">${q?'Ничего не нашлось. Попробуйте другое слово.':'Пока нет ни одного мероприятия. Организаторы могут добавить первое.'}</p>`;
+ setH($('#cards'),h)}
+$('#q').addEventListener('input',renderCat);
+function footer(){$('#foot').textContent=mode==='local'?'Мероприятия, которые вы добавите здесь, сохраняются только в этом браузере. Данные о здоровье никуда не отправляются.':mode==='shared'?'Каталог общий: мероприятия организаторов видят все посетители. Данные о здоровье остаются в вашем браузере.':''}
+
+/* ---------- routing ---------- */
+let view='cat';
+function header(h){setH($('#hd'),h)}
+function nav(){setH($('#nav'),view!=='cat'?'<a class="btn gh" href="#events">Все мероприятия</a>':canCreate()?'<a class="btn" href="#new">Добавить мероприятие</a>':'')}
+function route(){const hs=location.hash.slice(1);let m;
+ if((m=/^ev-([A-Za-z0-9_-]+)$/.exec(hs))){const ev=EVENTS.find(e=>e.id===m[1]);if(ev){show('plan');if(!EV||EV.id!==ev.id)loadEvent(ev);planHeader();nav();return}if(dbState==='loading'){show('cat');header('<h1>Куда идём сегодня?</h1><p>Загружаем мероприятие…</p>');return}}
+ if(hs==='new'||(m=/^edit-([A-Za-z0-9_-]+)$/.exec(hs))){const ev=m?EVENTS.find(e=>e.id===m[1]):null;
+  if(canCreate()&&(!m||canEdit(ev))){show('ed');if(!ED||(m?ED.id!==ev.id:!ED.isNew))openEditor(ev);header(`<a class="back" href="#events">← Все мероприятия</a><h1>${ED.isNew?'Новое мероприятие':'Редактор карты'}</h1><p>Отметьте вход, площадки и дорожки. ${mode==='local'?'Мероприятие сохранится в этом браузере.':'Посетители увидят карту сразу после публикации.'}</p>`);nav();return}
+  if(dbState==='loading'){show('cat');return}}
+ show('cat');ED=null;nav();footer();
+ header(`<h1>Куда идём сегодня?</h1><p>Выберите мероприятие, и ассистент построит личный маршрут под ваш темп, здоровье и время.</p>`);renderCat()}
+function show(v){const ch=view!==v;if(view==='plan'&&v!=='plan'){L=null;EV=null}view=v;$('#vCat').hidden=v!=='cat';$('#vPlan').hidden=v!=='plan';$('#vEd').hidden=v!=='ed';document.body.classList.toggle('planning',v==='plan');if(ch)window.scrollTo(0,0)}
+function onEvents(){footer();if(view==='plan'&&EV){const nv=EVENTS.find(e=>e.id===EV.id);
+  if(!nv){if(dbState==='ok'||mode==='local'){EV=null;location.hash='#events'}return}
+  const key=e=>JSON.stringify([e.nodes,e.edges,e.widthM]);
+  if(key(nv)!==key(EV)){loadEvent(nv);planHeader();return}
+  if(JSON.stringify(nv.closed)!==JSON.stringify(EV.closed)){EV=nv;S.closed=new Set(nv.closed);closedChanged()}else EV=nv;
+  planHeader();renderOrg();return}
+ if(view==='cat'||dbState!=='loading')route()}
+window.addEventListener('hashchange',route);
+
+/* ---------- planner ---------- */
+let NODES={},PLACES=[],EDGES=[],GATE=null,EV=null;
+const DEF={age:30,h:170,w:70,mob:'free',rest:false,stepFree:false};
+let saved={};try{saved=JSON.parse(localStorage.getItem('festroute2'))||{}}catch(e){}
+const S=Object.assign({},DEF,saved.p||{});const PER=saved.ev||{};
+S.sel=[];S.vis={};S.start=600;S.limit=180;S.ret=true;S.closed=new Set();
+const save=()=>{if(EV)PER[EV.id]={sel:S.sel,vis:S.vis,start:S.start,limit:S.limit,ret:S.ret};try{localStorage.setItem('festroute2',JSON.stringify({p:{age:S.age,h:S.h,w:S.w,mob:S.mob,rest:S.rest,stepFree:S.stepFree},ev:PER}))}catch(e){}};
+function planHeader(){if(!EV)return;header(`<a class="back" href="#events">← Все мероприятия</a><h1>${esc(EV.name)}</h1><p class="tnum">${esc([fmtDate(EV.date),EV.place,EV.org].filter(Boolean).join(' · '))}</p>`)}
+function loadEvent(ev){EV=ev;L=null;cur=null;NODES={};
+ ev.nodes.forEach(n=>NODES[n.id]={...n,n:esc(n.n||(n.k==='gate'?'Вход':'Площадка')),s:esc(n.s||(n.n||'').slice(0,10)),t:esc(n.t),ic:iconOf(n.n,n.t)});
+ GATE=(ev.nodes.find(n=>n.k==='gate')||{}).id||null;PLACES=ev.nodes.filter(n=>n.k==='place').map(n=>n.id);
+ const sc=ev.widthM/1000;
+ EDGES=ev.edges.map((e,id)=>({id,a:e.a,b:e.b,st:!!e.st,name:esc(e.name||(e.st?'Лестница':'Дорожка')),len:NODES[e.a]&&NODES[e.b]?Math.max(1,e.len||Math.round(Math.hypot(NODES[e.a].x-NODES[e.b].x,NODES[e.a].y-NODES[e.b].y)*sc)):0})).filter(e=>e.len);
+ const p=PER[ev.id]||{};S.sel=(p.sel||PLACES.slice(0,3)).filter(x=>PLACES.includes(x));S.vis={};PLACES.forEach(x=>S.vis[x]=(p.vis&&p.vis[x])||NODES[x].v||20);
+ S.start=Number.isFinite(p.start)?p.start:ev.start;S.limit=p.limit||180;S.ret=p.ret??true;S.closed=new Set(ev.closed);
+ $('#start').value=clock(S.start);$('#limit').value=S.limit;$('#ret').checked=S.ret;
+ if(!GATE||!PLACES.length){setH($('#dyn'),'<p class="empty"><b>Карта ещё не готова.</b> У мероприятия нет входа или площадок.</p>');return}
+ compute();render()}
+
+function pace(){const p=[];const a=+S.age||30,h=+S.h||170,w=+S.w||70;
+ p.push(['Возраст '+a,a<12?.8:a<60?1:a<75?.85:.7]);
+ p.push(['Рост '+h+' см, длина шага',Math.min(1.12,Math.max(.85,h/170))]);
+ const bmi=w/((h/100)**2);p.push(['Индекс массы тела '+bmi.toFixed(1),bmi>35?.8:bmi>30?.88:1]);
+ const M={free:['Без ограничений',1],slow:['Медленный шаг',.7],chair:['Коляска',.85],pram:['Детская коляска',.85]};p.push(M[S.mob]||M.free);
+ p.push(['Толпа на мероприятии',.8]);
+ let v=80;p.forEach(x=>v*=x[1]);return{v,parts:p,stepFree:S.stepFree||S.mob==='chair'||S.mob==='pram'}}
+
+function makeCtx(stepFree,closed){const adj={};for(const id in NODES)adj[id]=[];
+ EDGES.forEach(e=>{if(closed.has(e.id)||(stepFree&&e.st))return;adj[e.a].push([e.b,e.len]);adj[e.b].push([e.a,e.len])});
+ const cache={};const dj=src=>{if(cache[src])return cache[src];const d={},pr={},q=new Set(Object.keys(NODES));for(const k of q)d[k]=Infinity;d[src]=0;
+  while(q.size){let u=null;for(const k of q)if(u===null||d[k]<d[u])u=k;q.delete(u);if(d[u]===Infinity)break;for(const[x,l]of adj[u])if(d[u]+l<d[x]){d[x]=d[u]+l;pr[x]=u}}
+  return cache[src]={d,pr}};
+ return{sp(a,b){const r=dj(a);if(r.d[b]===Infinity)return null;const n=[b];let c=b;while(c!==a){c=r.pr[c];n.unshift(c)}return{d:r.d[b],nodes:n}}}}
+function perms(a){if(a.length<2)return[a.slice()];const out=[];a.forEach((x,i)=>{for(const p of perms(a.slice(0,i).concat(a.slice(i+1))))out.push([x,...p])});return out}
+function simulate(order,o){let t=o.start,pos=o.origin,walk=0,wait=0,visit=0,rest=0,lateSum=0;const legs=[],missed=[];
+ order.forEach((p,i)=>{const r=o.ctx.sp(pos,p),wm=r.d/o.v,arr=t+wm,fx=NODES[p].fx;let w=0,lb=0;
+  if(fx!=null){if(arr<=fx+0.01)w=Math.max(0,fx-arr);else{lb=arr-fx;missed.push(p);lateSum+=lb}}
+  const vd=S.vis[p],rs=o.rest&&i%2===1&&i<order.length-1?5:0;
+  legs.push({to:p,nodes:r.nodes,dist:r.d,walk:wm,dep:t,arr,wait:w,vd,rest:rs,lb});
+  t=arr+w+vd+rs;pos=p;walk+=wm;wait+=w;visit+=vd;rest+=rs});
+ if(o.ret&&pos!==GATE){const r=o.ctx.sp(pos,GATE),wm=r.d/o.v;legs.push({to:GATE,nodes:r.nodes,dist:r.d,walk:wm,dep:t,arr:t+wm,wait:0,vd:0,rest:0,lb:0});walk+=wm;t+=wm}
+ return{legs,end:t,total:t-o.start,missed,lateSum,walk,wait,visit,rest,order}}
+function best(pl,o){let b=null;for(const p of perms(pl)){const r=simulate(p,o);
+ if(!b||r.missed.length<b.missed.length||(r.missed.length===b.missed.length&&(r.lateSum<b.lateSum-1e-6||(Math.abs(r.lateSum-b.lateSum)<1e-6&&r.end<b.end-1e-6))))b=r}return b}
+function optimize(o){const reach=[],unr=[];
+ o.sel.forEach(p=>{if(o.ctx.sp(o.origin,p)&&(!o.ret||o.ctx.sp(p,GATE)))reach.push(p);else unr.push(p)});
+ const res=best(reach,o),over=res.total>o.limit+0.5;let sug=null;
+ if((over||res.missed.length)&&reach.length>1&&reach.length<=7){for(let m=1;m<(1<<reach.length)-1;m++){const sub=reach.filter((_,i)=>m>>i&1),r=best(sub,o);
+  if(r.missed.length||r.total>o.limit+0.5)continue;if(!sug||r.visit>sug.visit||(r.visit===sug.visit&&r.total<sug.total))sug=r}
+  if(sug)sug.drop=reach.filter(p=>!sug.order.includes(p))}
+ return{res,reach,unr,over,sug,tried:fact(reach.length)}}
+function why(p,o){if(makeCtx(o.stepFree,new Set()).sp(o.origin,p))return'проход перекрыт организаторами';if(makeCtx(false,new Set()).sp(o.origin,p))return'туда ведут только ступени';return'нет пути'}
+function baseOpts(){const pc=pace();return{origin:GATE,start:S.start,v:pc.v,limit:S.limit,ret:S.ret,rest:S.rest,sel:PLACES.filter(p=>S.sel.includes(p)).slice(0,8),stepFree:pc.stepFree,ctx:makeCtx(pc.stepFree,S.closed)}}
+function legGeo(g){g.segs=[];for(let i=1;i<g.nodes.length;i++){const a=g.nodes[i-1],b=g.nodes[i],e=EDGES.filter(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)).sort((x,y)=>x.len-y.len)[0];g.segs.push({a:NODES[a],b:NODES[b],bn:b,len:e.len})}return g}
+function posAt(g,al){let acc=0;for(const s of g.segs){if(al<=acc+s.len){const f=s.len?(al-acc)/s.len:1;return{x:s.a.x+(s.b.x-s.a.x)*f,y:s.a.y+(s.b.y-s.a.y)*f,seg:s,rem:acc+s.len-al}}acc+=s.len}const n=NODES[g.to];return{x:n.x,y:n.y,seg:null,rem:0}}
+let cur=null,L=null,rate=4;
+function compute(){const o=baseOpts();cur={o,r:optimize(o)}}
+
+/* ---------- live walk ---------- */
+function project(v){let t=L.t;const late=[];for(let k=L.i;k<L.legs.length;k++){const g=L.legs[k];
+ if(k===L.i&&L.ph!=='walk'){t+=L.left+(L.ph==='wait'?g.vd+g.rest:L.ph==='visit'?g.rest:0);continue}
+ t+=(k===L.i?g.dist-L.along:g.dist)/v;if(g.to===GATE)continue;const fx=NODES[g.to].fx;
+ if(fx!=null){if(t<fx)t=fx;else if(t>fx+0.5)late.push([g.to,t-fx])}t+=g.vd+g.rest}
+ return{end:t,late}}
+function replanCalc(v,sel,full){const g=L.legs[L.i];if(!g)return null;let origin,start,keep,prefix=null;
+ if(L.ph==='walk'){const p=posAt(g,L.along);origin=p.seg?p.seg.bn:g.to;start=L.t+p.rem/v;keep=L.i;prefix={pt:{x:p.x,y:p.y},rem:p.rem}}
+ else{origin=g.to;start=L.t+L.left+(L.ph==='wait'?g.vd+g.rest:L.ph==='visit'?g.rest:0);keep=L.i+1}
+ const base=sel||L.legs.slice(keep).map(x=>x.to);
+ const rem=PLACES.filter(p=>base.includes(p)&&!L.done.includes(p)&&!(L.ph!=='walk'&&p===g.to));
+ const o=Object.assign(baseOpts(),{origin,start,v,sel:rem});o.limit=L.deadline-start;
+ const r=optimize(o);let plan=r.res,drop=r.unr.slice();if(!full&&(r.over||r.res.missed.length)&&r.sug){plan=r.sug;drop=drop.concat(r.sug.drop)}
+ if(prefix&&!plan.legs.length)return null;
+ return{plan,drop,keep,prefix,origin,i:L.i,ph:L.ph}}
+function applyCand(){const c=L.cand;if(!c)return;const nl=c.plan.legs.map(g=>legGeo({...g}));
+ if(c.prefix&&nl.length){const g=nl[0];if(c.prefix.rem>0.01){g.segs.unshift({a:c.prefix.pt,b:NODES[c.origin],bn:c.origin,len:c.prefix.rem});g.dist+=c.prefix.rem;g.dep=L.t;g.walk=g.arr-g.dep}}
+ L.legs=L.legs.slice(0,c.keep).concat(nl);if(c.prefix)L.along=0;if(L.i>=L.legs.length&&L.ph==='walk')L.ph='done';
+ L.msg='Маршрут перестроен'+(c.drop.length?': без «'+c.drop.map(p=>NODES[p].n).join('», «')+'»':'')+'.';
+ S.sel=S.sel.filter(p=>!c.drop.includes(p));save();L.cand=null}
+function measure(){const v=L.wd/L.wt;L.vm=v;L.meas.push({t:L.t,v});L.wd=L.wt=0;
+ const pr=project(v);L.cand=null;if(pr.end>L.deadline+0.5||pr.late.length)L.cand=replanCalc(v)}
+function tick(dt){let guard=0;while(dt>1e-9&&L.ph!=='done'&&guard++<60){const g=L.legs[L.i];if(!g){L.ph='done';break}
+ if(L.ph==='walk'){const v=L.vp*L.f,need=Math.max(0,(g.dist-L.along)/v),s=Math.min(dt,need);L.along+=v*s;L.wd+=v*s;L.wt+=s;L.t+=s;dt-=s;
+  if(L.wt>=5)measure();
+  if(L.legs[L.i]!==g)continue;
+  if(L.along>=g.dist-1e-6){L.along=g.dist;if(g.to===GATE&&L.i===L.legs.length-1){L.ph='done';break}const fx=NODES[g.to].fx;if(fx!=null&&L.t<fx){L.ph='wait';L.left=fx-L.t}else{L.ph='visit';L.left=g.vd}}}
+ else{const s=Math.min(dt,L.left);L.left-=s;L.t+=s;dt-=s;
+  if(L.left<=1e-9){if(L.ph==='wait'){L.ph='visit';L.left=g.vd}else if(L.ph==='visit'&&g.rest){L.done.push(g.to);L.ph='rest';L.left=g.rest}else{if(L.ph==='visit')L.done.push(g.to);L.i++;L.along=0;L.ph=L.i<L.legs.length?'walk':'done'}}}}
+ if(L.ph==='done'&&L.end==null)L.end=L.t;
+ if(L.cand&&(L.ph==='done'||L.cand.i!==L.i||L.cand.ph!==L.ph))L.cand=L.ph==='done'?null:replanCalc(L.vm||L.vp)}
+function closedChanged(){if(!L){compute();render();return}L.cand=replanCalc(L.vm||L.vp);L.msg=null;if(L.cand)L.cand.note='Организатор изменил перекрытия проходов.';render()}
+
+/* ---------- planner rendering ---------- */
+function curLegs(){return L?L.legs:cur.r.res.legs.map(g=>legGeo({...g}))}
+function drawMap(){if(view!=='plan'||!cur)return;const s=$('#map'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const k=Math.min(W/1000,H/620),ox=(W-1000*k)/2,oy=(H-620*k)/2,X=p=>(ox+p.x*k).toFixed(1),Y=p=>(oy+p.y*k).toFixed(1),sm=W<560,sw=Math.max(6,12*k);
+ const legs=curLegs(),order=legs.filter(g=>g.to!==GATE).map(g=>g.to);
+ let h='';let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const NV=Object.values(NODES);
+ for(let i=0;i<34;i++){const p={x:30+rnd()*940,y:30+rnd()*560},r=(6+rnd()*8)*k;if(NV.some(n=>Math.hypot(n.x-p.x,n.y-p.y)<80))continue;if(EDGES.some(e=>{const a=NODES[e.a],b=NODES[e.b],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/((dx*dx+dy*dy)||1)));return Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)<30}))continue;h+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${r.toFixed(1)}" class="tree"/>`}
+ EDGES.forEach(e=>{const a=NODES[e.a],b=NODES[e.b],cl=S.closed.has(e.id);h+=`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${e.st?sw*1.5:sw}" class="ed${e.st?' st':''}${cl?' cl':''}"/>`;
+  if(cl){const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},d=9;h+=`<path d="M${+X(m)-d} ${+Y(m)-d}l${2*d} ${2*d}M${+X(m)+d} ${+Y(m)-d}l${-2*d} ${2*d}" class="xm"/>`}});
+ legs.forEach((g,i)=>{if(!g.segs.length)return;const pts=[g.segs[0].a,...g.segs.map(s=>s.b)].map(p=>X(p)+','+Y(p)).join(' ');h+=`<polyline points="${pts}" stroke-width="${Math.max(4,6*k)}" class="rt${L&&i<L.i?' dn':''}"/>`});
+ const e=NODES[GATE];h+=`<rect x="${+X(e)-13}" y="${+Y(e)-13}" width="26" height="26" rx="7" class="gate"/><text x="${X(e)}" y="${+Y(e)+31}" class="lb">${e.n}</text>`;
+ const R=sm?15:19;PLACES.forEach(id=>{const n=NODES[id],on=S.sel.includes(id),i=order.indexOf(id),vis=L&&L.done.includes(id);
+  h+=`<g class="pl${on?' on':''}${i>=0&&!vis?' inr':''}${vis?' vis':''}" data-id="${esc(id)}"><circle cx="${X(n)}" cy="${Y(n)}" r="${R}"/><text x="${X(n)}" y="${Y(n)}" class="num2">${i>=0?i+1:on?'!':'+'}</text><text x="${X(n)}" y="${+Y(n)+R+16}" class="lb">${sm?n.s:n.n}</text>${n.fx!=null?`<text x="${X(n)}" y="${+Y(n)-R-8}" class="tm">${clock(n.fx)}</text>`:''}</g>`});
+ setH(s,h);drawTok(k,ox,oy)}
+function drawTok(k,ox,oy){const t=$('#tok');if(!L){setH(t,'');return}
+ const g=L.legs[Math.min(L.i,L.legs.length-1)];let p;if(!g)p=NODES[GATE];else if(L.ph==='walk'||L.ph==='done')p=posAt(g,L.ph==='done'?g.dist:L.along);else p=NODES[g.to];
+ const x=(ox+p.x*k).toFixed(1),y=(oy+p.y*k).toFixed(1);t.innerHTML=`<circle cx="${x}" cy="${y}" r="20" class="halo"/><circle cx="${x}" cy="${y}" r="8" class="tk"/>`}
+
+function renderPace(){const pc=pace();$('#pace').innerHTML=`<div>Ваш темп на мероприятии ≈ <b class="tnum">${kmh(pc.v)}</b></div><ul class="tnum">${pc.parts.map(p=>`<li><span>${p[0]}</span><span>×${p[1].toFixed(2).replace('.',',')}</span></li>`).join('')}</ul>${pc.stepFree?'<div style="font-size:13px;margin-top:6px;font-weight:700">Маршрут строится без ступеней</div>':''}`}
+function renderPlaces(){const o=cur.o,unr=!L?cur.r.unr:[];
+ setH($('#places'),PLACES.map(id=>{const n=NODES[id],on=S.sel.includes(id),bad=unr.includes(id)?why(id,o):'';
+ return`<article class="pc${on?' on':''}" data-t="${esc(id)}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="ck"></span><span class="ic">${ico(n.ic)}</span><b>${n.n}</b>${n.t?`<small>${n.t}</small>`:''}${n.fx!=null?`<span class="fx tnum">начало ${clock(n.fx)}</span>`:''}${bad?`<p class="warn">Недоступно: ${bad}</p>`:''}<div class="stp"><button data-m="${esc(id)}" aria-label="Меньше времени">−</button><b class="tnum">${S.vis[id]} мин</b><button data-p="${esc(id)}" aria-label="Больше времени">+</button></div></article>`}).join('')+(S.sel.length>8?'<p class="warn" style="color:var(--bad);font-weight:700">Ассистент учитывает первые 8 выбранных площадок.</p>':''));
+ $('#dep').innerHTML=`Уйти нужно до <b class="tnum">${clock(S.start+S.limit)}</b>`;
+ document.querySelectorAll('#lims .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.limit))}
+function renderOrg(){if(!EV)return;const cl=EDGES.filter(e=>S.closed.has(e.id)),tr=mode==='local'&&EV.owner==='builtin';
+ if(canEdit(EV)||tr){setH($('#orgc'),`<h2>Пульт организатора</h2><p class="hint" style="margin-bottom:8px">${tr?'Учебный режим: перекрытия видны только вам.':mode==='local'?'Перекрытия сохраняются в этом браузере.':'Перекрытый проход сразу исключается из маршрутов всех посетителей.'}</p>${EDGES.map(e=>`<label class="chk"><input type="checkbox" data-e="${e.id}"${S.closed.has(e.id)?' checked':''}>${e.name}${e.st?' (ступени)':''}</label>`).join('')}`)}
+ else setH($('#orgc'),`<h2>Обстановка на месте</h2><p class="hint">${cl.length?'Организатор перекрыл: '+cl.map(e=>'«'+e.name+'»').join(', ')+'. Маршрут их обходит.':'Все проходы открыты. Если организатор что-то перекроет, маршрут перестроится сам.'}</p>`)}
+
+/* timeline scale: visits as blocks, walks as dashed inserts, overrun in red */
+function scaleHTML(legs,start,limit,now){const segs=[];let end=start;
+ legs.forEach(g=>{if(g.arr-g.dep>0.05)segs.push({s:g.dep,e:g.arr,k:'walk',lb:'пешком '+fmtD(g.arr-g.dep)});if(g.wait>0.05)segs.push({s:g.arr,e:g.arr+g.wait,k:'wait',lb:'ожидание '+fmtD(g.wait)});
+  if(g.to!==GATE){const vs=g.arr+g.wait;segs.push({s:vs,e:vs+g.vd,k:'visit',lb:NODES[g.to].s,full:NODES[g.to].n});if(g.rest)segs.push({s:vs+g.vd,e:vs+g.vd+g.rest,k:'rest',lb:'отдых'});end=vs+g.vd+g.rest}else end=g.arr});
+ const mx=Math.max(end-start,limit,1),LIM=start+limit,pc=m=>Math.max(0,Math.min(100,(m-start)/mx*100));
+ const parts=[];segs.forEach(sg=>{if(sg.s<LIM-1e-9&&sg.e>LIM+1e-9){parts.push({...sg,e:LIM});parts.push({...sg,s:LIM,over:1,cut:1})}else parts.push({...sg,over:sg.s>=LIM-1e-9?1:0})});
+ let h='<div class="scale"><div class="track">';
+ if(end>LIM+0.5)h+=`<div class="overz" style="left:${pc(LIM).toFixed(2)}%;right:0"></div>`;
+ parts.forEach(p=>{const l=pc(p.s),w=pc(p.e)-l;if(w<=0.05)return;const past=now!=null&&p.e<=now+1e-6;
+  h+=`<div class="sg ${p.k}${p.over?' over':''}${past?' past':''}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%" title="${clock(p.s)}–${clock(p.e)} · ${p.full||p.lb}">${p.k==='visit'&&!p.cut&&w>9?`<span>${p.lb}</span>`:''}</div>`});
+ const lp=pc(LIM);h+=`<div class="limk${lp>70?' r':''}" style="left:${lp.toFixed(2)}%"><b>лимит ${clock(LIM)}</b></div>`;
+ if(now!=null)h+=`<div class="nowk" style="left:${pc(now).toFixed(2)}%" title="сейчас ${clock(now)}"></div>`;
+ const step=[10,15,20,30,60,120,240].find(s=>mx/s<=5)||480;h+='</div><div class="ticks">';
+ for(let m=0;m<=mx+0.01;m+=step){const p=pc(start+m);if(p>86&&m>0)break;h+=`<span style="left:${p.toFixed(2)}%">${clock(start+m)}</span>`}
+ h+=`<span class="end" style="left:100%">${clock(start+mx)}</span></div></div>`;
+ h+=`<div class="lg"><span><i style="--c:var(--acc)"></i>Визит</span><span><i class="w"></i>Переход</span><span><i class="t"></i>Ожидание начала</span>${segs.some(s=>s.k==='rest')?'<span><i style="--c:var(--line)"></i>Отдых</span>':''}${end>LIM+0.5?'<span><i style="--c:var(--bad)"></i>Перебор лимита</span>':''}</div>`;
+ return h}
+function verdict(diff){return Math.abs(diff)<0.5?['ok','Точно в срок']:diff>0?['ok','В запасе '+fmtD(diff)]:['bad','Перебор '+fmtD(-diff)]}
+function mbar(total,c,v){setH($('#mbar'),`<div><b>${fmtD(total)}</b> <span class="hint">из ${fmtD(S.limit)}</span></div><span class="pill ${c}">${v}</span>`)}
+
+function renderStat(){const dyn=$('#dyn'),al=$('#alert');
+ if(!L){const{r,o}=cur,res=r.res;
+  if(!S.sel.length){setH(dyn,'<p class="empty"><b>Маршрут пуст.</b> Отметьте площадки на карте или в разделе «Что посетить».</p>');setH(al,'');setH($('#mbar'),'<span class="hint">Выберите площадки</span>');return}
+  if(!res.order.length){setH(dyn,'<p class="empty"><b>Ни одна выбранная площадка недоступна.</b> Причины указаны на карточках площадок.</p>');setH(al,'');return}
+  const[c,v]=verdict(o.limit-res.total);
+  let h=`<div class="tot"><div class="big">${fmtD(res.total)}<small>из ${fmtD(o.limit)} · ${clock(o.start)}–${clock(res.end)}</small></div><span class="pill ${c}">${v}</span></div>${scaleHTML(res.legs,o.start,o.limit,null)}`;
+  res.missed.forEach(p=>{const g=res.legs.find(x=>x.to===p);h+=`<div class="note"><b>Не успеваете к началу: ${NODES[p].n} в ${clock(NODES[p].fx)}</b>Даже в лучшем порядке опоздание ${fmtD(g.lb)}.</div>`});
+  r.unr.forEach(p=>{h+=`<div class="note"><b>${NODES[p].n} исключена из маршрута</b>Причина: ${why(p,o)}.</div>`});
+  const hasFx=res.order.some(p=>NODES[p].fx!=null);
+  h+=`<p class="why tnum">Пешком ${fmtD(res.walk)}, ${(res.legs.reduce((s,g)=>s+g.dist,0)/1000).toFixed(2).replace('.',',')} км · на площадках ${fmtD(res.visit)}${res.wait>0.5?' · ожидание '+fmtD(res.wait):''}. Ассистент перебрал ${r.tried} ${plural(r.tried,'вариант','варианта','вариантов')} порядка${hasFx?' и выбрал самый быстрый, где вы успеваете к началу событий':' и выбрал самый быстрый'}.</p>`;
+  setH(dyn,h);mbar(res.total,c,v);
+  let a='';if(r.over||res.missed.length){if(r.sug){const s=r.sug,[,v2]=verdict(o.limit-s.total);a=`<div class="note sug"><b>Как успеть: убрать «${s.drop.map(p=>NODES[p].n).join('», «')}»</b><span class="tnum">Было ${fmtD(res.total)} → станет ${fmtD(s.total)} (${v2.toLowerCase()}).</span> Останется ${s.order.length} ${plural(s.order.length,'площадка','площадки','площадок')}, ${fmtD(s.visit)} на месте.<div class="btns"><button class="btn" id="applySug">Убрать и пересчитать</button></div></div>`}
+   else a=`<div class="note"><b>Решения нет</b>${res.order.length===1?'Даже одна площадка не помещается':'Ни один набор площадок не помещается'} в ${fmtD(o.limit)}${res.missed.length?' с приходом к началу событий':''}. Увеличьте время или выберите другие места.</div>`}
+  setH(al,a);return}
+ const pr=project(L.vm||L.vp),g=L.legs[L.i],endT=L.ph==='done'?L.end:pr.end,diff=L.deadline-endT;const[c,v]=verdict(diff);
+ let act='';if(L.ph==='done')act=`Прогулка завершена в ${clock(L.end)}`;else if(L.ph==='walk')act=`Идёте ${g.to===GATE?'к выходу':'к площадке «'+NODES[g.to].n+'»'} · осталось ${Math.round(g.dist-L.along)} м`;else if(L.ph==='wait')act=`Ждёте начала: ${NODES[g.to].n} · ${fmtD(L.left)}`;else if(L.ph==='visit')act=`На площадке «${NODES[g.to].n}» · ещё ${fmtD(L.left)}`;else act=`Отдых · ${fmtD(L.left)}`;
+ const mx=L.vp*1.5,ms=L.meas.slice(-5);
+ let h=`<div class="tot"><div class="big">${clock(L.t)}<small>сейчас · уйти до ${clock(L.deadline)} · прогноз ${clock(endT)}</small></div><span class="pill ${c}">${L.ph==='done'?(diff>=-0.5?'Уложились':'Опоздание '+fmtD(-diff)):(diff>=-0.5?'Успеваете · '+v.toLowerCase():'Не успеваете · '+fmtD(-diff))}</span></div><div class="act">${act}</div>${pr.late.map(([p,m])=>`<div class="pill bad" style="margin-top:6px">Опоздаете к началу «${NODES[p].n}» на ${fmtD(m)}</div>`).join('')}
+ ${scaleHTML(L.legs,L.start0,L.deadline-L.start0,L.t)}
+ <div class="ms"><div class="hint">Замер скорости каждые 5 минут ходьбы. Черта — расчётный темп ${kmh(L.vp)}</div>${ms.length?ms.map(m=>`<div class="mrow"><span>${clock(m.t)}</span><span class="tr"><i style="width:${Math.min(100,m.v/mx*100).toFixed(1)}%"></i><span class="pm" style="left:${(100/1.5).toFixed(1)}%"></span></span><b>${kmh(m.v)}</b></div>`).join(''):'<div class="hint">Первый замер через 5 минут ходьбы.</div>'}</div>`;
+ setH(dyn,h);setH($('#mbar'),`<div><b>${clock(L.t)}</b> <span class="hint">прогноз ${clock(endT)}</span></div><span class="pill ${c}">${diff>=-0.5?'Успеваете':'Не успеваете'}</span>`);
+ let a='';if(L.cand){const c2=L.cand,p=c2.plan;a=`<div class="note sug"><b>${c2.note?c2.note+' ':L.vm&&L.vm<L.vp*0.97?'Вы идёте медленнее плана ('+kmh(L.vm)+' вместо '+kmh(L.vp)+'). ':''}Предлагаю новый маршрут</b>${p.order.length?p.order.map(x=>NODES[x].n).join(' → '):'Сразу к выходу'}${c2.drop.length?' · без «'+c2.drop.map(x=>NODES[x].n).join('», «')+'»':''}. Окончание ≈ ${clock(p.end)}.<div class="btns"><button class="btn" id="applyLive">Перестроить</button><button class="btn gh" id="keepLive">Оставить как есть</button></div></div>`}
+ else if(L.msg)a=`<div class="note inf">${L.msg}</div>`;
+ setH(al,a)}
+
+function renderPlan(){const legs=L?L.legs:cur.r.res.legs,st=L?L.start0:S.start;
+ if(!legs.length){setH($('#plan'),'<li class="tl"><time>—</time><div><b>Пока пусто</b><small>Выберите площадки, и здесь появится расписание.</small></div></li>');return}
+ let h=`<li class="tl${L&&L.i>0?' dn':''}"><time>${clock(st)}</time><div><b>Старт: ${NODES[GATE].n}</b><small class="tnum">темп ${kmh(L?L.vp:cur.o.v)}</small></div></li>`;
+ legs.forEach((g,k)=>{const cls=L?(k<L.i||L.ph==='done'?' dn':k===L.i?' now':''):'';
+  if(g.to===GATE){h+=`<li class="tl${cls}"><time>${clock(g.arr)}</time><div><b>Выход</b><small class="tnum">пешком ${Math.round(g.dist)} м · ${fmtD(g.walk)}</small></div></li>`;return}
+  const n=NODES[g.to],vs=g.arr+g.wait,can=!L||k>L.i||(k===L.i&&L.ph==='walk');
+  h+=`<li class="tl${cls}"><time>${clock(vs)}</time><div><b>${n.n}</b><small class="tnum">пешком ${Math.round(g.dist)} м · ${fmtD(g.walk)}${g.wait>0.5?' · ждать начала '+fmtD(g.wait):''} · до ${clock(vs+g.vd)}${g.rest?' · отдых 5 мин':''}</small>${g.lb?`<small class="lt">Опоздание к началу на ${fmtD(g.lb)}</small>`:''}</div>${can?`<button class="x" data-x="${esc(g.to)}">Не хочу</button>`:''}</li>`});
+ setH($('#plan'),h)}
+
+function render(){if(!cur||!GATE)return;renderPace();renderPlaces();renderStat();renderPlan();renderOrg();drawMap();
+ $('#go').textContent=!L?'Начать прогулку':L.ph==='done'?'Заново':L.run?'Пауза':'Продолжить';$('#stop').hidden=!L}
+function upd(){save();if(!EV)return;if(!L)compute();else L.deadline=L.start0+S.limit;render()}
+function liveChange(){const c=replanCalc(L.vm||L.vp,S.sel,true);if(c){L.cand=c;applyCand()}render()}
+
+/* ---------- planner events ---------- */
+['age','h','w'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{const v=+el.value;if(v>0){S[id]=v;upd()}})});
+$('#mob').value=S.mob;$('#mob').onchange=e=>{S.mob=e.target.value;if(S.mob==='chair'||S.mob==='pram'){S.stepFree=true;$('#sf').checked=true}upd()};
+$('#sf').checked=S.stepFree;$('#sf').onchange=e=>{S.stepFree=e.target.checked;upd()};
+$('#rest').checked=S.rest;$('#rest').onchange=e=>{S.rest=e.target.checked;upd()};
+$('#ret').onchange=e=>{S.ret=e.target.checked;upd()};
+$('#start').oninput=e=>{const m=parseT(e.target.value);if(m!=null&&!L){S.start=m;upd()}};
+$('#limit').oninput=e=>{const v=Math.floor(+e.target.value);if(v>0){S.limit=v;upd()}};
+$('#lims').onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.limit=+b.dataset.l;$('#limit').value=S.limit;upd()}};
+function toggle(id){S.sel=S.sel.includes(id)?S.sel.filter(p=>p!==id):S.sel.concat(id);save();if(L)liveChange();else upd()}
+$('#places').onclick=e=>{const m=e.target.closest('[data-m]'),p=e.target.closest('[data-p]');
+ if(m||p){const id=(m||p).dataset[m?'m':'p'];S.vis[id]=Math.max(5,Math.min(600,S.vis[id]+(m?-5:5)));if(L)liveChange();else upd();return}
+ const t=e.target.closest('[data-t]');if(t)toggle(t.dataset.t)};
+$('#places').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-t]')){e.preventDefault();toggle(e.target.dataset.t)}};
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.pl');if(g)toggle(g.dataset.id)});
+$('#plan').onclick=e=>{const b=e.target.closest('[data-x]');if(b){const id=b.dataset.x;S.sel=S.sel.filter(p=>p!==id);save();if(L)liveChange();else upd()}};
+$('#alert').onclick=e=>{if(e.target.id==='applySug'){S.sel=S.sel.filter(p=>!cur.r.sug.drop.includes(p));upd()}
+ else if(e.target.id==='applyLive'){L.cand=replanCalc(L.vm||L.vp);applyCand();render()}else if(e.target.id==='keepLive'){L.cand=null;L.msg='Оставили маршрут. Следующий замер покажет, успеваете ли вы.';render()}};
+$('#orgc').onchange=async e=>{const id=+e.target.dataset.e;if(!Number.isInteger(id))return;const on=e.target.checked;
+ if(on)S.closed.add(id);else S.closed.delete(id);const arr=[...S.closed].sort((a,b)=>a-b);
+ if(!canEdit(EV)){EV={...EV,closed:arr};closedChanged();return}
+ EV={...EV,closed:arr};closedChanged();
+ try{await writeEvents(EV.owner,evs=>{if(evs[EV.id])evs[EV.id].closed=arr})}catch(err){e.target.checked=!on;if(on)S.closed.delete(id);else S.closed.add(id);EV={...EV,closed:[...S.closed]};closedChanged();setH($('#alert'),'<div class="note">Не удалось сохранить перекрытие. Попробуйте ещё раз.</div>')}};
+$('#fact').oninput=e=>{$('#factv').textContent=e.target.value+'%';if(L)L.f=+e.target.value/100};
+document.querySelector('.rate').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rate=+b.dataset.r;document.querySelectorAll('.rate .chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#go').onclick=()=>{if(L&&L.ph!=='done'){L.run=!L.run;render();return}
+ compute();if(!cur.r.res.legs.length)return;const o=cur.o;
+ L={t:o.start,start0:o.start,deadline:o.start+S.limit,i:0,ph:'walk',along:0,left:0,f:+$('#fact').value/100,vp:o.v,vm:null,wd:0,wt:0,meas:[],done:[],legs:cur.r.res.legs.map(g=>legGeo({...g})),run:true,cand:null,msg:'Прогулка началась. Ассистент замеряет скорость каждые 5 минут ходьбы.',end:null};
+ render()};
+$('#stop').onclick=()=>{L=null;compute();render()};
+setInterval(()=>{if(view==='plan'&&L&&L.run&&L.ph!=='done'){tick(0.25*rate);renderStat();renderPlan();drawMap();if(L.ph==='done')render()}},250);
+const ro=new ResizeObserver(()=>drawMap());ro.observe($('#fig'));
+
+/* ---------- organizer editor ---------- */
+let ED=null;const EDS={tool:'place',sel:null,pa:null,drag:null,bg:null,cnt:1,confirmDel:false};
+const EDF=['name','place','date','org','desc'];
+function openEditor(ev){ED=ev?JSON.parse(JSON.stringify(ev)):{id:newId(),name:'',place:'',date:todayStr(),start:600,org:'',desc:'',widthM:600,closed:[],nodes:[],edges:[]};
+ ED.isNew=!ev;EDS.sel=null;EDS.pa=null;EDS.confirmDel=false;EDS.cnt=ED.nodes.length+1;
+ EDF.forEach(f=>$('#ed-'+f).value=ED[f]||'');$('#ed-start').value=clock(ED.start);$('#ed-width').value=ED.widthM;
+ $('#edDel').hidden=ED.isNew;$('#edDel').textContent='Удалить мероприятие';$('#edMsg').textContent='';setTool(ED.nodes.length?'select':'gate');drawEd();renderProps();renderChecks()}
+EDF.forEach(f=>$('#ed-'+f).addEventListener('input',e=>{ED[f]=e.target.value;renderChecks()}));
+$('#ed-start').oninput=e=>{const m=parseT(e.target.value);if(m!=null)ED.start=m};
+$('#ed-width').oninput=e=>{const v=+e.target.value;if(v>=50){ED.widthM=v;renderProps()}};
+$('#ed-bg').onchange=e=>{const f=e.target.files[0];if(EDS.bg)URL.revokeObjectURL(EDS.bg);EDS.bg=f?URL.createObjectURL(f):null;drawEd()};
+$('#edDemo').onclick=()=>{const d=JSON.parse(JSON.stringify(BUILTIN[1]));ED.nodes=d.nodes;ED.edges=d.edges;ED.widthM=d.widthM;$('#ed-width').value=d.widthM;['name','place','org','desc'].forEach(f=>{if(!ED[f]){ED[f]=d[f];$('#ed-'+f).value=d[f]}});EDS.cnt=20;EDS.sel=null;setTool('select');drawEd();renderProps();renderChecks()};
+const HINT={select:'Нажмите на точку или дорожку, чтобы изменить её. Точки можно перетаскивать.',place:'Нажмите на карту, чтобы поставить площадку: сцену, шатёр, фудкорт.',cross:'Перекрёсток — место, где сходятся дорожки. Без него не проложить повороты.',gate:'Нажмите на карту, чтобы поставить вход. Вход один, с него начинаются все маршруты.',edge:'Нажимайте на точки по очереди: каждая следующая соединится с предыдущей. Нажмите на пустое место, чтобы начать новую линию.',stairs:'Как дорожка, но со ступенями. Посетители на колясках её обойдут.'};
+function setTool(t){EDS.tool=t;EDS.pa=null;document.querySelectorAll('#tools .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));$('#edhint').textContent=HINT[t];drawEd()}
+$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
+const nodeBy=id=>ED.nodes.find(n=>n.id===id);
+const edgeLen=e=>{const a=nodeBy(e.a),b=nodeBy(e.b);return e.len||Math.round(Math.hypot(a.x-b.x,a.y-b.y)*ED.widthM/1000)};
+function drawEd(){if(!ED)return;let h=`<rect width="1000" height="620" class="fld"/>`;
+ if(EDS.bg)h+=`<image href="${EDS.bg}" width="1000" height="620" preserveAspectRatio="xMidYMid meet" opacity=".55"/>`;
+ for(let x=50;x<1000;x+=50)for(let y=50;y<620;y+=50)h+=`<circle cx="${x}" cy="${y}" r="2" class="dot"/>`;
+ ED.edges.forEach((e,i)=>{const a=nodeBy(e.a),b=nodeBy(e.b);if(!a||!b)return;const sel=EDS.sel&&EDS.sel.e===i;
+  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-width="${e.st?22:14}" class="ed${e.st?' st':''}${sel?' sel':''}"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="hit" data-e="${i}"/>`});
+ ED.nodes.forEach(n=>{const sel=EDS.sel&&EDS.sel.n===n.id,pa=EDS.pa===n.id,cls=`en ${n.k[0]}${sel?' sel':''}${pa?' pa':''}`;
+  if(n.k==='gate')h+=`<g class="${cls}" data-n="${esc(n.id)}"><rect x="${n.x-18}" y="${n.y-18}" width="36" height="36" rx="8"/><text x="${n.x}" y="${n.y+44}" class="elb">${esc(n.n||'Вход')}</text></g>`;
+  else if(n.k==='place')h+=`<g class="${cls}" data-n="${esc(n.id)}"><circle cx="${n.x}" cy="${n.y}" r="20"/><text x="${n.x}" y="${n.y+46}" class="elb">${esc(n.n||'Площадка')}</text>${n.fx!=null?`<text x="${n.x}" y="${n.y-30}" class="elb" style="fill:var(--acc)">${clock(n.fx)}</text>`:''}</g>`;
+  else h+=`<g class="${cls}" data-n="${esc(n.id)}"><circle cx="${n.x}" cy="${n.y}" r="11"/></g>`});
+ $('#edmap').innerHTML=h}
+function svgPt(e){const s=$('#edmap'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(s.getScreenCTM().inverse());return{x:Math.round(Math.max(10,Math.min(990,r.x))),y:Math.round(Math.max(10,Math.min(610,r.y)))}}
+$('#edmap').addEventListener('pointerdown',e=>{if(!ED)return;const pt=svgPt(e),nEl=e.target.closest('[data-n]'),eEl=e.target.closest('[data-e]'),t=EDS.tool;
+ if(t==='edge'||t==='stairs'){if(nEl){const id=nEl.dataset.n;if(!EDS.pa)EDS.pa=id;else if(EDS.pa!==id){if(!ED.edges.some(x=>(x.a===EDS.pa&&x.b===id)||(x.a===id&&x.b===EDS.pa)))ED.edges.push({a:EDS.pa,b:id,st:t==='stairs'?1:0,name:'',len:null});EDS.pa=id}}else EDS.pa=null;drawEd();renderChecks();return}
+ if(nEl){EDS.sel={n:nEl.dataset.n};EDS.drag=nEl.dataset.n;$('#edmap').setPointerCapture(e.pointerId);drawEd();renderProps();return}
+ if(eEl){EDS.sel={e:+eEl.dataset.e};drawEd();renderProps();return}
+ if(t==='select'){EDS.sel=null;drawEd();renderProps();return}
+ if(t==='gate'){const g=ED.nodes.find(n=>n.k==='gate');if(g){g.x=pt.x;g.y=pt.y;EDS.sel={n:g.id};drawEd();renderProps();renderChecks();return}}
+ const id='n'+(EDS.cnt++)+Math.random().toString(36).slice(2,5);const np=ED.nodes.filter(n=>n.k==='place').length+1;
+ ED.nodes.push(t==='place'?{id,k:'place',x:pt.x,y:pt.y,n:'Площадка '+np,s:'',t:'',v:20,fx:null}:t==='gate'?{id,k:'gate',x:pt.x,y:pt.y,n:'Вход'}:{id,k:'cross',x:pt.x,y:pt.y});
+ EDS.sel={n:id};drawEd();renderProps();renderChecks()});
+$('#edmap').addEventListener('pointermove',e=>{if(!EDS.drag)return;const n=nodeBy(EDS.drag);if(!n)return;const pt=svgPt(e);n.x=pt.x;n.y=pt.y;drawEd()});
+$('#edmap').addEventListener('pointerup',()=>{if(EDS.drag){EDS.drag=null;renderProps();renderChecks()}});
+function renderProps(){const p=$('#props');if(!ED)return;const s=EDS.sel;
+ if(!s){$('#propH').textContent='Выбранный объект';p.innerHTML=`<p class="hint">${HINT[EDS.tool]}</p>`;return}
+ if(s.n){const n=nodeBy(s.n);if(!n){EDS.sel=null;return renderProps()}
+  if(n.k==='place'){$('#propH').textContent='Площадка';p.innerHTML=`<label class="f">Название<input data-f="n" maxlength="80"></label><div class="row2"><label class="f">Коротко для телефона<input data-f="s" maxlength="14"></label><label class="f">Визит, мин<input data-f="v" type="number" min="5" max="600" step="5"></label></div><label class="f">Что там<input data-f="t" maxlength="120" placeholder="Например, концерт или мастер-класс"></label><label class="f">Начало по расписанию (если есть)<input data-f="fx" type="time"></label><div class="btns"><button class="btn danger" data-del>Удалить площадку</button></div>`;
+   p.querySelector('[data-f=n]').value=n.n||'';p.querySelector('[data-f=s]').value=n.s||'';p.querySelector('[data-f=v]').value=n.v||20;p.querySelector('[data-f=t]').value=n.t||'';p.querySelector('[data-f=fx]').value=n.fx!=null?clock(n.fx):''}
+  else if(n.k==='gate'){$('#propH').textContent='Вход';p.innerHTML=`<label class="f">Название<input data-f="n" maxlength="40"></label><div class="btns"><button class="btn danger" data-del>Удалить вход</button></div>`;p.querySelector('[data-f=n]').value=n.n||''}
+  else{$('#propH').textContent='Перекрёсток';p.innerHTML=`<p class="hint">Точка, где сходятся дорожки. Посетители её не выбирают, через неё только проходят.</p><div class="btns"><button class="btn danger" data-del>Удалить перекрёсток</button></div>`}
+  return}
+ const e=ED.edges[s.e];if(!e){EDS.sel=null;return renderProps()}$('#propH').textContent=e.st?'Лестница':'Дорожка';
+ p.innerHTML=`<label class="f">Название (для посетителей и пульта)<input data-f="name" maxlength="60" placeholder="Например, Главная аллея"></label><label class="chk"><input type="checkbox" data-f="st"${e.st?' checked':''}>Есть ступени</label><label class="f">Длина, м<input data-f="len" type="number" min="1" placeholder="по карте: ${edgeLen({...e,len:null})}"></label><div class="btns"><button class="btn danger" data-del>Удалить</button></div>`;
+ p.querySelector('[data-f=name]').value=e.name||'';p.querySelector('[data-f=len]').value=e.len||''}
+$('#props').addEventListener('input',ev=>{const f=ev.target.dataset.f;if(!f||!EDS.sel)return;const t=ev.target;
+ if(EDS.sel.n){const n=nodeBy(EDS.sel.n);if(f==='v')n.v=Math.max(5,+t.value||20);else if(f==='fx')n.fx=parseT(t.value);else n[f]=t.value}
+ else{const e=ED.edges[EDS.sel.e];if(f==='st'){e.st=t.checked?1:0;$('#propH').textContent=e.st?'Лестница':'Дорожка'}else if(f==='len')e.len=+t.value>0?Math.round(+t.value):null;else e.name=t.value}
+ drawEd();renderChecks()});
+$('#props').addEventListener('click',ev=>{if(!ev.target.closest('[data-del]')||!EDS.sel)return;
+ if(EDS.sel.n){const id=EDS.sel.n;ED.nodes=ED.nodes.filter(n=>n.id!==id);ED.edges=ED.edges.filter(e=>e.a!==id&&e.b!==id)}else ED.edges.splice(EDS.sel.e,1);
+ EDS.sel=null;drawEd();renderProps();renderChecks()});
+function edCheck(){const out=[];let ok=true;const add=(c,t)=>{out.push([c,t]);if(c==='bad')ok=false};
+ if(!ED.name.trim())add('bad','Укажите название мероприятия');
+ const g=ED.nodes.find(n=>n.k==='gate'),pl=ED.nodes.filter(n=>n.k==='place');
+ if(!g)add('bad','Поставьте вход');else add('ok','Вход отмечен');
+ if(!pl.length)add('bad','Добавьте хотя бы одну площадку');else add('ok',pl.length+' '+plural(pl.length,'площадка','площадки','площадок'));
+ if(g&&pl.length){const reach=(stepFree)=>{const seen=new Set([g.id]),q=[g.id];while(q.length){const u=q.shift();ED.edges.forEach(e=>{if(stepFree&&e.st)return;const v=e.a===u?e.b:e.b===u?e.a:null;if(v&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen};
+  const all=reach(false),nf=reach(true);const cut=pl.filter(n=>!all.has(n.id)),onlySt=pl.filter(n=>all.has(n.id)&&!nf.has(n.id));
+  if(cut.length)add('bad','Не соединены дорожками со входом: '+cut.map(n=>n.n||'Площадка').join(', '));else add('ok','Все площадки соединены со входом');
+  if(onlySt.length)add('inf','Только по ступеням: '+onlySt.map(n=>n.n||'Площадка').join(', ')+'. Гости на колясках их не увидят в маршруте.')}
+ if(pl.length>8)add('inf','Посетитель сможет выбрать до 8 площадок за раз.');
+ return{out,ok}}
+function renderChecks(){if(!ED)return;const{out,ok}=edCheck();$('#checks').innerHTML=out.map(([c,t])=>`<li class="${c==='ok'?'':c}">${esc(t)}</li>`).join('');$('#edSave').disabled=!ok}
+$('#edSave').onclick=async()=>{const{ok}=edCheck();if(!ok||!canCreate())return;const b=$('#edSave');b.disabled=true;$('#edMsg').textContent='Публикуем…';
+ const{isNew,owner,id,...rest}=ED;const data={...rest,closed:[],updated:Date.now()};data.nodes=ED.nodes.map(n=>{const o={...n};if(o.fx==null)delete o.fx;return o});
+ data.edges=ED.edges.map(e=>{const o={a:e.a,b:e.b,st:e.st?1:0,name:e.name||''};if(e.len)o.len=e.len;return o});
+ try{await writeEvents(owner||me,evs=>{evs[id]=data});$('#edMsg').textContent='Опубликовано.';ED=null;location.hash='#ev-'+id}
+ catch(err){b.disabled=false;$('#edMsg').textContent=err&&err.code==='invalid_argument'?'Нет прав на публикацию. Попросите владельца страницы дать вам доступ уровня «Участник».':err&&err.code==='quota_exceeded'?'Хранилище заполнено. Удалите старые мероприятия.':'Не удалось опубликовать. Попробуйте ещё раз.'}};
+$('#edDel').onclick=async()=>{if(!EDS.confirmDel){EDS.confirmDel=true;$('#edDel').textContent='Точно удалить? Нажмите ещё раз';return}
+ $('#edDel').disabled=true;try{await writeEvents(ED.owner||me,evs=>{delete evs[ED.id]});ED=null;location.hash='#events'}catch(err){$('#edMsg').textContent='Не удалось удалить.'}$('#edDel').disabled=false};
+
+route();
+}
+</script>
+</body>
+</html>
