@@ -9,7 +9,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('festroute-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:light-dark(#F5F0E8,#161D26);--bg2:light-dark(#EDE5D9,#1E2733);--surf:light-dark(#FFFCF7,#232E3B);--line:light-dark(#D6C8B6,#384656);--ink:light-dark(#30343A,#ECE6DC);--head:light-dark(#243D5A,#C7D5E6);--mut:light-dark(#6B655E,#A9B2BD);--acc:light-dark(#B95F43,#DB8466);--onacc:light-dark(#FFFFFF,#161D26);--acc2:light-dark(#F3E1D8,#3A2A24);--ok:light-dark(#2F7566,#5FB8A0);--ok2:light-dark(#E2EEEA,#1D3330);--bad:light-dark(#C93C3C,#EE7B7B);--bad2:light-dark(#F8E1DF,#3E2226);--path:light-dark(#D6C8B6,#435264);--walk:light-dark(#A89A88,#7D8996)}
 :root[data-theme=dark]{color-scheme:dark}
@@ -27,6 +27,22 @@ a{color:inherit}
 .brand .bs{display:none}
 @media(max-width:520px){.brand .bn{display:none}.brand .bs{display:inline}}
 .ordh{margin:-4px 0 14px}
+.loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(3px)}
+.ldbox{display:grid;justify-items:center;gap:6px;padding:26px 30px;border-radius:28px;background:var(--surf);border:1px solid var(--line);box-shadow:0 24px 60px -30px color-mix(in srgb,var(--head) 45%,transparent)}
+.ldbox p{margin:0;font-weight:700;color:var(--head);font-size:15px}
+.ldplane{position:relative;width:300px;height:120px;max-width:78vw}
+.ldtrail{position:absolute;inset:0;width:300px;height:120px;overflow:visible}
+.ldtrail path{fill:none;stroke:var(--head);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:7 8;opacity:.5;animation:trail 1.2s linear infinite}
+.plane{position:absolute;left:0;top:0;width:38px;height:25px;offset-path:path("M10 80C45 62 95 60 128 74C148 84 150 102 134 102C118 102 118 84 138 78C175 68 215 82 248 66C266 57 279 45 290 30");offset-anchor:50% 50%;animation:fly 6.4s ease-in-out infinite}
+.plane path{fill:var(--surf);stroke:var(--acc);stroke-width:1.6;stroke-linejoin:round}
+@keyframes fly{0%{offset-distance:0%;offset-rotate:auto 12deg}48%{offset-distance:100%;offset-rotate:auto 12deg}52%{offset-distance:100%;offset-rotate:auto 192deg}100%{offset-distance:0%;offset-rotate:auto 192deg}}
+@keyframes trail{to{stroke-dashoffset:-30}}
+.ldsteps svg{width:150px;height:150px;display:block}
+.ldsteps .fs{fill:var(--head);opacity:0;animation:fs 3.2s infinite}
+.ldsteps .fs.r{fill:var(--acc)}
+@keyframes fs{0%{opacity:0}6%{opacity:1}55%{opacity:1}72%{opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.plane{animation:none;offset-distance:60%}.ldtrail path{animation:none}.ldsteps .fs{animation:none;opacity:1}}
+
 .tright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .langsw{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf)}
 .langsw button{font:800 13px Manrope,sans-serif;min-width:42px;min-height:42px;padding:0 8px;border:0;background:none;color:var(--mut);cursor:pointer;letter-spacing:.03em}
@@ -336,6 +352,55 @@ input[type=range]{padding:0;min-height:32px;accent-color:var(--acc);border:0;bac
 .estat b{color:var(--ink)}
 footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13px;color:var(--mut)}
 @media(max-width:600px){.tl{grid-template-columns:3.4em minmax(0,1fr)}.tl .tla{grid-column:2;justify-content:flex-start}.card{padding:16px}.role{padding:20px}}
+/* ===== W&D design: serif headings like the logo, pill buttons, soft cards, journey motifs ===== */
+body{background-image:none}
+h1,h2,h3,.brand .bn,.tile b,.big{font-family:"PT Serif",Georgia,serif}
+h1,h2,h3{letter-spacing:-.01em}
+.hd h1{font-weight:700;font-size:clamp(32px,4.6vw,54px);line-height:1.08}
+.card h2,.how h2,.mh{font-weight:700;font-size:21px}
+.ev h3,.orow h3{font-weight:700;font-size:21px}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand .bn{font-size:20px}
+.hd{position:relative}
+body[data-view=cat] .hd::after,body[data-view=welcome] .hd::after,body[data-view=cal] .hd::after{content:"";position:absolute;right:max(16px,3vw);top:14px;width:min(30vw,300px);height:125px;background:no-repeat right center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100'%3E%3Cpath d='M5 82C40 62 80 64 105 74C122 81 124 96 111 96C98 96 98 82 114 78C145 70 170 78 196 58' fill='none' stroke='%23243D5A' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='6 7'/%3E%3Cg transform='translate(196 30) rotate(-14)' fill='%23FFFCF7' stroke='%23B95F43' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 10 38 2 15 14Z'/%3E%3Cpath d='M38 2 24 24 15 14Z'/%3E%3Cpath d='M15 14 13 22 19 17' fill='none'/%3E%3C/g%3E%3C/svg%3E");opacity:.85;pointer-events:none}
+@media(max-width:820px){body[data-view] .hd::after{display:none}}
+.hd h1,.hd p{position:relative;z-index:1;max-width:min(64ch,calc(100% - min(30vw,300px)))}
+@media(max-width:820px){.hd h1,.hd p{max-width:none}}
+.btn{border-radius:999px;padding:10px 20px;transition:background .15s,border-color .15s,color .15s}
+.btn.sm{border-radius:999px;padding:6px 14px}
+.btn:not(.gh):not(.danger):hover{filter:none;background:color-mix(in srgb,var(--acc) 86%,var(--head))}
+.btn.gh{background:transparent;color:var(--head);border-color:var(--line)}
+.btn.gh:hover{filter:none;border-color:var(--head);background:color-mix(in srgb,var(--head) 6%,transparent)}
+.icobtn,.langsw{border-radius:999px}
+.icobtn{color:var(--head)}
+.card{border-radius:26px;border-color:color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 1px 2px color-mix(in srgb,var(--head) 6%,transparent)}
+input,select,textarea{border-radius:14px;background:var(--surf);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--head)}
+.chip{transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--head)}
+.ev{border-radius:26px;border-color:color-mix(in srgb,var(--line) 75%,transparent);transition:transform .25s,box-shadow .25s,border-color .25s}
+.ev:hover{transform:translateY(-4px);box-shadow:0 24px 44px -28px color-mix(in srgb,var(--head) 60%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.mini{background-color:color-mix(in srgb,var(--bg2) 75%,var(--surf));background-image:radial-gradient(color-mix(in srgb,var(--line) 80%,transparent) 1.2px,transparent 1.3px);background-size:22px 22px}
+.mini .mg{fill:var(--head)}
+.mini .mp{transition:fill .25s}
+.mini .mp.hit{fill:var(--head)}
+.mini .hrt{fill:none;stroke:var(--acc);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.mini .hdot{fill:var(--surf);stroke:var(--acc);stroke-width:8}
+.role{position:relative;overflow:hidden;padding:32px}
+.role::after{content:"";position:absolute;right:18px;top:20px;width:150px;height:70px;background:no-repeat right top/contain;opacity:.75;pointer-events:none}
+.role:first-child::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100'%3E%3Cpath d='M5 82C40 62 80 64 105 74C122 81 124 96 111 96C98 96 98 82 114 78C145 70 170 78 196 58' fill='none' stroke='%23243D5A' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='6 7'/%3E%3Cg transform='translate(196 30) rotate(-14)' fill='%23FFFCF7' stroke='%23B95F43' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 10 38 2 15 14Z'/%3E%3Cpath d='M38 2 24 24 15 14Z'/%3E%3Cpath d='M15 14 13 22 19 17' fill='none'/%3E%3C/g%3E%3C/svg%3E")}
+.role:nth-child(2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='%23243D5A'%3E%3Cg transform='translate(20 87) rotate(72)' fill='%23243D5A'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(47 62) rotate(72)' fill='%23B95F43'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(74 69) rotate(72)' fill='%23243D5A'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(101 44) rotate(72)' fill='%23B95F43'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(128 51) rotate(72)' fill='%23243D5A'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(155 26) rotate(72)' fill='%23B95F43'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3Cg transform='translate(182 33) rotate(72)' fill='%23243D5A'%3E%3Cellipse cy='-4' rx='4.6' ry='7.6'/%3E%3Cellipse cy='9' rx='3.6' ry='3.9'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.role h2{font-size:30px}
+.ric{border-radius:50%}
+.tile{border-radius:22px}
+.tile b{font-weight:700}
+.big{font-weight:700;letter-spacing:-.01em}
+.mh{margin:10px 0 0}
+.mgrid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}
+.mmap .mini{border-radius:18px}
+.mtxt{display:grid;gap:6px}
+@media(max-width:700px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px dashed var(--line);padding-top:18px}
 </style>
 </head>
 <body>
@@ -385,7 +450,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <span class="ric"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span>
 <h2>Я организатор</h2>
 <p>Опубликуйте карту мероприятия, чтобы гости строили по ней маршруты. В день события управляйте обстановкой.</p>
-<ul><li>Редактор карты, площадок и расписания</li><li>Черновики, публикация, копии и экспорт</li><li>Пульт дня: перекрытия, объявления, закрытые площадки</li></ul>
+<ul><li>Редактор карты, площадок и расписания</li><li>Черновики, модерация, копии и экспорт</li><li>Пульт дня: перекрытия, объявления, закрытые площадки</li></ul>
 <div class="btns col"><a class="btn" href="#signup-org">Зарегистрироваться как организатор</a><a class="btn gh" href="#login-org">Войти</a></div>
 </article>
 </div>
@@ -484,6 +549,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 </section>
 
 <!-- account -->
+<section class="wrap" id="vMod" hidden><div id="modFlash"></div><div class="olist" id="modBody"></div></section>
 <section class="wrap" id="vAcc" hidden><div class="accg" id="accBody"></div></section>
 
 <!-- planner -->
@@ -582,6 +648,10 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 </section>
 </main>
 <div class="mbar" id="mbar" aria-hidden="true"></div>
+<div class="loader" id="loader" hidden role="status" aria-live="polite"><div class="ldbox">
+<div class="ldplane" id="ldPlane"><svg class="ldtrail" viewBox="0 0 300 120" aria-hidden="true"><path d="M10 80C45 62 95 60 128 74C148 84 150 102 134 102C118 102 118 84 138 78C175 68 215 82 248 66C266 57 279 45 290 30"/></svg><svg class="plane" viewBox="0 0 40 26" aria-hidden="true"><path d="M2 10 38 2 15 14Z"/><path d="M38 2 24 24 15 14Z"/><path d="M15 14 13 22 19 17"/></svg></div>
+<div class="ldsteps" id="ldSteps" hidden><svg viewBox="0 0 150 150" aria-hidden="true" id="ldStepsSvg"></svg></div>
+<p id="ldText">Загружаем…</p></div></div>
 <footer>Аккаунты, мероприятия и данные о здоровье хранятся только в этом браузере и никуда не отправляются.</footer>
 
 <script>
@@ -1375,6 +1445,44 @@ const RAW=`Ёлка	Tree	Шырша
 перебор	over by	асып кетті:
 выберите мероприятие, и ассистент построит маршрут под ваш темп, здоровье и время.	choose an event and the assistant will build a route for your pace, health and time.	іс-шараны таңдаңыз, ассистент қарқыныңызға, денсаулығыңызға және уақытыңызға сай маршрут құрады.
 Вход в аккаунт	Log in	Аккаунтқа кіру
+На рассмотрении	Under review	Қарауда
+Отклонено	Rejected	Қабылданбады
+Гости увидят мероприятие после одобрения модератором.	Guests will see the event once a moderator approves it.	Модератор мақұлдағаннан кейін қонақтар іс-шараны көреді.
+Видите только вы.	Only you can see it.	Тек сіз көресіз.
+Мероприятие ещё не опубликовано: гости его не видят.	The event isn't published yet: guests can't see it.	Іс-шара әлі жарияланбаған: қонақтар оны көрмейді.
+на рассмотрении	under review	қарауда
+Модератор отклонил заявку	The moderator rejected the request	Модератор өтінімді қабылдамады
+Модератор проверит мероприятие. После одобрения оно появится в каталоге.	A moderator will check the event. Once approved, it will appear in the catalogue.	Модератор іс-шараны тексереді. Мақұлданғаннан кейін ол каталогта пайда болады.
+Отправить на рассмотрение	Submit for review	Қарауға жіберу
+Отправить снова	Submit again	Қайта жіберу
+Отозвать заявку	Withdraw request	Өтінімді кері қайтару
+Нельзя отправить «	Can't submit «	Жіберу мүмкін емес: «
+Отправлено на рассмотрение. После одобрения модератором мероприятие появится в каталоге.	Submitted for review. Once a moderator approves it, the event will appear in the catalogue.	Қарауға жіберілді. Модератор мақұлдағаннан кейін іс-шара каталогта пайда болады.
+Заявка отозвана, мероприятие снова черновик.	Request withdrawn; the event is a draft again.	Өтінім қайтарылды, іс-шара қайтадан жоба.
+сохранено, мероприятие остаётся в каталоге.	saved; the event stays in the catalogue.	сақталды, іс-шара каталогта қалады.
+отправлено на рассмотрение. После одобрения модератором оно появится в каталоге.	submitted for review. Once a moderator approves it, it will appear in the catalogue.	қарауға жіберілді. Модератор мақұлдағаннан кейін ол каталогта пайда болады.
+Модерация	Moderation	Модерация
+Организаторы отправляют мероприятия на рассмотрение. Гости видят мероприятие только после одобрения.	Organizers submit events for review. Guests see an event only after it is approved.	Ұйымдастырушылар іс-шараларды қарауға жібереді. Қонақтар іс-шараны тек мақұлданғаннан кейін көреді.
+Причина отказа (её увидит организатор)	Reason for rejection (the organizer will see it)	Бас тарту себебі (ұйымдастырушы көреді)
+Например: на карте нет входа для колясок, уточните адрес	For example: the map has no wheelchair entrance, please specify the address	Мысалы: картада арбаға арналған кіреберіс жоқ, мекенжайды нақтылаңыз
+Отклонить	Reject	Қабылдамау
+Открыть карту	Open map	Картаны ашу
+Одобрить и опубликовать	Approve and publish	Мақұлдап, жариялау
+Новых заявок нет.	No new requests.	Жаңа өтінім жоқ.
+Опубликованные организаторами	Published by organizers	Ұйымдастырушылар жариялағандар
+Пока нет опубликованных мероприятий организаторов.	No events published by organizers yet.	Ұйымдастырушылар жариялаған іс-шара әзірге жоқ.
+Заявка не прошла проверку.	The request didn't pass review.	Өтінім тексеруден өтпеді.
+Снято с публикации модератором.	Unpublished by a moderator.	Модератор жариялаудан алды.
+опубликовано и появилось в каталоге.	published and now in the catalogue.	жарияланды және каталогта пайда болды.
+отклонено. Организатор увидит причину.	rejected. The organizer will see the reason.	қабылданбады. Ұйымдастырушы себебін көреді.
+снято с публикации.	unpublished.	жариялаудан алынды.
+Черновики, модерация, копии и экспорт	Drafts, moderation, copies and export	Жобалар, модерация, көшірмелер және экспорт
+Создаём аккаунт…	Creating your account…	Аккаунт құрылуда…
+Входим…	Logging in…	Кіруде…
+Считаем лучший маршрут…	Finding the best route…	Ең жақсы маршрут есептелуде…
+Готовим панель организатора…	Preparing the organizer dashboard…	Ұйымдастырушы панелі дайындалуда…
+Загружаем…	Loading…	Жүктелуде…
+Войдите в аккаунт, затем откройте ссылку модератора ещё раз.	Sign in, then open the moderator link again.	Аккаунтқа кіріп, модератор сілтемесін қайта ашыңыз.
 Язык	Language	Тіл`;
 const D={en:new Map(),kk:new Map()};
 RAW.split(/\r?\n/).forEach(l=>{const p=l.split('\t');if(!p[0]||p.length<2)return;D.en.set(p[0],p[1]);D.kk.set(p[0],p[2]??'')});
@@ -1409,6 +1517,13 @@ const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60
 const parseT=s=>{const m=/^(\d\d):(\d\d)/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 const kmh=v=>(v*0.06).toFixed(1).replace('.',',')+' км/ч';
 const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
+/* loading screen: paper plane for visitors, footsteps for organizers; shown only if work takes longer than 350 ms */
+const BUSY={n:0,t:null,shown:0};
+(()=>{let h='';for(let i=0;i<8;i++){const t=i/7,sd=i%2?1:-1,x=(30+90*t+sd*6*.82).toFixed(1),y=(140-130*t+sd*6*.57).toFixed(1);h+=`<g class="fs${sd>0?' r':''}" style="animation-delay:${(i*.3).toFixed(1)}s" transform="translate(${x} ${y}) rotate(35)"><ellipse cx="0" cy="-4" rx="4.6" ry="7.6"/><ellipse cx="0" cy="9" rx="3.6" ry="3.9"/></g>`}document.getElementById('ldStepsSvg').innerHTML=h})();
+function busyOn(txt,now){if(BUSY.n++)return;clearTimeout(BUSY.t);const go=()=>{const o=isOrg()||['org','ed','live','mod'].includes(view);$('#ldPlane').hidden=o;$('#ldSteps').hidden=!o;$('#ldText').textContent=txt||(o?'Готовим панель организатора…':'Загружаем…');$('#loader').hidden=false;BUSY.shown=Date.now()};if(now)go();else BUSY.t=setTimeout(go,350)}
+function busyOff(){if(BUSY.n>0)BUSY.n--;if(BUSY.n)return;clearTimeout(BUSY.t);const left=BUSY.shown?Math.max(0,900-(Date.now()-BUSY.shown)):0;setTimeout(()=>{if(BUSY.n)return;$('#loader').hidden=true;BUSY.shown=0},left)}
+async function busy(p,txt){busyOn(txt);try{return await p}finally{busyOff()}}
+window.wdBusy={on:busyOn,off:busyOff};
 const fact=n=>n<2?1:n*fact(n-1);
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1431,6 +1546,8 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 let USERS=LS.get(K.users,{}),SESS=LS.get(K.sess,null);
 const me=()=>SESS&&SESS.uid?USERS[SESS.uid]||null:null;
 const isOrg=()=>{const u=me();return!!(u&&u.type==='organizer')};
+const MODKEY='bdc0b24fdeeb6ff747d21763022141bba97f5f52655cbac459794490181ca8ee';
+const isMod=()=>{const u=me();return!!(u&&u.mod)};
 function saveUsers(){if(!LS.set(K.users,USERS))throw{code:'quota'}}
 const DEFP={age:30,h:170,w:70,mob:'free',stepFree:false,rest:false,limit:180,mode:'fast'};
 function getStore(){const u=me();if(u){u.profile=Object.assign({},DEFP,u.profile||{});u.plans=u.plans||{};return{p:u.profile,plans:u.plans,user:true,save(){try{saveUsers()}catch(e){}}}}
@@ -1474,10 +1591,15 @@ edges:[E('G','P','Дорожка от парковки'),E('P','FT','Площа�
 
 /* ---------- events ---------- */
 let EVENTS=[];
+const STS=['draft','review','published','rejected'];
+const stOf=r=>STS.includes(r&&r.status)?r.status:r&&r.published?'published':'draft';
+const ST_LBL={draft:['draft','Черновик'],review:['acc','На рассмотрении'],published:['ok','Опубликовано'],rejected:['bad','Отклонено']};
+const stPill=ev=>`<span class="pill ${ST_LBL[ev.status][0]}">${ST_LBL[ev.status][1]}</span>`;
+const setSt=(e,st,extra)=>{e.status=st;e.published=st==='published';e.updated=Date.now();Object.assign(e,extra||{})};
 function clean(raw,id){if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return null;
  const nodes=raw.nodes.filter(n=>n&&typeof n.id==='string').slice(0,200).map(n=>({id:n.id.slice(0,40),k:['gate','cross','place'].includes(n.k)?n.k:'cross',x:Math.max(0,Math.min(1000,+n.x||0)),y:Math.max(0,Math.min(620,+n.y||0)),n:String(n.n||'').slice(0,80),s:String(n.s||'').slice(0,14),t:String(n.t||'').slice(0,120),v:Math.max(5,Math.min(600,Math.round(+n.v||20))),fx:n.fx!=null&&n.fx!==''&&Number.isFinite(+n.fx)?Math.round(+n.fx):null,z:Math.max(-500,Math.min(9000,Math.round((+n.z||0)*10)/10))}));
  const ids=new Set(nodes.map(n=>n.id));
- return{id,owner:String(raw.owner||''),published:!!raw.published,category:CATS[raw.category]?raw.category:'other',name:String(raw.name||'Без названия').slice(0,80),place:String(raw.place||'').slice(0,80),date:String(raw.date||'').slice(0,10),start:Number.isFinite(+raw.start)?+raw.start:600,endT:raw.endT!=null&&Number.isFinite(+raw.endT)?+raw.endT:null,org:String(raw.org||'').slice(0,60),link:okUrl(raw.link)?String(raw.link).slice(0,200):'',desc:String(raw.desc||'').slice(0,240),notice:String(raw.notice||'').slice(0,300),widthM:Math.max(50,+raw.widthM||700),
+ return{id,owner:String(raw.owner||''),status:stOf(raw),published:stOf(raw)==='published',reviewNote:String(raw.reviewNote||'').slice(0,300),submitted:+raw.submitted||0,category:CATS[raw.category]?raw.category:'other',name:String(raw.name||'Без названия').slice(0,80),place:String(raw.place||'').slice(0,80),date:String(raw.date||'').slice(0,10),start:Number.isFinite(+raw.start)?+raw.start:600,endT:raw.endT!=null&&Number.isFinite(+raw.endT)?+raw.endT:null,org:String(raw.org||'').slice(0,60),link:okUrl(raw.link)?String(raw.link).slice(0,200):'',desc:String(raw.desc||'').slice(0,240),notice:String(raw.notice||'').slice(0,300),widthM:Math.max(50,+raw.widthM||700),
   closed:Array.isArray(raw.closed)?raw.closed.filter(Number.isInteger):[],offPlaces:Array.isArray(raw.offPlaces)?raw.offPlaces.filter(p=>ids.has(p)):[],nodes,
   edges:raw.edges.filter(e=>e&&typeof e.a==='string'&&typeof e.b==='string').slice(0,400).map(e=>({a:e.a,b:e.b,st:e.st?1:0,name:String(e.name||'').slice(0,60),len:+e.len>0?Math.round(+e.len):null,surf:SURF[e.surf]?e.surf:'smooth',lit:e.lit===0||e.lit===false?0:1,bench:e.bench?1:0,curb:e.curb?1:0,narrow:e.narrow?1:0,quiet:e.quiet?1:0,xnl:e.xnl?1:0})),
   limit:+raw.limit>=5&&+raw.limit<=1440?Math.round(+raw.limit):null,created:+raw.created||0,updated:+raw.updated||0}}
@@ -1486,25 +1608,26 @@ function edgeOut(e){const o={a:e.a,b:e.b,st:e.st?1:0,name:e.name||''};if(e.len)o
 function nodeOut(n){const o={...n};if(o.fx==null)delete o.fx;if(!o.z)delete o.z;return o}
 function loadEvents(){const loc=LS.get(K.events,{}),list=BUILTIN.map(b=>clean({...b,owner:'builtin',published:true},b.id));for(const k in loc){const ev=clean(loc[k],k);if(ev)list.push(ev)}EVENTS=list}
 const canEdit=ev=>{const u=me();return!!(ev&&u&&u.type==='organizer'&&ev.owner===u.id)};
-const visible=ev=>ev.published||canEdit(ev);
+const visible=ev=>ev.published||canEdit(ev)||(isMod()&&ev.status==='review');
 function writeEvent(fn){const loc=LS.get(K.events,{});fn(loc);if(!LS.set(K.events,loc))throw{code:'quota'};loadEvents();onEvents()}
 function bump(id,f){const s=LS.get(K.stats,{});s[id]=s[id]||{v:0,w:0};s[id][f]++;LS.set(K.stats,s)}
 const timeRange=ev=>ev.endT!=null?clock(ev.start)+'–'+clock(ev.endT):'с '+clock(ev.start);
 function rawCopy(ev){const{id,...r}=JSON.parse(JSON.stringify(ev));r.nodes=r.nodes.map(nodeOut);r.edges=r.edges.map(edgeOut);if(r.limit==null)delete r.limit;return r}
 
 /* ---------- views & routing ---------- */
-let view='';const VIEWS={welcome:'#vWelcome',auth:'#vAuth',cat:'#vCat',cal:'#vCal',plan:'#vPlan',ed:'#vEd',org:'#vOrg',live:'#vLive',acc:'#vAcc'};
+let view='';const VIEWS={welcome:'#vWelcome',auth:'#vAuth',cat:'#vCat',cal:'#vCal',plan:'#vPlan',ed:'#vEd',org:'#vOrg',live:'#vLive',acc:'#vAcc',mod:'#vMod'};
 function header(h){setH($('#hd'),h)}
 function nav(){const u=me(),dark=document.documentElement.dataset.theme==='dark';let h='';
  if(SESS&&view!=='cat')h+='<a class="btn gh" href="#events">Мероприятия</a>';
  if(SESS&&view!=='cal')h+='<a class="btn gh" href="#calendar">Календарь</a>';
  if(u&&u.type==='organizer'&&view!=='org')h+='<a class="btn gh" href="#org">Панель организатора</a>';
+ if(isMod()&&view!=='mod'){const n=EVENTS.filter(e=>e.status==='review').length;h+=`<a class="btn gh" href="#mod">Модерация${n?` <span class="pill acc tnum">${n}</span>`:''}</a>`}
  if(u)h+=`<a class="who" href="#account">${ico('user')}${esc(u.name)}</a><button class="btn gh" data-nav="out">Выйти</button>`;
  else if(SESS&&SESS.guest)h+=`<a class="who" href="#welcome" title="Сменить роль">${ico('user')}Гость</a><a class="btn gh" href="#login">Войти</a><a class="btn" href="#signup-visitor">Регистрация</a>`;
  h+=`<button class="icobtn" data-nav="theme" aria-label="${dark?'Светлая тема':'Тёмная тема'}" title="${dark?'Светлая тема':'Тёмная тема'}">${ico(dark?'sun':'moon')}</button>`;
  setH($('#nav'),h)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;if(b.dataset.nav==='theme')toggleTheme();else logout()});
-function show(v){const ch=view!==v;if(view==='plan'&&v!=='plan'){L=null;EV=null}if(view==='ed'&&v!=='ed')ED=null;view=v;for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;document.body.classList.toggle('planning',v==='plan');if(ch)window.scrollTo(0,0)}
+function show(v){const ch=view!==v;if(view==='plan'&&v!=='plan'){L=null;EV=null}if(view==='ed'&&v!=='ed')ED=null;view=v;document.body.dataset.view=v;for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;document.body.classList.toggle('planning',v==='plan');if(ch)window.scrollTo(0,0)}
 function setSession(s){SESS=s;if(s)LS.set(K.sess,s);else localStorage.removeItem(K.sess);identityChanged()}
 function identityChanged(){ST=getStore();loadS();fillProfileInputs();EV=null;L=null;cur=null}
 function logout(){setSession(null);location.hash='#welcome'}
@@ -1517,6 +1640,9 @@ function route(){const hs=location.hash.slice(1),u=me();let m;
  if(hs==='calendar'){if(!SESS)setSession({guest:1});show('cal');header('<h1>Календарь мероприятий</h1><p>Все мероприятия по датам. Нажмите на день, чтобы увидеть, что в нём проходит, или скачайте событие в свой календарь.</p>');renderCal();nav();return}
  if((hs==='org'||hs==='new'||/^(edit|live)-/.test(hs))&&!isOrg()){AUTHNOTE='Войдите как организатор, чтобы управлять мероприятиями.';location.replace(u?'#events':'#login-org');return}
  if(hs==='org'){show('org');renderOrg();nav();return}
+ if((m=/^mod-key=([0-9a-f]{8,64})$/.exec(hs))){const k=m[1];if(!u){AUTHNOTE='Войдите в аккаунт, затем откройте ссылку модератора ещё раз.';location.replace('#login');return}
+  crypto.subtle.digest('SHA-256',enc.encode(k)).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(h===MODKEY){u.mod=true;try{saveUsers()}catch(e){}location.replace('#mod')}else{AUTHNOTE='';location.replace(home())}}).catch(()=>location.replace(home()));return}
+ if(hs==='mod'){if(!isMod()){location.replace(u?home():'#login');return}show('mod');renderMod();nav();return}
  if((m=/^live-([\w-]+)$/.exec(hs))){const ev=EVENTS.find(e=>e.id===m[1]);if(!canEdit(ev)){location.replace('#org');return}show('live');LIVE=ev.id;renderLive();nav();return}
  if(hs==='new'||(m=/^edit-([\w-]+)$/.exec(hs))){const ev=m?EVENTS.find(e=>e.id===m[1]):null;if(m&&!canEdit(ev)){location.replace('#org');return}
   show('ed');if(!ED||(m?ED.isNew||ED.id!==ev.id:!ED.isNew))openEditor(ev);
@@ -1529,7 +1655,7 @@ window.addEventListener('storage',e=>{if(e.key===K.events){loadEvents();onEvents
 function onEvents(){if(view==='plan'&&EV){const nv=EVENTS.find(e=>e.id===EV.id&&visible(e));if(!nv){EV=null;location.hash='#events';return}
   const key=e=>JSON.stringify([e.nodes,e.edges,e.widthM]);if(key(nv)!==key(EV)){EV=null;route();return}
   const ch=JSON.stringify([nv.closed,nv.offPlaces])!==JSON.stringify([EV.closed,EV.offPlaces]);EV=nv;if(ch){S.closed=new Set(nv.closed);S.off=new Set(nv.offPlaces);closedChanged()}planHeader();renderSitu();return}
- if(view==='cat')renderCat();else if(view==='cal')renderCal();else if(view==='org')renderOrg();else if(view==='live')renderLive()}
+ if(view==='cat')renderCat();else if(view==='cal')renderCal();else if(view==='org')renderOrg();else if(view==='live')renderLive();else if(view==='mod')renderMod();if(isMod())nav()}
 
 /* ---------- calendar ---------- */
 let CALM=null,CALSEL=null;
@@ -1576,7 +1702,7 @@ function openAuth(mode){$('#fLogin').hidden=!mode.startsWith('login');$('#fVisit
  header(`<a class="back" href="#welcome">← Выбор роли</a><h1>${H[0]}</h1><p>${AUTHNOTE?esc(AUTHNOTE):H[1]}</p>`);AUTHNOTE=''}
 const findByEmail=em=>Object.values(USERS).find(u=>u.email===em);
 async function createUser(type,data,pass,errEl){if(findByEmail(data.email)){errEl.textContent='Этот email уже зарегистрирован. Войдите в аккаунт.';return}
- try{const salt=randHex(16),hash=await hashPw(pass,salt),id='u'+Date.now().toString(36)+randHex(3);
+ try{const salt=randHex(16),hash=await busy(hashPw(pass,salt),'Создаём аккаунт…'),id='u'+Date.now().toString(36)+randHex(3);
   const guest=LS.get(K.guest,{});
   USERS[id]={id,type,created:Date.now(),salt,hash,...data,plans:type==='visitor'?(guest.plans||{}):{}};saveUsers();
   setSession({uid:id});location.hash=type==='organizer'?'#org':'#events'}
@@ -1593,7 +1719,7 @@ $('#fOrg').addEventListener('submit',async e=>{e.preventDefault();const err=$('#
  await createUser('organizer',{name,email,org:{name:org,phone:$('#so-phone').value.trim(),city:$('#so-city').value.trim(),site,about:$('#so-about').value.trim()}},p1,err)});
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('#li-err');err.textContent='';
  const email=$('#li-email').value.trim().toLowerCase(),pass=$('#li-pass').value,u=findByEmail(email);
- try{if(!u||await hashPw(pass,u.salt)!==u.hash){err.textContent='Неверный email или пароль';return}
+ try{if(!u||await busy(hashPw(pass,u.salt),'Входим…')!==u.hash){err.textContent='Неверный email или пароль';return}
   $('#li-pass').value='';setSession({uid:u.id});location.hash=u.type==='organizer'?'#org':'#events'}
  catch(x){err.textContent=x&&x.code==='nocrypto'?'Браузер не поддерживает шифрование паролей. Откройте сайт по адресу https://.':'Не удалось войти.'}});
 $('#asGuest').onclick=()=>{setSession({guest:1});location.hash='#events'};
@@ -1630,18 +1756,42 @@ $('#accBody').addEventListener('click',e=>{if(e.target.id==='accOut')logout();
 /* ---------- catalog ---------- */
 let CATF='all';
 function miniMap(ev,live){const N={};ev.nodes.forEach(n=>N[n.id]=n);const cl=new Set(live?ev.closed:[]),off=new Set(live?ev.offPlaces:[]);
- return`<svg class="mini" viewBox="0 30 1000 560" aria-hidden="true">${ev.edges.map((e,i)=>N[e.a]&&N[e.b]?`<line x1="${N[e.a].x}" y1="${N[e.a].y}" x2="${N[e.b].x}" y2="${N[e.b].y}" class="${e.st?'st':''}${cl.has(i)?' cl':''}"/>`:'').join('')}${ev.nodes.map(n=>n.k==='gate'?`<rect x="${n.x-20}" y="${n.y-20}" width="40" height="40" rx="9" class="mg"/>`:n.k==='place'?`<circle cx="${n.x}" cy="${n.y}" r="24" class="mp${off.has(n.id)?' off':''}"/>${live?`<text x="${n.x}" y="${n.y+52}">${esc(n.s||n.n)}</text>`:''}`:'').join('')}</svg>`}
+ return`<svg class="mini" viewBox="0 30 1000 560" aria-hidden="true">${ev.edges.map((e,i)=>N[e.a]&&N[e.b]?`<line x1="${N[e.a].x}" y1="${N[e.a].y}" x2="${N[e.b].x}" y2="${N[e.b].y}" class="${e.st?'st':''}${cl.has(i)?' cl':''}"/>`:'').join('')}${ev.nodes.map(n=>n.k==='gate'?`<rect x="${n.x-20}" y="${n.y-20}" width="40" height="40" rx="9" class="mg"/>`:n.k==='place'?`<circle cx="${n.x}" cy="${n.y}" r="24" class="mp${off.has(n.id)?' off':''}" data-id="${esc(n.id)}"/>${live?`<text x="${n.x}" y="${n.y+52}">${esc(n.s||n.n)}</text>`:''}`:'').join('')}</svg>`}
 function renderCat(){const q=$('#q').value.trim().toLowerCase(),all=EVENTS.filter(visible);
  const cats=[...new Set(all.map(e=>e.category))];
  setH($('#catf'),cats.length>1?`<button class="chip" data-c="all" aria-pressed="${CATF==='all'}">Все</button>`+cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${CATF===c}">${CATS[c]}</button>`).join(''):'');
  const list=all.filter(ev=>(CATF==='all'||ev.category===CATF)&&(!q||(ev.name+' '+ev.place+' '+ev.org+' '+ev.desc).toLowerCase().includes(q))).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.name.localeCompare(b.name));
  $('#cstat').textContent=list.length+' '+plural(list.length,'мероприятие','мероприятия','мероприятий');
  let h=list.map(ev=>{const np=ev.nodes.filter(n=>n.k==='place').length;
-  return`<article class="ev">${miniMap(ev)}<div class="evb"><div class="evtop"><span class="pill acc tnum">${esc(fmtDate(ev.date)||'Дата не указана')} · ${timeRange(ev)}</span><span class="pill draft">${CATS[ev.category]}</span>${!ev.published?'<span class="pill bad">Черновик</span>':''}${ev.notice?'<span class="pill ok">Есть объявление</span>':''}</div><h3>${esc(ev.name)}</h3><p class="where">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}<div class="evf"><span>${np} ${plural(np,'площадка','площадки','площадок')}</span>${canEdit(ev)?`<a class="btn gh" href="#edit-${esc(ev.id)}">Изменить</a>`:''}<a class="btn" href="#ev-${esc(ev.id)}">Построить маршрут</a></div></div></article>`}).join('');
+  return`<article class="ev" data-ev="${esc(ev.id)}">${miniMap(ev)}<div class="evb"><div class="evtop"><span class="pill acc tnum">${esc(fmtDate(ev.date)||'Дата не указана')} · ${timeRange(ev)}</span><span class="pill draft">${CATS[ev.category]}</span>${!ev.published?stPill(ev):''}${ev.notice?'<span class="pill ok">Есть объявление</span>':''}</div><h3>${esc(ev.name)}</h3><p class="where">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}<div class="evf"><span>${np} ${plural(np,'площадка','площадки','площадок')}</span>${canEdit(ev)?`<a class="btn gh" href="#edit-${esc(ev.id)}">Изменить</a>`:''}<a class="btn" href="#ev-${esc(ev.id)}">Построить маршрут</a></div></div></article>`}).join('');
  if(!list.length)h=`<p class="empty">${q||CATF!=='all'?'Ничего не нашлось. Попробуйте другое слово или категорию.':'Пока нет ни одного мероприятия.'}</p>`;
  setH($('#cards'),h);
  setH($('#catHow'),isOrg()?'<h2>Вы организатор</h2><p>Создавайте и редактируйте мероприятия в <a href="#org" style="color:var(--acc);font-weight:700">панели организатора</a>.</p>':me()?'<h2>Как это работает</h2><p><b>1. Выберите мероприятие</b>Карту заранее опубликовал организатор.</p><p><b>2. Отметьте площадки</b>Ваши характеристики уже подставлены из профиля.</p><p><b>3. Получите маршрут</b>Порядок, время и подсказки, если не успеваете.</p>':'<h2>Проводите мероприятие?</h2><p><b>Опубликуйте карту</b>Гости смогут строить по ней личные маршруты.</p><p><b>Управляйте в день события</b>Перекрывайте проходы и пишите объявления.</p><p><a class="btn" href="#signup-org">Стать организатором</a></p>')}
 $('#q').addEventListener('input',renderCat);
+/* hover on a card: a dot leaves the entrance and walks through every place on the mini map */
+const HOV=new WeakMap(),RM=matchMedia('(prefers-reduced-motion: reduce)');
+function tourPts(ev){const N={};ev.nodes.forEach(n=>N[n.id]=n);const g=ev.nodes.find(n=>n.k==='gate');if(!g)return null;
+ const adj={};ev.nodes.forEach(n=>adj[n.id]=[]);ev.edges.forEach(e=>{if(N[e.a]&&N[e.b]){const d=Math.hypot(N[e.a].x-N[e.b].x,N[e.a].y-N[e.b].y);adj[e.a].push([e.b,d]);adj[e.b].push([e.a,d])}});
+ const sp=s=>{const d={},pr={},q=new Set(Object.keys(N));for(const k of q)d[k]=Infinity;d[s]=0;while(q.size){let u=null;for(const k of q)if(u===null||d[k]<d[u])u=k;q.delete(u);if(d[u]===Infinity)break;for(const[v,w]of adj[u])if(d[u]+w<d[v]){d[v]=d[u]+w;pr[v]=u}}return{d,pr}};
+ let cur=g.id;const left=ev.nodes.filter(n=>n.k==='place').map(n=>n.id),pts=[[g.x,g.y]],stops=[];
+ while(left.length){const r=sp(cur);left.sort((a,b)=>r.d[a]-r.d[b]);const nx=left.shift();if(r.d[nx]===Infinity)continue;const path=[];let c=nx;while(c!==cur){path.unshift(c);c=r.pr[c]}path.forEach(id=>pts.push([N[id].x,N[id].y]));stops.push([nx,pts.length-1]);cur=nx}
+ return{pts,stops}}
+function hoverStart(card){if(HOV.has(card))return;const ev=EVENTS.find(e=>e.id===card.dataset.ev),svg=card.querySelector('svg.mini');if(!ev||!svg)return;const t=tourPts(ev);if(!t||t.pts.length<2)return;
+ const NS='http://www.w3.org/2000/svg',p=document.createElementNS(NS,'path'),dot=document.createElementNS(NS,'circle');
+ p.setAttribute('d','M'+t.pts.map(q=>q.join(' ')).join('L'));p.setAttribute('class','hrt');dot.setAttribute('r','15');dot.setAttribute('class','hdot');svg.append(p,dot);
+ const acc=[0];for(let i=1;i<t.pts.length;i++)acc.push(acc[i-1]+Math.hypot(t.pts[i][0]-t.pts[i-1][0],t.pts[i][1]-t.pts[i-1][1]));
+ const L=acc[acc.length-1],dur=Math.max(1800,Math.min(4500,L*2.6)),st={raf:0,t0:performance.now(),p,dot};HOV.set(card,st);
+ const mark=d=>t.stops.forEach(([id,i])=>{const c=svg.querySelector(`.mp[data-id="${CSS.escape(id)}"]`);if(c)c.classList.toggle('hit',acc[i]<=d+0.5)});
+ const put=d=>{const pt=p.getPointAtLength(d);dot.setAttribute('cx',pt.x.toFixed(1));dot.setAttribute('cy',pt.y.toFixed(1));p.style.strokeDashoffset=(L-d).toFixed(1);mark(d)};
+ p.style.strokeDasharray=L.toFixed(1);if(RM.matches){put(L);return}
+ const step=now=>{if(!card.isConnected){HOV.delete(card);return}let e=(now-st.t0)/dur;if(e>1.4){st.t0=now;e=0}const k=Math.min(1,e);put(L*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));st.raf=requestAnimationFrame(step)};
+ st.raf=requestAnimationFrame(step)}
+function hoverStop(card){const st=HOV.get(card);if(!st)return;cancelAnimationFrame(st.raf);st.p.remove();st.dot.remove();card.querySelectorAll('.mp.hit').forEach(c=>c.classList.remove('hit'));HOV.delete(card)}
+$('#cards').addEventListener('pointerover',e=>{const c=e.target.closest('.ev');if(c)hoverStart(c)});
+$('#cards').addEventListener('pointerout',e=>{const c=e.target.closest('.ev');if(c&&!c.contains(e.relatedTarget))hoverStop(c)});
+$('#cards').addEventListener('focusin',e=>{const c=e.target.closest('.ev');if(c)hoverStart(c)});
+$('#cards').addEventListener('focusout',e=>{const c=e.target.closest('.ev');if(c&&!c.contains(e.relatedTarget))hoverStop(c)});
+
 $('#catf').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CATF=b.dataset.c;renderCat()}};
 
 /* ---------- organizer dashboard ---------- */
@@ -1663,35 +1813,56 @@ function evCheck(ev){const out=[];let ok=true;const add=(c,t)=>{out.push([c,t]);
 function renderOrg(){const u=me(),org=u.org||{},mine=EVENTS.filter(e=>e.owner===u.id).sort((a,b)=>(b.updated||0)-(a.updated||0)),stats=LS.get(K.stats,{}),t=todayStr();
  header(`<h1>Панель организатора</h1><p>${esc(org.name||u.name)}${org.city?' · '+esc(org.city):''}</p>`);
  setH($('#orgFlash'),FLASH?`<div class="note ${FLASH.bad?'':'good'}" style="margin:0 0 16px">${esc(FLASH.t)}</div>`:'');FLASH=null;
- const pub=mine.filter(e=>e.published).length,places=mine.reduce((s,e)=>s+e.nodes.filter(n=>n.k==='place').length,0),views=mine.reduce((s,e)=>s+((stats[e.id]||{}).v||0),0);
- setH($('#orgTiles'),`<div class="tile"><b>${mine.length}</b><span>${plural(mine.length,'мероприятие','мероприятия','мероприятий')}</span></div><div class="tile"><b>${pub}</b><span>опубликовано</span></div><div class="tile"><b>${places}</b><span>${plural(places,'площадка','площадки','площадок')} на картах</span></div><div class="tile"><b>${views}</b><span>открытий маршрута на этом устройстве</span></div>`);
+ const pub=mine.filter(e=>e.published).length,rev=mine.filter(e=>e.status==='review').length,places=mine.reduce((s,e)=>s+e.nodes.filter(n=>n.k==='place').length,0),views=mine.reduce((s,e)=>s+((stats[e.id]||{}).v||0),0);
+ setH($('#orgTiles'),`<div class="tile"><b>${mine.length}</b><span>${plural(mine.length,'мероприятие','мероприятия','мероприятий')}</span></div><div class="tile"><b>${pub}</b><span>опубликовано</span></div><div class="tile"><b>${rev}</b><span>на рассмотрении</span></div><div class="tile"><b>${places}</b><span>${plural(places,'площадка','площадки','площадок')} на картах</span></div><div class="tile"><b>${views}</b><span>открытий маршрута на этом устройстве</span></div>`);
  setH($('#orgList'),mine.length?mine.map(ev=>{const np=ev.nodes.filter(n=>n.k==='place').length,s=stats[ev.id]||{v:0,w:0},past=ev.date&&ev.date<t;
-  return`<article class="card orow" data-id="${esc(ev.id)}"><div class="ometa">${ev.published?'<span class="pill ok">Опубликовано</span>':'<span class="pill draft">Черновик</span>'}${past?'<span class="pill draft">Прошло</span>':''}<span class="tnum">${esc(fmtDate(ev.date)||'без даты')} · ${timeRange(ev)}</span><span>${CATS[ev.category]}</span></div>
-  <h3>${esc(ev.name)}</h3><p class="hint tnum">${np} ${plural(np,'площадка','площадки','площадок')} · ${ev.edges.length} ${plural(ev.edges.length,'дорожка','дорожки','дорожек')}${ev.closed.length?' · перекрыто: '+ev.closed.length:''}${ev.offPlaces.length?' · закрыто площадок: '+ev.offPlaces.length:''} · маршрут открывали ${s.v} раз, прогулок ${s.w}</p>
-  <div class="oact"><a class="btn sm" href="#edit-${esc(ev.id)}">Карта и данные</a><a class="btn sm gh" href="#live-${esc(ev.id)}">Пульт дня</a><a class="btn sm gh" href="#ev-${esc(ev.id)}">Как видит гость</a><button class="btn sm gh" data-act="pub">${ev.published?'Снять с публикации':'Опубликовать'}</button><button class="btn sm gh" data-act="dup">Копия</button><button class="btn sm gh" data-act="exp">Экспорт</button><button class="btn sm danger" data-act="del">${DELEV===ev.id?'Точно удалить?':'Удалить'}</button></div></article>`}).join('')
+  return`<article class="card orow" data-id="${esc(ev.id)}"><div class="ometa">${stPill(ev)}${past?'<span class="pill draft">Прошло</span>':''}<span class="tnum">${esc(fmtDate(ev.date)||'без даты')} · ${timeRange(ev)}</span><span>${CATS[ev.category]}</span></div>
+  <h3>${esc(ev.name)}</h3><p class="hint tnum">${np} ${plural(np,'площадка','площадки','площадок')} · ${ev.edges.length} ${plural(ev.edges.length,'дорожка','дорожки','дорожек')}${ev.closed.length?' · перекрыто: '+ev.closed.length:''}${ev.offPlaces.length?' · закрыто площадок: '+ev.offPlaces.length:''} · маршрут открывали ${s.v} раз, прогулок ${s.w}</p>${ev.status==='rejected'&&ev.reviewNote?`<div class="note"><b>Модератор отклонил заявку</b>${esc(ev.reviewNote)}</div>`:ev.status==='review'?'<p class="hint">Модератор проверит мероприятие. После одобрения оно появится в каталоге.</p>':''}
+  <div class="oact"><a class="btn sm" href="#edit-${esc(ev.id)}">Карта и данные</a><a class="btn sm gh" href="#live-${esc(ev.id)}">Пульт дня</a><a class="btn sm gh" href="#ev-${esc(ev.id)}">Как видит гость</a><button class="btn sm${ev.status==='draft'||ev.status==='rejected'?'':' gh'}" data-act="pub">${{draft:'Отправить на рассмотрение',rejected:'Отправить снова',review:'Отозвать заявку',published:'Снять с публикации'}[ev.status]}</button><button class="btn sm gh" data-act="dup">Копия</button><button class="btn sm gh" data-act="exp">Экспорт</button><button class="btn sm danger" data-act="del">${DELEV===ev.id?'Точно удалить?':'Удалить'}</button></div></article>`}).join('')
   :`<section class="card"><h2>У вас пока нет мероприятий</h2><p class="hint">Создайте первое с нуля или возьмите за основу пример справа.</p><div class="btns"><a class="btn" href="#new">Создать мероприятие</a></div></section>`);
  setH($('#orgTpl'),BUILTIN.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''));
  setH($('#orgProfile'),`<h2>Профиль организации</h2><p style="margin:0 0 4px"><b>${esc(org.name||'—')}</b></p><p class="hint">${esc([u.name,u.email,org.phone,org.city].filter(Boolean).join(' · '))}</p>${org.site?`<p class="hint"><a href="${esc(org.site)}" target="_blank" rel="noopener noreferrer">${esc(org.site)}</a></p>`:''}${org.about?`<p class="hint" style="margin-top:6px">${esc(org.about)}</p>`:''}<div class="btns"><a class="btn sm gh" href="#account">Изменить профиль</a></div>`)}
-function addDraft(raw,msg){const u=me(),id=newId(),org=(u.org||{}).name||'';try{writeEvent(evs=>{evs[id]={...raw,org:raw.org&&raw.org!=='Учебный пример'&&raw.org!=='Схема по карте itfest.kz/map'?raw.org:org,owner:u.id,published:false,closed:[],offPlaces:[],notice:'',created:Date.now(),updated:Date.now()}});flash(msg);DELEV=null;renderOrg()}catch(e){flash('Хранилище браузера заполнено. Удалите старые мероприятия.',1);renderOrg()}}
+function addDraft(raw,msg){const u=me(),id=newId(),org=(u.org||{}).name||'';try{writeEvent(evs=>{evs[id]={...raw,org:raw.org&&raw.org!=='Учебный пример'&&raw.org!=='Схема по карте itfest.kz/map'?raw.org:org,owner:u.id,published:false,status:'draft',reviewNote:'',closed:[],offPlaces:[],notice:'',created:Date.now(),updated:Date.now()}});flash(msg);DELEV=null;renderOrg()}catch(e){flash('Хранилище браузера заполнено. Удалите старые мероприятия.',1);renderOrg()}}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('#orgList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,ev=EVENTS.find(x=>x.id===id);if(!canEdit(ev))return;const act=b.dataset.act;
  if(act!=='del')DELEV=null;
- try{if(act==='pub'){if(!ev.published){const c=evCheck(ev);if(!c.ok){flash('Нельзя опубликовать «'+ev.name+'»: '+c.out.filter(x=>x[0]==='bad').map(x=>x[1].toLowerCase()).join('; ')+'.',1);renderOrg();return}}
-   writeEvent(evs=>{if(evs[id]){evs[id].published=!ev.published;evs[id].updated=Date.now()}});flash(ev.published?'Снято с публикации: гости его больше не видят.':'Опубликовано: мероприятие появилось в каталоге.');renderOrg()}
-  else if(act==='dup')addDraft({...rawCopy(ev),name:(ev.name+' (копия)').slice(0,80)},'Создана копия-черновик.');
-  else if(act==='exp'){const{owner,published,...r}=rawCopy(ev);download((ev.name.replace(/[^\wа-яё -]+/gi,'').trim()||'event')+'.festroute.json',JSON.stringify({format:'festroute-event',version:1,event:r},null,1))}
+ try{if(act==='pub'){const st=ev.status;if(st==='draft'||st==='rejected'){const c=evCheck(ev);if(!c.ok){flash('Нельзя отправить «'+ev.name+'»: '+c.out.filter(x=>x[0]==='bad').map(x=>x[1].toLowerCase()).join('; ')+'.',1);renderOrg();return}}
+   const nx=st==='draft'||st==='rejected'?'review':'draft';writeEvent(evs=>{if(evs[id])setSt(evs[id],nx,nx==='review'?{reviewNote:'',submitted:Date.now()}:{})});
+   flash(nx==='review'?'Отправлено на рассмотрение. После одобрения модератором мероприятие появится в каталоге.':st==='review'?'Заявка отозвана, мероприятие снова черновик.':'Снято с публикации: гости его больше не видят.');renderOrg()}
+  else if(act==='dup')addDraft({...rawCopy(ev),status:'draft',published:false,name:(ev.name+' (копия)').slice(0,80)},'Создана копия-черновик.');
+  else if(act==='exp'){const{owner,published,status,reviewNote,submitted,...r}=rawCopy(ev);download((ev.name.replace(/[^\wа-яё -]+/gi,'').trim()||'event')+'.festroute.json',JSON.stringify({format:'festroute-event',version:1,event:r},null,1))}
   else if(act==='del'){if(DELEV!==id){DELEV=id;renderOrg();return}DELEV=null;writeEvent(evs=>{delete evs[id]});flash('Мероприятие удалено.');renderOrg()}}
  catch(x){flash('Не удалось сохранить изменения.',1);renderOrg()}});
 $('#orgTplGo').onclick=()=>{const b=BUILTIN.find(x=>x.id===$('#orgTpl').value);if(b){const{id,...r}=JSON.parse(JSON.stringify(b));addDraft({...r,name:b.name+' (моя версия)'},'Пример скопирован в черновики. Откройте «Карта и данные», чтобы изменить его.')}};
 $('#orgImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>600000){flash('Файл слишком большой.',1);renderOrg();return}
  f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){j=null}const raw=j&&(j.event||j),ev=clean(raw,'tmp');if(!ev||!ev.nodes.length){flash('Это не файл мероприятия Wander & Discover.',1);renderOrg();return}const{id,...r}=ev;addDraft(r,'Мероприятие «'+ev.name+'» импортировано как черновик.')})};
 
+/* ---------- moderation ---------- */
+let MODREJ=null,MODFLASH=null;
+function renderMod(){const q=EVENTS.filter(e=>e.status==='review').sort((a,b)=>(a.submitted||a.updated||0)-(b.submitted||b.updated||0)),pub=EVENTS.filter(e=>e.published&&e.owner!=='builtin').sort((a,b)=>(b.updated||0)-(a.updated||0));
+ header(`<h1>Модерация</h1><p>Организаторы отправляют мероприятия на рассмотрение. Гости видят мероприятие только после одобрения.</p>`);
+ setH($('#modFlash'),MODFLASH?`<div class="note ${MODFLASH.bad?'':'good'}" style="margin:0 0 16px">${esc(MODFLASH.t)}</div>`:'');MODFLASH=null;
+ const row=(ev,rev)=>{const np=ev.nodes.filter(n=>n.k==='place').length,c=evCheck(ev),au=USERS[ev.owner];
+  return`<article class="card orow mrow2" data-id="${esc(ev.id)}"><div class="mgrid"><div class="mmap">${miniMap(ev)}</div><div class="mtxt"><div class="ometa">${stPill(ev)}<span class="tnum">${esc(fmtDate(ev.date)||'без даты')} · ${timeRange(ev)}</span><span>${CATS[ev.category]}</span></div>
+  <h3>${esc(ev.name)}</h3><p class="hint">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}${au?' · '+esc(au.name)+' · '+esc(au.email):''}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}${ev.link?`<p class="hint"><a href="${esc(ev.link)}" target="_blank" rel="noopener noreferrer">${esc(ev.link)}</a></p>`:''}
+  <p class="hint tnum">${np} ${plural(np,'площадка','площадки','площадок')} · ${ev.edges.length} ${plural(ev.edges.length,'дорожка','дорожки','дорожек')}${c.out.some(x=>x[0]!=='ok')?' · '+c.out.filter(x=>x[0]!=='ok').map(x=>x[1]).join(' · '):''}</p></div></div>
+  ${rev&&MODREJ===ev.id?`<label class="f">Причина отказа (её увидит организатор)<textarea data-why maxlength="300" placeholder="Например: на карте нет входа для колясок, уточните адрес"></textarea></label><div class="oact"><button class="btn sm danger" data-m="rejgo">Отклонить</button><button class="btn sm gh" data-m="cancel">Отмена</button></div>`
+  :`<div class="oact"><a class="btn sm gh" href="#ev-${esc(ev.id)}">Открыть карту</a>${rev?`<button class="btn sm" data-m="ok">Одобрить и опубликовать</button><button class="btn sm danger" data-m="rej">Отклонить</button>`:`<button class="btn sm danger" data-m="unpub">Снять с публикации</button>`}</div>`}</article>`};
+ setH($('#modBody'),`<h2 class="mh">На рассмотрении · ${q.length}</h2>${q.length?q.map(e=>row(e,true)).join(''):'<p class="hint">Новых заявок нет.</p>'}<h2 class="mh">Опубликованные организаторами · ${pub.length}</h2>${pub.length?pub.map(e=>row(e,false)).join(''):'<p class="hint">Пока нет опубликованных мероприятий организаторов.</p>'}`)}
+$('#modBody').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!isMod())return;const card=b.closest('[data-id]'),id=card.dataset.id,ev=EVENTS.find(x=>x.id===id);if(!ev)return;const m=b.dataset.m;
+ if(m==='rej'){MODREJ=id;renderMod();const t=$("#modBody").querySelector(`[data-id="${CSS.escape(id)}"] [data-why]`);t&&t.focus();return}
+ if(m==='cancel'){MODREJ=null;renderMod();return}
+ const why=m==='rejgo'?(card.querySelector('[data-why]').value.trim().slice(0,300)||'Заявка не прошла проверку.'):'';
+ try{writeEvent(evs=>{const x=evs[id];if(!x)return;if(m==='ok')setSt(x,'published',{reviewNote:'',approved:Date.now()});else if(m==='rejgo')setSt(x,'rejected',{reviewNote:why});else if(m==='unpub')setSt(x,'rejected',{reviewNote:'Снято с публикации модератором.'})});
+  MODREJ=null;MODFLASH={t:m==='ok'?'«'+ev.name+'» опубликовано и появилось в каталоге.':m==='rejgo'?'«'+ev.name+'» отклонено. Организатор увидит причину.':'«'+ev.name+'» снято с публикации.'};renderMod()}
+ catch(x){MODFLASH={t:'Не удалось сохранить изменения.',bad:1};renderMod()}});
+
 /* ---------- event day control ---------- */
 let LIVE=null;
 function renderLive(){const ev=EVENTS.find(e=>e.id===LIVE);if(!canEdit(ev)){location.hash='#org';return}
  header(`<a class="back" href="#org">← Панель организатора</a><h1>Пульт дня</h1><p>${esc(ev.name)} · ${esc(fmtDate(ev.date))} · ${timeRange(ev)}. Изменения сразу видят гости, у которых открыт маршрут.</p>`);
  const N={};ev.nodes.forEach(n=>N[n.id]=n);const off=new Set(ev.offPlaces),cl=new Set(ev.closed),ta=document.activeElement&&document.activeElement.id==='lv-notice'?$('#lv-notice').value:null;
- $('#liveBody').innerHTML=`<section class="card"><h2>Объявление для гостей</h2><textarea id="lv-notice" maxlength="300" placeholder="Например: концерт на главной сцене начнётся на 20 минут позже">${esc(ta??ev.notice)}</textarea><div class="btns"><button class="btn" id="lvNotice">Показать гостям</button><button class="btn gh" id="lvNoticeOff"${ev.notice?'':' disabled'}>Убрать объявление</button></div>${ev.notice?`<p class="hint" style="margin-top:8px">Сейчас показывается: «${esc(ev.notice)}»</p>`:''}${!ev.published?'<p class="hint" style="margin-top:8px">Мероприятие пока черновик: гости его не видят.</p>':''}</section>
+ $('#liveBody').innerHTML=`<section class="card"><h2>Объявление для гостей</h2><textarea id="lv-notice" maxlength="300" placeholder="Например: концерт на главной сцене начнётся на 20 минут позже">${esc(ta??ev.notice)}</textarea><div class="btns"><button class="btn" id="lvNotice">Показать гостям</button><button class="btn gh" id="lvNoticeOff"${ev.notice?'':' disabled'}>Убрать объявление</button></div>${ev.notice?`<p class="hint" style="margin-top:8px">Сейчас показывается: «${esc(ev.notice)}»</p>`:''}${!ev.published?'<p class="hint" style="margin-top:8px">Мероприятие ещё не опубликовано: гости его не видят.</p>':''}</section>
  <section class="card" style="padding:0;overflow:hidden">${miniMap(ev,true)}<div class="maplg"><span><i style="--c:var(--bad)"></i>Перекрыто</span><span><i style="--c:var(--walk)"></i>Площадка закрыта</span></div></section>
  <section class="card"><h2>Площадки</h2><p class="hint" style="margin-bottom:8px">Закрытую площадку маршруты обходят. Время начала можно сдвинуть, если расписание поменялось.</p>${ev.nodes.filter(n=>n.k==='place').map(n=>`<div class="lrow"><b>${esc(n.n||'Площадка')}</b><input type="time" data-fx="${esc(n.id)}" value="${n.fx!=null?clock(n.fx):''}" aria-label="Начало: ${esc(n.n)}" title="Начало по расписанию"><label class="chk"><input type="checkbox" data-off="${esc(n.id)}"${off.has(n.id)?'':' checked'}>Открыта</label></div>`).join('')}</section>
  <section class="card"><h2>Проходы</h2><p class="hint" style="margin-bottom:8px">Отметьте перекрытые проходы, и маршруты пойдут в обход.</p>${ev.edges.map((e,i)=>N[e.a]&&N[e.b]?`<label class="chk"><input type="checkbox" data-e="${i}"${cl.has(i)?' checked':''}>${esc(e.name||(e.st?'Лестница':'Дорожка'))}${e.st?' (ступени)':''} <span class="hint">· ${esc(N[e.a].n||'точка')} — ${esc(N[e.b].n||'точка')}</span></label>`:'').join('')}</section>`}
@@ -1710,7 +1881,7 @@ function loadS(){const p=ST.p;Object.assign(S,{age:p.age,h:p.h,w:p.w,mob:p.mob,r
 const save=()=>{Object.assign(ST.p,{age:S.age,h:S.h,w:S.w,mob:S.mob,rest:S.rest,stepFree:S.stepFree});if(EV)ST.plans[EV.id]={sel:S.sel,vis:S.vis,start:S.start,limit:S.limit,ret:S.ret,mode:S.mode,ord:S.ord,auto:S.auto};ST.save()};
 function fillProfileInputs(){$('#age').value=S.age;$('#h').value=S.h;$('#w').value=S.w;$('#mob').value=S.mob;$('#sf').checked=S.stepFree;$('#rest').checked=S.rest;
  const u=me();$('#profNote').innerHTML=u?(u.type==='visitor'?`Данные подставлены из вашего профиля. Изменения здесь тоже сохраняются в <a href="#account">профиль</a>.`:'Вы смотрите как организатор. Данные хранятся в вашем аккаунте.'):`Вы вошли как гость, данные остаются в этом браузере. <a href="#signup-visitor">Зарегистрируйтесь</a>, чтобы они заполнялись сами.`}
-function planHeader(){if(!EV)return;header(`<a class="back" href="#events">← Все мероприятия</a><h1>${esc(EV.name)}</h1><p class="tnum">${esc([fmtDate(EV.date),timeRange(EV),EV.place,EV.org].filter(Boolean).join(' · '))}${EV.link?` · <a href="${esc(EV.link)}" target="_blank" rel="noopener noreferrer">сайт мероприятия</a>`:''}${canEdit(EV)?` · <a href="#live-${esc(EV.id)}">пульт дня</a> · <a href="#edit-${esc(EV.id)}">изменить</a>`:''}</p>${!EV.published?'<p><span class="pill bad">Черновик: видите только вы</span></p>':''}${EV.notice?`<div class="notice"><b>Объявление организатора.</b> ${esc(EV.notice)}</div>`:''}`)}
+function planHeader(){if(!EV)return;header(`<a class="back" href="#events">← Все мероприятия</a><h1>${esc(EV.name)}</h1><p class="tnum">${esc([fmtDate(EV.date),timeRange(EV),EV.place,EV.org].filter(Boolean).join(' · '))}${EV.link?` · <a href="${esc(EV.link)}" target="_blank" rel="noopener noreferrer">сайт мероприятия</a>`:''}${canEdit(EV)?` · <a href="#live-${esc(EV.id)}">пульт дня</a> · <a href="#edit-${esc(EV.id)}">изменить</a>`:''}</p>${!EV.published?`<p>${stPill(EV)} <span class="hint">${EV.status==='review'?'Гости увидят мероприятие после одобрения модератором.':'Видите только вы.'}</span></p>`:''}${EV.notice?`<div class="notice"><b>Объявление организатора.</b> ${esc(EV.notice)}</div>`:''}`)}
 function loadEvent(ev){EV=ev;L=null;cur=null;NODES={};loadS();fillProfileInputs();
  ev.nodes.forEach(n=>NODES[n.id]={...n,n:esc(n.n||(n.k==='gate'?'Вход':'Площадка')),s:esc(n.s||(n.n||'').slice(0,10)),t:esc(n.t),ic:iconOf(n.n,n.t)});
  GATE=(ev.nodes.find(n=>n.k==='gate')||{}).id||null;PLACES=ev.nodes.filter(n=>n.k==='place').map(n=>n.id);
@@ -1952,7 +2123,7 @@ function renderModes(){setH($('#modes'),Object.entries(MODES).map(([k,[n,d]])=>`
 function renderElev(){setH($('#elev'),elevHTML(curLegs()))}
 function render(){if(!cur||!GATE)return;$('#pace').innerHTML=paceHTML(S);renderPlaces();renderModes();renderStat();renderPlan();renderSitu();renderElev();drawMap();
  $('#go').textContent=!L?'Начать прогулку':L.ph==='done'?'Заново':L.run?'Пауза':'Продолжить';$('#stop').hidden=!L}
-function upd(){save();if(!EV||!GATE)return;if(!L)compute();else L.deadline=L.start0+S.limit;render()}
+function upd(){save();if(!EV||!GATE)return;if(!L&&S.ord==='auto'&&S.sel.length>=7){busyOn('Считаем лучший маршрут…',1);requestAnimationFrame(()=>setTimeout(()=>{try{compute();render()}finally{busyOff()}},40));return}if(!L)compute();else L.deadline=L.start0+S.limit;render()}
 function liveChange(){const c=replanCalc(L.vm||L.vp,S.sel,true);if(c){L.cand=c;applyCand()}render()}
 
 ['age','h','w'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',()=>{const v=+el.value;if(v>0){S[id]=v;upd()}})});
@@ -1997,7 +2168,7 @@ $('#ed-category').innerHTML=Object.entries(CATS).map(([k,t])=>`<option value="${
 function openEditor(ev){const u=me();ED=ev?JSON.parse(JSON.stringify(ev)):{id:newId(),name:'',place:'',date:todayStr(),start:600,endT:1080,org:(u.org||{}).name||'',desc:'',link:'',category:'other',widthM:600,closed:[],offPlaces:[],notice:'',nodes:[],edges:[],published:false};
  ED.isNew=!ev;EDS.sel=null;EDS.pa=null;EDS.confirmDel=false;EDS.cnt=ED.nodes.length+1;
  EDF.forEach(f=>$('#ed-'+f).value=ED[f]||'');$('#ed-limit').value=ED.limit||'';$('#ed-start').value=clock(ED.start);$('#ed-end').value=ED.endT!=null?clock(ED.endT):'';$('#ed-width').value=ED.widthM;
- $('#edDel').hidden=ED.isNew;$('#edDel').textContent='Удалить мероприятие';$('#edMsg').textContent='';$('#edPub').textContent=ED.published?'Сохранить и оставить опубликованным':'Опубликовать';$('#edDraft').textContent=ED.published?'Снять с публикации и сохранить':'Сохранить черновик';
+ $('#edDel').hidden=ED.isNew;$('#edDel').textContent='Удалить мероприятие';$('#edMsg').textContent='';$('#edPub').textContent=ED.published?'Сохранить и оставить опубликованным':'Отправить на рассмотрение';$('#edDraft').textContent=ED.published?'Снять с публикации и сохранить':'Сохранить черновик';
  setTool(ED.nodes.length?'select':'gate');drawEd();renderProps();renderChecks()}
 EDF.forEach(f=>$('#ed-'+f).addEventListener('input',e=>{ED[f]=e.target.value;renderChecks()}));
 $('#ed-start').oninput=e=>{const m=parseT(e.target.value);if(m!=null){ED.start=m;renderChecks()}};
@@ -2058,11 +2229,12 @@ $('#props').addEventListener('click',ev=>{if(!ev.target.closest('[data-del]')||!
  if(EDS.sel.n){const id=EDS.sel.n;ED.nodes=ED.nodes.filter(n=>n.id!==id);ED.edges=ED.edges.filter(e=>e.a!==id&&e.b!==id)}else ED.edges.splice(EDS.sel.e,1);
  EDS.sel=null;drawEd();renderProps();renderChecks()});
 function renderChecks(){if(!ED)return;const{out,ok}=evCheck(ED);$('#checks').innerHTML=out.map(([c,t])=>`<li class="${c==='ok'?'':c}">${esc(t)}</li>`).join('');$('#edPub').disabled=!ok;$('#edDraft').disabled=!ED.name.trim()}
-function edSave(publish){if(!ED||!isOrg())return;if(publish&&!evCheck(ED).ok)return;if(!ED.name.trim()){$('#edMsg').textContent='Укажите название';return}
+function edSave(publish){const was=ED&&ED.status;if(!ED||!isOrg())return;if(publish&&!evCheck(ED).ok)return;if(!ED.name.trim()){$('#edMsg').textContent='Укажите название';return}
  const u=me(),{isNew,id,...rest}=ED,wasEdgesChanged=isNew||JSON.stringify(EVENTS.find(e=>e.id===id)?.edges)!==JSON.stringify(ED.edges);
- const data={...rest,owner:u.id,published:publish,link:okUrl(ED.link)?ED.link:'',created:ED.created||Date.now(),updated:Date.now(),closed:wasEdgesChanged?[]:ED.closed,offPlaces:(ED.offPlaces||[]).filter(p=>ED.nodes.some(n=>n.id===p&&n.k==='place'))};
+ const nst=publish?(was==='published'?'published':'review'):'draft';
+ const data={...rest,owner:u.id,status:nst,published:nst==='published',reviewNote:nst==='review'?'':(ED.reviewNote||''),submitted:nst==='review'?Date.now():(ED.submitted||0),link:okUrl(ED.link)?ED.link:'',created:ED.created||Date.now(),updated:Date.now(),closed:wasEdgesChanged?[]:ED.closed,offPlaces:(ED.offPlaces||[]).filter(p=>ED.nodes.some(n=>n.id===p&&n.k==='place'))};
  data.nodes=ED.nodes.map(nodeOut);data.edges=ED.edges.map(edgeOut);if(data.limit==null)delete data.limit;
- try{writeEvent(evs=>{evs[id]=data});flash(publish?'«'+data.name+'» опубликовано и видно в каталоге.':'«'+data.name+'» сохранено как черновик.');ED=null;location.hash='#org'}
+ try{writeEvent(evs=>{evs[id]=data});flash(nst==='published'?'«'+data.name+'» сохранено, мероприятие остаётся в каталоге.':nst==='review'?'«'+data.name+'» отправлено на рассмотрение. После одобрения модератором оно появится в каталоге.':'«'+data.name+'» сохранено как черновик.');ED=null;location.hash='#org'}
  catch(err){$('#edMsg').textContent=err&&err.code==='quota'?'Хранилище браузера заполнено. Удалите старые мероприятия.':'Не удалось сохранить.'}}
 $('#edPub').onclick=()=>edSave(true);$('#edDraft').onclick=()=>edSave(false);
 $('#edDel').onclick=()=>{if(!EDS.confirmDel){EDS.confirmDel=true;$('#edDel').textContent='Точно удалить? Нажмите ещё раз';return}
