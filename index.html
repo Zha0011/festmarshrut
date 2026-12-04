@@ -1,22 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Фестмаршрут</title>
 <meta name="description" content="Личный маршрут по фестивалю: ассистент учитывает темп, здоровье, расписание площадок и время до отъезда.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('festroute-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE calm TravelTech guide: warm, minimal, precise with numbers
-   IDEA a paper travel guide on felt: ivory pages, white cards, terracotta ink like steppe ceramics
-   PICTURE the route map up top and a timeline scale of visits and walks, red where it overruns
-   COLOUR ivory #FAF7F2 60%, white cards with sand edges 20%, graphite text, terracotta #C85A32, sage #2E7D6B ok, coral #D94343 over
-   TYPE Manrope throughout, tabular numerals for every time and minute
-   LAYOUT laptop: map band, then bento: places and profile left, sticky timeline right; phone: map, timeline, controls, bottom summary bar */
-:root{color-scheme:light;--bg:light-dark(#FAF7F2,#1D1A17);--bg2:light-dark(#F4EFE6,#25211D);--surf:light-dark(#FFFFFF,#2A2521);--line:light-dark(#E6DFD3,#3D352E);--ink:light-dark(#231F20,#F3EDE4);--mut:light-dark(#6F655C,#B3A79A);--acc:light-dark(#C85A32,#E27A52);--acc2:light-dark(#F6E4DA,#3F2A20);--ok:light-dark(#2E7D6B,#55B79E);--ok2:light-dark(#E3F0EC,#1F3530);--bad:light-dark(#D94343,#F07070);--bad2:light-dark(#FBE4E2,#43231F);--path:light-dark(#DCD2C3,#4A4139);--walk:light-dark(#B9AE9F,#7A6E62)}
-:root[data-theme=light]{color-scheme:light}
+:root{color-scheme:light;--bg:light-dark(#FAF7F2,#1A1715);--bg2:light-dark(#F4EFE6,#24201C);--surf:light-dark(#FFFFFF,#2A2521);--line:light-dark(#E6DFD3,#3D352E);--ink:light-dark(#231F20,#F3EDE4);--mut:light-dark(#6F655C,#B3A79A);--acc:light-dark(#C85A32,#E57F57);--onacc:light-dark(#FFFFFF,#1A1715);--acc2:light-dark(#F6E4DA,#3F2A20);--ok:light-dark(#2E7D6B,#5BBCA2);--ok2:light-dark(#E3F0EC,#1F3530);--bad:light-dark(#D94343,#F07A7A);--bad2:light-dark(#FBE4E2,#43231F);--path:light-dark(#DCD2C3,#4A4139);--walk:light-dark(#B9AE9F,#7A6E62)}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -24,52 +18,93 @@ body{background-color:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe U
 h1,h2,h3{letter-spacing:-.02em;margin:0}
 a{color:inherit}
 .num,time,.tnum{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
 .top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .bar0{max-width:1240px;margin:0 auto;padding:12px max(16px,3vw);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none}
 .brand svg{width:34px;height:34px;flex:none}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;text-decoration:none;padding:8px 10px;border-radius:12px;color:var(--ink)}
+a.who:hover{background:var(--bg2)}
+.icobtn{width:44px;height:44px;padding:0;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .hd{max-width:1240px;margin:0 auto;padding:26px max(16px,3vw) 6px}
 .hd h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
 .hd p{margin:8px 0 0;color:var(--mut);font-size:17px;max-width:64ch}
+.hd a{color:var(--acc);font-weight:700}
 .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:10px;text-decoration:none;color:var(--acc)}
-.btn{font:700 15px Manrope,sans-serif;padding:10px 16px;min-height:44px;border-radius:12px;border:1.5px solid transparent;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.notice{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--acc2);font-size:15px;max-width:72ch;color:var(--ink)}
+.notice b{color:var(--acc)}
+.btn{font:700 15px Manrope,sans-serif;padding:10px 16px;min-height:44px;border-radius:12px;border:1.5px solid transparent;background:var(--acc);color:var(--onacc);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-align:center}
 .btn:hover{filter:brightness(1.06)}
 .btn.gh{background:var(--surf);color:var(--ink);border-color:var(--line)}
-.btn.dk{background:var(--ink);color:var(--bg)}
 .btn.danger{background:var(--surf);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.btn.sm{font-size:13px;padding:6px 12px;min-height:36px;border-radius:10px}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px}
 .card h2{font-size:18px;font-weight:800;margin:0 0 14px}
 .f{display:grid;gap:5px;font-size:13px;color:var(--mut);font-weight:700;margin-bottom:12px}
 input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
 textarea{min-height:76px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+input[readonly]{color:var(--mut)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:700 14px Manrope,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .hint{font-size:14px;color:var(--mut);margin:0}
+.hint a{color:var(--acc);font-weight:700}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-/* catalog */
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns.col{flex-direction:column;align-items:stretch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok2);color:var(--ok)}
+.pill.bad{background:var(--bad2);color:var(--bad)}
+.pill.draft{background:var(--bg2);color:var(--mut)}
+.pill.acc{background:var(--acc2);color:var(--acc)}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1.2em}
+.okm{color:var(--ok)}
 .wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 56px}
-[hidden]{display:none!important}
-.cbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:20px}
+/* welcome */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.role{display:flex;flex-direction:column;gap:14px;padding:28px}
+.ric{width:56px;height:56px;border-radius:18px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}
+.ric .ico{width:30px;height:30px}
+.role h2{font-size:26px;margin:0}
+.role p{margin:0;color:var(--mut)}
+.role ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.role li{display:flex;gap:10px}
+.role li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:9px;flex:none}
+.role .btns{margin-top:auto}
+.wnote{margin-top:20px;text-align:center}
+/* auth & account */
+.authw{max-width:760px;margin:0 auto;display:grid;gap:18px}
+fieldset{border:0;padding:0;margin:0 0 8px;min-width:0}
+legend{font-weight:800;font-size:16px;margin-bottom:10px;padding:0}
+.accg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.mylist{list-style:none;margin:0;padding:0;display:grid}
+.mylist li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mylist li:first-child{border-top:0}
+/* catalog */
+.cbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
 .cbar input{max-width:440px;background:var(--surf)}
 .cstat{font-size:14px;color:var(--mut);font-weight:600}
+#catf{margin-bottom:20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .ev{background:var(--surf);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .ev:hover{transform:translateY(-2px);box-shadow:0 10px 30px -18px rgba(80,50,30,.35)}
 .mini{display:block;width:100%;aspect-ratio:1000/560;background:var(--bg2)}
 .mini line{stroke:var(--path);stroke-width:12;stroke-linecap:round}
 .mini line.st{stroke-dasharray:4 6;stroke-linecap:butt;stroke-width:18}
+.mini line.cl{stroke:var(--bad);opacity:.6}
 .mini .mp{fill:var(--acc)}
+.mini .mp.off{fill:var(--walk)}
 .mini .mg{fill:var(--ink)}
+.mini text{font:700 24px Manrope,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg2);stroke-width:6px}
 .evb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:5px;flex:1}
-.when{display:inline-flex;align-self:flex-start;font-weight:700;color:var(--acc);background:var(--acc2);font-size:13px;padding:3px 10px;border-radius:999px}
+.evtop{display:flex;flex-wrap:wrap;gap:6px}
 .ev h3{font-size:20px;line-height:1.2;font-weight:800}
 .where{margin:0;font-size:14px;color:var(--mut)}
 .desc{margin:0;font-size:15px}
@@ -80,6 +115,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .how h2{grid-column:1/-1;margin:0}
 .how p{margin:0;font-size:15px;color:var(--mut)}
 .how b{display:block;color:var(--ink);font-size:16px}
+/* organizer */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tile b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:13px;color:var(--mut);font-weight:700}
+.orgg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media(max-width:900px){.orgg{grid-template-columns:minmax(0,1fr)}}
+.olist{display:grid;gap:12px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.orow h3{font-size:19px;font-weight:800;line-height:1.25}
+.ometa{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mut);font-weight:700}
+.oact{display:flex;flex-wrap:wrap;gap:6px}
+.side{display:grid;gap:18px}
+.liveg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.lrow:first-of-type{border-top:0}
+.lrow input[type=time]{width:auto;min-height:38px;padding:6px 8px}
+.lrow .chk{min-height:0;font-size:14px}
+.stmsg{font-size:14px;font-weight:700;color:var(--ok);min-height:1.2em;margin:0 0 12px}
 /* planner bento */
 .plan{max-width:1240px;margin:0 auto;padding:14px max(16px,3vw) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);grid-template-areas:"map map" "left right";gap:20px 22px;align-items:start}
 .mapc{grid-area:map;padding:0;overflow:hidden}
@@ -109,24 +163,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .pl.on circle{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:4 3}
 .pl.inr circle{fill:var(--acc);stroke:var(--surf);stroke-width:3;stroke-dasharray:none}
 .pl.vis circle{fill:var(--walk);stroke:var(--surf)}
+.pl.off circle{fill:var(--bg2);stroke:var(--mut);stroke-dasharray:3 3}
+.pl.off .lb{fill:var(--mut);text-decoration:line-through}
 .num2{fill:var(--ink);font:800 14px Manrope,sans-serif;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
-.pl.inr .num2,.pl.vis .num2{fill:#fff}
+.pl.inr .num2,.pl.vis .num2{fill:var(--onacc)}
 .lb,.tm{font:700 13px Manrope,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg2);stroke-width:4px;stroke-linejoin:round}
 .tm{fill:var(--acc);font-variant-numeric:tabular-nums}
 .gate{fill:var(--ink)}
 .tk{fill:var(--surf);stroke:var(--acc);stroke-width:4}
 .halo{fill:var(--acc);opacity:.2}
-/* places as cards */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
 .pc{position:relative;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:18px;padding:14px;background:var(--surf);cursor:pointer;transition:border-color .15s,background .15s}
 .pc:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .pc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--surf))}
+.pc.off{opacity:.65}
 .pc .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--bg2);color:var(--acc)}
-.pc.on .ic{background:var(--acc);color:#fff}
+.pc.on .ic{background:var(--acc);color:var(--onacc)}
 .pc .ic .ico{width:26px;height:26px}
 .pc .ck{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
 .pc.on .ck{background:var(--acc);border-color:var(--acc)}
-.pc.on .ck::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.pc.on .ck::after{content:"";width:5px;height:10px;border:solid var(--onacc);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .pc b{font-size:16px;line-height:1.25;padding-right:26px}
 .pc small{color:var(--mut);font-size:13px;line-height:1.35}
 .pc .fx{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 8px;border-radius:999px}
@@ -138,21 +194,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .pace b{font-size:22px;font-weight:800}
 .pace ul{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
 .pace li{display:flex;justify-content:space-between;gap:8px}
-.priv{font-size:13px;color:var(--mut);margin:10px 0 0}
+.priv{font-size:13px;color:var(--mut);margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+.priv a{color:var(--acc);font-weight:700}
 .dep{font-size:14px;color:var(--mut);margin:10px 0 6px}
 .dep b{color:var(--ink)}
-/* timeline card */
 .tlc h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .tot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
 .big{font-size:clamp(34px,4.6vw,48px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .big small{display:block;font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:8px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
-.pill.ok{background:var(--ok2);color:var(--ok)}
-.pill.bad{background:var(--bad2);color:var(--bad)}
+.tlc .pill{font-size:14px;padding:6px 12px}
 .scale{margin:30px 0 6px}
 .track{position:relative;height:38px;border-radius:10px;background:var(--bg2)}
 .sg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.sg span{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.sg span{font-size:12.5px;font-weight:700;color:var(--onacc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .sg.visit{background:var(--acc);border-radius:8px;border:2px solid var(--surf)}
 .sg.walk{background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 8px);top:17px;bottom:17px;border-radius:2px}
 .sg.wait{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--walk) 35%,transparent) 0 4px,transparent 4px 8px);border-radius:6px;top:6px;bottom:6px}
@@ -177,8 +231,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .note{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--bad2);font-size:15px}
 .note.sug{background:var(--acc2)}
 .note.inf{background:var(--bg2)}
+.note.good{background:var(--ok2)}
 .note b{display:block}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .why{font-size:13px;color:var(--mut);margin:12px 0 0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .rng{display:grid;gap:2px;flex:1 1 220px;font-size:13px;color:var(--mut);font-weight:700}
@@ -229,7 +283,7 @@ input[type=range]{padding:0;min-height:32px;accent-color:var(--acc);border:0;bac
 #checks li.inf::before{background:var(--acc)}
 .edmsg{font-size:14px;margin:10px 0 0;font-weight:700}
 footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13px;color:var(--mut)}
-@media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}.tl{grid-template-columns:3.4em minmax(0,1fr)}.tl .x{grid-column:2;justify-self:start}.card{padding:16px}}
+@media(max-width:600px){.tl{grid-template-columns:3.4em minmax(0,1fr)}.tl .x{grid-column:2;justify-self:start}.card{padding:16px}.role{padding:20px}}
 </style>
 </head>
 <body>
@@ -248,6 +302,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3 7 9.5h3L6 15h4l-3.5 4.5h11L14 15h4l-4-5.5h3zM12 19.5V21.5"/></symbol>
 <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="2.8"/><path d="M7 21l1.5-6.5L6 11.5l3-1.8h6l3 1.8-2.5 3L17 21M10 21l2-4 2 4"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h11l-2 4 2 4H5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
 </svg>
 
 <header class="top">
@@ -255,21 +314,119 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <a class="brand" href="#events"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#C85A32"/><path d="M17 25v-6M17 19c-1.4-3.4-6-4-7.2-1-.8 2 .9 3.6 2.4 3.1 1.2-.4 1.1-2 .1-2.2M17 19c1.4-3.4 6-4 7.2-1 .8 2-.9 3.6-2.4 3.1-1.2-.4-1.1-2-.1-2.2M17 14V8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Фестмаршрут</a>
 <nav class="nav" id="nav"></nav>
 </div>
-<div class="hd" id="hd"><h1>Куда идём сегодня?</h1><p>Загружаем мероприятия…</p></div>
+<div class="hd" id="hd"></div>
 </header>
 
 <main>
-<section class="wrap" id="vCat">
-<div class="cbar"><input type="search" id="q" placeholder="Найти мероприятие, место или организатора" aria-label="Поиск мероприятий"><span class="cstat" id="cstat"></span></div>
-<div class="cards" id="cards"></div>
-<section class="card how"><h2>Для организаторов</h2>
-<p><b>1. Нарисуйте карту</b>Вход, площадки, дорожки и лестницы. Можно обвести поверх своей схемы.</p>
-<p><b>2. Укажите расписание</b>Сколько длится визит и во сколько начинаются концерты и лекции.</p>
-<p><b>3. Опубликуйте</b>Мероприятие появится в каталоге, посетители построят по нему личный маршрут.</p>
-<p><b>4. В день события</b>Перекрыли проход? Отметьте это, и маршруты перестроятся.</p>
-</section>
+<!-- welcome: choose role -->
+<section class="wrap" id="vWelcome" hidden>
+<div class="roles">
+<article class="card role">
+<span class="ric"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg></span>
+<h2>Я посетитель</h2>
+<p>Выберите мероприятие и площадки. Ассистент построит маршрут под ваш темп, здоровье и время.</p>
+<ul><li>Порядок обхода, при котором вы всё успеете</li><li>Путь без ступеней для колясок</li><li>Подсказки, если начинаете опаздывать</li></ul>
+<div class="btns col"><a class="btn" href="#signup-visitor">Зарегистрироваться</a><button class="btn gh" id="asGuest">Продолжить как гость</button></div>
+<p class="hint">С аккаунтом ваши данные подставятся в маршрут сами. Есть аккаунт? <a href="#login">Войти</a></p>
+</article>
+<article class="card role">
+<span class="ric"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span>
+<h2>Я организатор</h2>
+<p>Опубликуйте карту мероприятия, чтобы гости строили по ней маршруты. В день события управляйте обстановкой.</p>
+<ul><li>Редактор карты, площадок и расписания</li><li>Черновики, публикация, копии и экспорт</li><li>Пульт дня: перекрытия, объявления, закрытые площадки</li></ul>
+<div class="btns col"><a class="btn" href="#signup-org">Зарегистрироваться как организатор</a><a class="btn gh" href="#login-org">Войти</a></div>
+</article>
+</div>
+<p class="hint wnote">Аккаунты и мероприятия хранятся в этом браузере. Пароли сохраняются только в зашифрованном (хешированном) виде.</p>
 </section>
 
+<!-- auth -->
+<section class="wrap" id="vAuth" hidden>
+<div class="authw">
+<form class="card" id="fLogin" novalidate>
+<h2>Вход</h2>
+<label class="f">Email<input type="email" id="li-email" autocomplete="email" required></label>
+<label class="f">Пароль<input type="password" id="li-pass" autocomplete="current-password" required></label>
+<button class="btn">Войти</button>
+<p class="err" id="li-err" role="alert"></p>
+<p class="hint">Нет аккаунта? <a href="#signup-visitor">Регистрация посетителя</a> · <a href="#signup-org">Регистрация организатора</a></p>
+</form>
+
+<form class="card" id="fVisitor" novalidate>
+<fieldset><legend>Аккаунт</legend>
+<label class="f">Как вас зовут<input id="sv-name" autocomplete="name" maxlength="60" required></label>
+<label class="f">Email<input type="email" id="sv-email" autocomplete="email" required></label>
+<div class="row2"><label class="f">Пароль, от 6 символов<input type="password" id="sv-pass" autocomplete="new-password" required></label><label class="f">Повторите пароль<input type="password" id="sv-pass2" autocomplete="new-password" required></label></div>
+</fieldset>
+<fieldset><legend>Ваши характеристики</legend>
+<p class="hint" style="margin-bottom:12px">По ним ассистент считает ваш темп. Потом они будут подставляться в каждый маршрут сами.</p>
+<div id="sv-chars"></div>
+</fieldset>
+<label class="chk"><input type="checkbox" id="sv-ok" required>Согласен хранить данные о здоровье в этом браузере</label>
+<div class="btns"><button class="btn">Зарегистрироваться</button></div>
+<p class="err" id="sv-err" role="alert"></p>
+<p class="hint">Уже есть аккаунт? <a href="#login">Войти</a> · <a href="#welcome">Назад к выбору</a></p>
+</form>
+
+<form class="card" id="fOrg" novalidate>
+<fieldset><legend>Аккаунт</legend>
+<label class="f">Контактное лицо<input id="so-name" autocomplete="name" maxlength="60" required></label>
+<label class="f">Email<input type="email" id="so-email" autocomplete="email" required></label>
+<div class="row2"><label class="f">Пароль, от 6 символов<input type="password" id="so-pass" autocomplete="new-password" required></label><label class="f">Повторите пароль<input type="password" id="so-pass2" autocomplete="new-password" required></label></div>
+</fieldset>
+<fieldset><legend>Организация</legend>
+<label class="f">Название организации или команды<input id="so-org" autocomplete="organization" maxlength="60" required></label>
+<div class="row2"><label class="f">Телефон (необязательно)<input type="tel" id="so-phone" autocomplete="tel" maxlength="30"></label><label class="f">Город<input id="so-city" maxlength="40"></label></div>
+<label class="f">Сайт (необязательно)<input type="url" id="so-site" placeholder="https://" maxlength="120"></label>
+<label class="f">Коротко о вас<textarea id="so-about" maxlength="300"></textarea></label>
+</fieldset>
+<div class="btns"><button class="btn">Зарегистрироваться</button></div>
+<p class="err" id="so-err" role="alert"></p>
+<p class="hint">Уже есть аккаунт? <a href="#login-org">Войти</a> · <a href="#welcome">Назад к выбору</a></p>
+</form>
+</div>
+</section>
+
+<!-- catalog -->
+<section class="wrap" id="vCat" hidden>
+<div class="cbar"><input type="search" id="q" placeholder="Найти мероприятие, место или организатора" aria-label="Поиск мероприятий"><span class="cstat" id="cstat"></span></div>
+<div class="chips" id="catf"></div>
+<div class="cards" id="cards"></div>
+<section class="card how" id="catHow"></section>
+</section>
+
+<!-- organizer dashboard -->
+<section class="wrap" id="vOrg" hidden>
+<div id="orgFlash"></div>
+<div class="tiles" id="orgTiles"></div>
+<div class="orgg">
+<div class="olist" id="orgList"></div>
+<div class="side">
+<section class="card"><h2>Новое мероприятие</h2>
+<div class="btns col"><a class="btn" href="#new">Создать с нуля</a></div>
+<label class="f" style="margin-top:14px">Или взять за основу пример<select id="orgTpl"></select></label>
+<button class="btn gh" id="orgTplGo">Скопировать как черновик</button>
+<label class="f" style="margin-top:14px">Импорт из файла .json<input type="file" id="orgImport" accept=".json,application/json"></label>
+<p class="hint">Файл можно получить кнопкой «Экспорт» у любого мероприятия. Так мероприятие можно перенести на другое устройство.</p>
+</section>
+<section class="card" id="orgProfile"></section>
+<section class="card"><h2>Как это работает</h2>
+<p class="hint"><b>1.</b> Нарисуйте карту: вход, площадки, дорожки, лестницы.<br><b>2.</b> Укажите длительность визитов и время начала событий.<br><b>3.</b> Сохраните черновик или опубликуйте.<br><b>4.</b> В день события откройте «Пульт дня»: перекрывайте проходы, закрывайте площадки, пишите объявления. Маршруты гостей перестроятся сами.</p>
+</section>
+</div>
+</div>
+</section>
+
+<!-- event day control -->
+<section class="wrap" id="vLive" hidden>
+<p class="stmsg" id="lvMsg" role="status"></p>
+<div class="liveg" id="liveBody"></div>
+</section>
+
+<!-- account -->
+<section class="wrap" id="vAcc" hidden><div class="accg" id="accBody"></div></section>
+
+<!-- planner -->
 <section class="plan" id="vPlan" hidden>
 <section class="card mapc" aria-label="Карта мероприятия">
 <div class="fig" id="fig"><svg id="map" role="img" aria-label="Карта площадок и маршрута"></svg><svg id="tok" aria-hidden="true"></svg></div>
@@ -279,6 +436,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <div class="left">
 <section class="card"><h2>Что посетить</h2><div class="pgrid" id="places"></div></section>
 <section class="card"><h2>О вас</h2>
+<p class="priv" id="profNote"></p>
 <div class="row">
 <label class="f">Возраст<input type="number" id="age" min="3" max="100" inputmode="numeric"></label>
 <label class="f">Рост, см<input type="number" id="h" min="80" max="230" inputmode="numeric"></label>
@@ -288,7 +446,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <label class="chk"><input type="checkbox" id="sf">Нужен путь без ступеней</label>
 <label class="chk"><input type="checkbox" id="rest">Паузы: 5 мин отдыха после каждых двух площадок</label>
 <div class="pace" id="pace"></div>
-<p class="priv">Данные о здоровье хранятся только в этом браузере и подходят для всех мероприятий.</p>
 </section>
 <section class="card"><h2>Время</h2>
 <div class="row2">
@@ -299,7 +456,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 <p class="dep" id="dep"></p>
 <label class="chk"><input type="checkbox" id="ret">Закончить прогулку у входа</label>
 </section>
-<section class="card" id="orgc"></section>
+<section class="card" id="situ"></section>
 </div>
 
 <aside class="right">
@@ -318,18 +475,22 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 </aside>
 </section>
 
+<!-- editor -->
 <section class="edv" id="vEd" hidden>
 <div class="edside">
 <section class="card"><h2>Мероприятие</h2>
 <label class="f">Название<input id="ed-name" maxlength="80" placeholder="Например, Городской джаз-фест"></label>
-<label class="f">Место<input id="ed-place" maxlength="80" placeholder="Парк, адрес"></label>
-<div class="row2"><label class="f">Дата<input type="date" id="ed-date"></label><label class="f">Открытие<input type="time" id="ed-start"></label></div>
+<label class="f">Категория<select id="ed-category"></select></label>
+<label class="f">Место и адрес<input id="ed-place" maxlength="80" placeholder="Парк, адрес"></label>
+<label class="f">Дата<input type="date" id="ed-date"></label>
+<div class="row2"><label class="f">Открытие<input type="time" id="ed-start"></label><label class="f">Закрытие<input type="time" id="ed-end"></label></div>
 <label class="f">Организатор<input id="ed-org" maxlength="60" placeholder="Команда или компания"></label>
+<label class="f">Сайт или билеты (необязательно)<input type="url" id="ed-link" maxlength="200" placeholder="https://"></label>
 <label class="f">Коротко о событии<textarea id="ed-desc" maxlength="240"></textarea></label>
 </section>
 <section class="card"><h2 id="propH">Выбранный объект</h2><div id="props"></div></section>
 <section class="card"><h2>Проверка перед публикацией</h2><ul id="checks"></ul>
-<div class="btns"><button class="btn" id="edSave">Опубликовать</button><a class="btn gh" href="#events">Отмена</a></div>
+<div class="btns"><button class="btn" id="edPub">Опубликовать</button><button class="btn gh" id="edDraft">Сохранить черновик</button><a class="btn gh" href="#org">Отмена</a></div>
 <p class="edmsg" id="edMsg" role="status"></p>
 <div class="btns"><button class="btn danger" id="edDel" hidden>Удалить мероприятие</button></div>
 </section>
@@ -353,7 +514,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;font-size:13p
 </section>
 </main>
 <div class="mbar" id="mbar" aria-hidden="true"></div>
-<footer id="foot"></footer>
+<footer>Аккаунты, мероприятия и данные о здоровье хранятся только в этом браузере и никуда не отправляются.</footer>
 
 <script>
 {
@@ -368,120 +529,287 @@ const fact=n=>n<2?1:n*fact(n-1);
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return'';return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const okUrl=s=>/^https?:\/\/[^\s<>"]+$/i.test(s||'');
+const okEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||'');
 const ICONS=[[/домбр|музык|джаз/i,'dombra'],[/кино|видео|фильм/i,'film'],[/сцен|концерт|выступ/i,'mic'],[/фото/i,'camera'],[/ctf|cup|designathon|хакат|робот|дрон|it\b/i,'chip'],[/хими|опыт|лаборат/i,'flask'],[/планет|звёзд|астроно/i,'star'],[/каток|коньк/i,'snow'],[/ёлк|елк/i,'tree'],[/дет/i,'kid'],[/еда|кафе|фуд|кухн|выпеч|грил|напит|кофе/i,'cup'],[/лекц|книг|новин|автограф|лектор|minds|чтен/i,'book'],[/ремёс|ремес|ярмар|мастер|орнамент|сувенир/i,'orn']];
 const iconOf=(n,t)=>{const s=(n||'')+' '+(t||'');for(const[r,i]of ICONS)if(r.test(s))return i;return'pin'};
 const ico=id=>`<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const CATS={music:'Музыка',it:'IT и технологии',food:'Еда',science:'Наука',books:'Книги',art:'Искусство',sport:'Спорт',other:'Другое'};
+const MOB={free:'Без ограничений',slow:'Медленно (трость, травма, одышка)',chair:'На инвалидной коляске',pram:'С детской коляской'};
 
-/* built-in catalog: used when the page runs outside Claude (e.g. GitHub Pages) */
+/* ---------- storage ---------- */
+const K={users:'festroute-users',sess:'festroute-session',events:'festroute-events',guest:'festroute-guest',theme:'festroute-theme',stats:'festroute-stats'};
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let USERS=LS.get(K.users,{}),SESS=LS.get(K.sess,null);
+const me=()=>SESS&&SESS.uid?USERS[SESS.uid]||null:null;
+const isOrg=()=>{const u=me();return!!(u&&u.type==='organizer')};
+function saveUsers(){if(!LS.set(K.users,USERS))throw{code:'quota'}}
+const DEFP={age:30,h:170,w:70,mob:'free',stepFree:false,rest:false,limit:180};
+function getStore(){const u=me();if(u){u.profile=Object.assign({},DEFP,u.profile||{});u.plans=u.plans||{};return{p:u.profile,plans:u.plans,user:true,save(){try{saveUsers()}catch(e){}}}}
+ const g=LS.get(K.guest,{});g.profile=Object.assign({},DEFP,g.profile||{});g.plans=g.plans||{};return{p:g.profile,plans:g.plans,user:false,save(){LS.set(K.guest,g)}}}
+let ST=getStore();
+
+/* theme */
+function applyTheme(t){t=t||(LS.get(K.theme,'light')==='dark'?'dark':'light');document.documentElement.dataset.theme=t;nav()}
+function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';LS.set(K.theme,t);applyTheme(t)}
+
+/* passwords: PBKDF2 hash with salt, plain password is never stored */
+const enc=new TextEncoder();
+const randHex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){if(!window.crypto||!crypto.subtle)throw{code:'nocrypto'};const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* built-in catalog */
 const E=(a,b,name,st,len)=>({a,b,name,st:st?1:0,...(len?{len}:{})});
 const BUILTIN=[
-{id:'itfest-2026',name:'IT Fest 2026 · Human + AI',place:'Astana IT University, Астана',date:'2026-12-04',start:600,org:'Схема по карте itfest.kz/map',desc:'Секции IT Fest в корпусе C1. 2 и 3 этажи вынесены вниз схемы, туда ведут лифт и лестницы. Длительность визитов примерная.',widthM:240,closed:[],
+{id:'itfest-2026',category:'it',name:'IT Fest 2026 · Human + AI',place:'Astana IT University, Астана',date:'2026-12-04',start:600,endT:1080,org:'Схема по карте itfest.kz/map',link:'https://itfest.kz/map/',desc:'Секции IT Fest в корпусе C1. 2 и 3 этажи вынесены вниз схемы, туда ведут лифт и лестницы. Длительность визитов примерная.',widthM:240,closed:[],
 nodes:[{id:'G',k:'gate',x:474,y:420,n:'Вход через Атриум'},{id:'A',k:'cross',x:474,y:289},{id:'J',k:'cross',x:474,y:226},{id:'CW',k:'cross',x:471,y:185},{id:'COW',k:'cross',x:471,y:94},
 {id:'MM',k:'place',x:340,y:96,n:'Minds and Machines',s:'Minds',t:'Секция у амфитеатра · C1.2 · Коворкинг · 1 этаж',v:60},{id:'CL1',k:'cross',x:287,y:211},{id:'CL2',k:'cross',x:162,y:243},{id:'EL',k:'cross',x:78,y:208},{id:'AHE',k:'cross',x:133,y:260},
 {id:'KV',k:'place',x:60,y:345,n:'Кино и видео',s:'Кино',t:'C1.1 · Актовый зал · 1 этаж',v:40},{id:'CR1',k:'cross',x:658,y:211},{id:'CR2',k:'cross',x:783,y:243},{id:'GE',k:'cross',x:829,y:281},
 {id:'DS',k:'place',x:838,y:370,n:'Designathon Central Asia',s:'Designathon',t:'C1.3 · Спортзал · 1 этаж',v:45},{id:'F2',k:'cross',x:290,y:460},{id:'F3',k:'cross',x:170,y:520},
 {id:'CP',k:'place',x:490,y:500,n:'CP CUP · 2 этаж',s:'CP CUP',t:'Аудитории 221–245; ещё 353 и 357 на 3 этаже',v:30},{id:'CTF',k:'place',x:330,y:540,n:'CTF · 3 этаж',s:'CTF',t:'C1.1 · Open Space · 3 этаж',v:30}],
 edges:[E('G','A','Вход в Атриум'),E('A','J','Атриум'),E('J','CW','Проход у лифта C1.2'),E('CW','COW','Коворкинг'),E('COW','MM','К амфитеатру'),E('J','CL1','Коридор к C1.1'),E('CL1','CL2','Коридор мимо 142'),E('CL2','EL','Холл лифта C1.1'),E('CL2','AHE','Коридор за 168'),E('AHE','KV','Вход в Актовый зал'),E('J','CR1','Коридор к C1.3'),E('CR1','CR2','Коридор мимо 139'),E('CR2','GE','Вход в спортзал'),E('GE','DS','Баскетбольная площадка'),E('EL','F2','Лифт C1.1 на 2 этаж',0,40),E('EL','F3','Лифт C1.1 на 3 этаж',0,60),E('CL2','F2','Лестница C1.1 на 2 этаж',1,30),E('F2','F3','Лестница на 3 этаж',1,25),E('F2','CP','Коридор 2 этажа к C1.2',0,70),E('F3','CTF','Коридор 3 этажа к Open Space',0,30)]},
-{id:'stepnoy-zvuk',name:'Фестиваль «Степной звук»',place:'Парк у реки',date:'2026-12-12',start:840,org:'Учебный пример',desc:'Музыка, ремёсла и лекции под открытым небом. Учебные данные для демонстрации.',widthM:700,closed:[],
+{id:'stepnoy-zvuk',category:'music',name:'Фестиваль «Степной звук»',place:'Парк у реки',date:'2026-12-12',start:840,endT:1320,org:'Учебный пример',desc:'Музыка, ремёсла и лекции под открытым небом. Учебные данные для демонстрации.',widthM:700,closed:[],
 nodes:[{id:'E',k:'gate',x:90,y:560,n:'Вход'},{id:'P',k:'cross',x:300,y:450},{id:'J',k:'cross',x:620,y:130},{id:'D',k:'place',x:150,y:270,n:'Юрта домбры',s:'Домбра',t:'Живая музыка',v:20},{id:'M',k:'place',x:340,y:190,n:'Ярмарка ремёсел',s:'Ярмарка',t:'Мастера и сувениры',v:30},{id:'F',k:'place',x:500,y:480,n:'Фудкорт',s:'Еда',t:'Национальная кухня',v:25},{id:'L',k:'place',x:610,y:320,n:'Шатёр лекций',s:'Лекция',t:'Лекция о кочевой астрономии',v:40,fx:870},{id:'S',k:'place',x:860,y:150,n:'Главная сцена',s:'Сцена',t:'Концерт на холме',v:45,fx:930},{id:'Z',k:'place',x:860,y:480,n:'Фотозона',s:'Фото',t:'Юрты и костюмы',v:15}],
 edges:[E('E','P','Главная аллея'),E('P','D','Тропа к юрте'),E('P','M','Аллея мастеров'),E('P','F','Аллея к фудкорту'),E('D','M','Мостик через ручей',1),E('M','J','Верхняя дорожка'),E('J','S','Лестница на холм',1),E('L','J','Тропа от шатра'),E('F','L','Аллея к шатру'),E('L','S','Каменная лестница',1),E('F','Z','Южная аллея'),E('Z','S','Пандус к сцене',0,312),E('L','Z','Тропа к фотозоне')]},
-{id:'book-fair',name:'Книжная ярмарка «Страницы»',place:'Выставочный зал, павильон 2',date:'2026-12-19',start:660,org:'Учебный пример',desc:'Новинки, встречи с авторами и лекторий на антресоли. Учебные данные.',widthM:150,closed:[],
+{id:'book-fair',category:'books',name:'Книжная ярмарка «Страницы»',place:'Выставочный зал, павильон 2',date:'2026-12-19',start:660,endT:1140,org:'Учебный пример',desc:'Новинки, встречи с авторами и лекторий на антресоли. Учебные данные.',widthM:150,closed:[],
 nodes:[{id:'G',k:'gate',x:500,y:580,n:'Главный вход'},{id:'H',k:'cross',x:500,y:450},{id:'W',k:'cross',x:250,y:450},{id:'E2',k:'cross',x:750,y:450},{id:'LF',k:'cross',x:900,y:230},{id:'N',k:'place',x:250,y:300,n:'Зал новинок',s:'Новинки',t:'Свежие издания и скидки',v:25},{id:'K',k:'place',x:110,y:450,n:'Детская зона',s:'Дети',t:'Громкие чтения и раскраски',v:30},{id:'S',k:'place',x:500,y:270,n:'Сцена встреч',s:'Сцена',t:'Разговор с автором',v:40,fx:780},{id:'A',k:'place',x:750,y:300,n:'Автограф-зона',s:'Автографы',t:'Подписание книг',v:20,fx:900},{id:'C',k:'place',x:860,y:560,n:'Кафе',s:'Кафе',t:'Кофе и выпечка',v:20},{id:'T',k:'place',x:500,y:80,n:'Лекторий на антресоли',s:'Лекторий',t:'Лекция о новой прозе',v:45,fx:960}],
 edges:[E('G','H','Вестибюль'),E('H','W','Западный проход'),E('H','E2','Восточный проход'),E('W','N','Проход к новинкам'),E('W','K','Проход к детской зоне'),E('H','S','Центральный проход'),E('N','S','Между стендами'),E('S','A','Проход у сцены'),E('E2','A','Проход к автографам'),E('E2','C','Проход к кафе'),E('S','T','Лестница на антресоль',1),E('E2','LF','Коридор к лифту'),E('LF','T','Лифт на антресоль',0,40)]},
-{id:'winter-food',name:'Зимний гастрофест',place:'Центральная площадь',date:'2026-12-26',start:720,org:'Учебный пример',desc:'Уличная еда, горячие напитки, каток и вечерний концерт. Учебные данные.',widthM:300,closed:[],
+{id:'winter-food',category:'food',name:'Зимний гастрофест',place:'Центральная площадь',date:'2026-12-26',start:720,endT:1320,org:'Учебный пример',desc:'Уличная еда, горячие напитки, каток и вечерний концерт. Учебные данные.',widthM:300,closed:[],
 nodes:[{id:'G',k:'gate',x:100,y:540,n:'Вход с проспекта'},{id:'X',k:'cross',x:300,y:450},{id:'Y',k:'cross',x:600,y:450},{id:'Z',k:'cross',x:800,y:300},{id:'U',k:'cross',x:450,y:250},{id:'B',k:'place',x:300,y:575,n:'Ряд выпечки',s:'Выпечка',t:'Баурсаки, пироги, самса',v:20},{id:'SH',k:'place',x:600,y:575,n:'Аллея грилей',s:'Гриль',t:'Шашлык и овощи на углях',v:30},{id:'HD',k:'place',x:290,y:300,n:'Горячие напитки',s:'Напитки',t:'Чай, глинтвейн без алкоголя',v:15},{id:'RK',k:'place',x:870,y:520,n:'Каток',s:'Каток',t:'Прокат коньков',v:40},{id:'SC',k:'place',x:820,y:110,n:'Сцена',s:'Сцена',t:'Вечерний концерт',v:45,fx:1080},{id:'EL',k:'place',x:470,y:100,n:'Ёлка-фотозона',s:'Ёлка',t:'Фото у главной ёлки',v:15}],
 edges:[E('G','X','Аллея от проспекта'),E('X','B','Ряд выпечки'),E('X','Y','Главная аллея'),E('Y','SH','Аллея грилей'),E('Y','RK','Проход к катку'),E('X','HD','Проход к напиткам'),E('HD','U','Дорожка к ёлке'),E('U','EL','Площадка у ёлки'),E('U','Z','Северная аллея'),E('Y','Z','Диагональная аллея'),E('Z','SC','Пандус к сцене'),E('EL','SC','Ступени у сцены',1),E('Z','RK','Дорожка у катка')]},
-{id:'science-picnic',name:'Научный пикник',place:'Университетский кампус',date:'2027-01-16',start:600,org:'Учебный пример',desc:'Опыты, роботы, планетарий и мастерские для детей. Учебные данные.',widthM:500,closed:[],
+{id:'science-picnic',category:'science',name:'Научный пикник',place:'Университетский кампус',date:'2027-01-16',start:600,endT:1080,org:'Учебный пример',desc:'Опыты, роботы, планетарий и мастерские для детей. Учебные данные.',widthM:500,closed:[],
 nodes:[{id:'G',k:'gate',x:900,y:560,n:'Вход у парковки'},{id:'P',k:'cross',x:700,y:450},{id:'Q',k:'cross',x:450,y:400},{id:'R',k:'cross',x:250,y:300},{id:'PL',k:'place',x:150,y:140,n:'Планетарий-купол',s:'Планетарий',t:'Сеанс о звёздном небе',v:30,fx:720},{id:'RB',k:'place',x:450,y:200,n:'Роботы и дроны',s:'Роботы',t:'Соревнования и демо-полёты',v:35},{id:'CH',k:'place',x:700,y:250,n:'Химические опыты',s:'Химия',t:'Шоу с жидким азотом',v:25,fx:840},{id:'KM',k:'place',x:250,y:520,n:'Детская мастерская',s:'Мастерская',t:'Собираем простые схемы',v:30},{id:'FT',k:'place',x:880,y:330,n:'Фудтраки',s:'Еда',t:'Обед и кофе',v:20}],
 edges:[E('G','P','Дорожка от парковки'),E('P','FT','Площадка фудтраков'),E('P','CH','Аллея к лаборатории'),E('P','Q','Центральная аллея'),E('Q','RB','Аллея к полигону'),E('Q','KM','Дорожка к мастерской'),E('Q','R','Западная аллея'),E('R','PL','Пологий подъём к куполу'),E('RB','PL','Лестница через холм',1),E('CH','RB','Тропа между корпусами')]}];
 
-/* ---------- storage: shared Claude db, or this browser ---------- */
-let db=null,me=null,amOwner=false,mode='loading',dbState='loading',EVENTS=[];
-const LKEY='festroute-events';
-function clean(raw,id,owner){if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return null;
- const nodes=raw.nodes.filter(n=>n&&typeof n.id==='string').map(n=>({id:n.id,k:['gate','cross','place'].includes(n.k)?n.k:'cross',x:Math.max(0,Math.min(1000,+n.x||0)),y:Math.max(0,Math.min(620,+n.y||0)),n:String(n.n||'').slice(0,80),s:String(n.s||'').slice(0,14),t:String(n.t||'').slice(0,120),v:Math.max(5,Math.min(600,Math.round(+n.v||20))),fx:n.fx!=null&&n.fx!==''&&Number.isFinite(+n.fx)?Math.round(+n.fx):null}));
- return{id,owner,name:String(raw.name||'Без названия').slice(0,80),place:String(raw.place||'').slice(0,80),date:String(raw.date||''),start:Number.isFinite(+raw.start)?+raw.start:600,org:String(raw.org||'').slice(0,60),desc:String(raw.desc||'').slice(0,240),widthM:Math.max(50,+raw.widthM||700),closed:Array.isArray(raw.closed)?raw.closed.filter(Number.isInteger):[],nodes,
-  edges:raw.edges.filter(e=>e&&typeof e.a==='string'&&typeof e.b==='string').map(e=>({a:e.a,b:e.b,st:e.st?1:0,name:String(e.name||'').slice(0,60),len:+e.len>0?Math.round(+e.len):null})),updated:+raw.updated||0}}
-const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}};
-function refreshLocal(){const loc=loadLocal(),list=BUILTIN.map(b=>clean(b,b.id,'builtin'));for(const k in loc){const ev=clean(loc[k],k,'local');if(ev)list.push(ev)}EVENTS=list;onEvents()}
-const canCreate=()=>mode==='local'||!!(db&&me);
-const canEdit=ev=>!!ev&&(mode==='local'?ev.owner==='local':!!(db&&me&&(ev.owner===me||amOwner)));
-async function writeEvents(owner,fn){
- if(mode==='local'){const loc=loadLocal();fn(loc);try{localStorage.setItem(LKEY,JSON.stringify(loc))}catch(e){throw{code:'quota_exceeded'}}refreshLocal();return}
- const ref=db.doc('events/'+owner),snap=await ref.get();const data=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};data.events=data.events||{};fn(data.events);
- if(!Object.keys(data.events).length)await ref.delete();else await ref.set(data)}
-function goLocal(){db=null;mode='local';dbState='local';refreshLocal()}
-(async()=>{await null;if(!window.claude||!window.claude.use){goLocal();return}
- const tm=setTimeout(()=>{if(dbState==='loading'){dbState='slow';onEvents()}},10000);
- try{db=await window.claude.use('db');const u=await window.claude.use('user');if(u){me=await u.id();amOwner=(await u.isOwner())??false}}catch(e){db=null}
- if(!db){clearTimeout(tm);goLocal();return}
- mode='shared';
- db.collection('events').onSnapshot(snap=>{const list=[];snap.docs.forEach(d=>{const evs=(d.data()||{}).events||{};for(const k in evs){const ev=clean(evs[k],k,d.id);if(ev)list.push(ev)}});
-  EVENTS=list;if(!snap.metadata.fromCache){clearTimeout(tm);dbState='ok'}else if(dbState==='loading')dbState='cache';onEvents()},
-  ()=>{clearTimeout(tm);dbState='error';onEvents()})})();
+/* ---------- events ---------- */
+let EVENTS=[];
+function clean(raw,id){if(!raw||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges))return null;
+ const nodes=raw.nodes.filter(n=>n&&typeof n.id==='string').slice(0,200).map(n=>({id:n.id.slice(0,40),k:['gate','cross','place'].includes(n.k)?n.k:'cross',x:Math.max(0,Math.min(1000,+n.x||0)),y:Math.max(0,Math.min(620,+n.y||0)),n:String(n.n||'').slice(0,80),s:String(n.s||'').slice(0,14),t:String(n.t||'').slice(0,120),v:Math.max(5,Math.min(600,Math.round(+n.v||20))),fx:n.fx!=null&&n.fx!==''&&Number.isFinite(+n.fx)?Math.round(+n.fx):null}));
+ const ids=new Set(nodes.map(n=>n.id));
+ return{id,owner:String(raw.owner||''),published:!!raw.published,category:CATS[raw.category]?raw.category:'other',name:String(raw.name||'Без названия').slice(0,80),place:String(raw.place||'').slice(0,80),date:String(raw.date||'').slice(0,10),start:Number.isFinite(+raw.start)?+raw.start:600,endT:raw.endT!=null&&Number.isFinite(+raw.endT)?+raw.endT:null,org:String(raw.org||'').slice(0,60),link:okUrl(raw.link)?String(raw.link).slice(0,200):'',desc:String(raw.desc||'').slice(0,240),notice:String(raw.notice||'').slice(0,300),widthM:Math.max(50,+raw.widthM||700),
+  closed:Array.isArray(raw.closed)?raw.closed.filter(Number.isInteger):[],offPlaces:Array.isArray(raw.offPlaces)?raw.offPlaces.filter(p=>ids.has(p)):[],nodes,
+  edges:raw.edges.filter(e=>e&&typeof e.a==='string'&&typeof e.b==='string').slice(0,400).map(e=>({a:e.a,b:e.b,st:e.st?1:0,name:String(e.name||'').slice(0,60),len:+e.len>0?Math.round(+e.len):null})),created:+raw.created||0,updated:+raw.updated||0}}
+function loadEvents(){const loc=LS.get(K.events,{}),list=BUILTIN.map(b=>clean({...b,owner:'builtin',published:true},b.id));for(const k in loc){const ev=clean(loc[k],k);if(ev)list.push(ev)}EVENTS=list}
+const canEdit=ev=>{const u=me();return!!(ev&&u&&u.type==='organizer'&&ev.owner===u.id)};
+const visible=ev=>ev.published||canEdit(ev);
+function writeEvent(fn){const loc=LS.get(K.events,{});fn(loc);if(!LS.set(K.events,loc))throw{code:'quota'};loadEvents();onEvents()}
+function bump(id,f){const s=LS.get(K.stats,{});s[id]=s[id]||{v:0,w:0};s[id][f]++;LS.set(K.stats,s)}
+const timeRange=ev=>ev.endT!=null?clock(ev.start)+'–'+clock(ev.endT):'с '+clock(ev.start);
+function rawCopy(ev){const{id,...r}=JSON.parse(JSON.stringify(ev));r.nodes=r.nodes.map(n=>{if(n.fx==null)delete n.fx;return n});r.edges=r.edges.map(e=>{if(!e.len)delete e.len;return e});return r}
+
+/* ---------- views & routing ---------- */
+let view='';const VIEWS={welcome:'#vWelcome',auth:'#vAuth',cat:'#vCat',plan:'#vPlan',ed:'#vEd',org:'#vOrg',live:'#vLive',acc:'#vAcc'};
+function header(h){setH($('#hd'),h)}
+function nav(){const u=me(),dark=document.documentElement.dataset.theme==='dark';let h='';
+ if(SESS&&view!=='cat')h+='<a class="btn gh" href="#events">Мероприятия</a>';
+ if(u&&u.type==='organizer'&&view!=='org')h+='<a class="btn gh" href="#org">Панель организатора</a>';
+ if(u)h+=`<a class="who" href="#account">${ico('user')}${esc(u.name)}</a><button class="btn gh" data-nav="out">Выйти</button>`;
+ else if(SESS&&SESS.guest)h+=`<a class="who" href="#welcome" title="Сменить роль">${ico('user')}Гость</a><a class="btn gh" href="#login">Войти</a><a class="btn" href="#signup-visitor">Регистрация</a>`;
+ h+=`<button class="icobtn" data-nav="theme" aria-label="${dark?'Светлая тема':'Тёмная тема'}" title="${dark?'Светлая тема':'Тёмная тема'}">${ico(dark?'sun':'moon')}</button>`;
+ setH($('#nav'),h)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;if(b.dataset.nav==='theme')toggleTheme();else logout()});
+function show(v){const ch=view!==v;if(view==='plan'&&v!=='plan'){L=null;EV=null}if(view==='ed'&&v!=='ed')ED=null;view=v;for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;document.body.classList.toggle('planning',v==='plan');if(ch)window.scrollTo(0,0)}
+function setSession(s){SESS=s;if(s)LS.set(K.sess,s);else localStorage.removeItem(K.sess);identityChanged()}
+function identityChanged(){ST=getStore();loadS();fillProfileInputs();EV=null;L=null;cur=null}
+function logout(){setSession(null);location.hash='#welcome'}
+const home=()=>isOrg()?'#org':'#events';
+let AUTHNOTE='';
+function route(){const hs=location.hash.slice(1),u=me();let m;
+ if(hs==='welcome'||(!SESS&&(hs===''||hs==='events'))){show('welcome');header('<h1>Кто вы сегодня?</h1><p>Фестмаршрут строит личный маршрут по фестивалю и помогает организаторам публиковать карты мероприятий.</p>');nav();return}
+ if(['login','login-org','signup-visitor','signup-org'].includes(hs)){if(u){location.replace(home());return}show('auth');openAuth(hs);nav();return}
+ if(hs==='account'){if(!u){location.replace('#login');return}show('acc');renderAccount();nav();return}
+ if((hs==='org'||hs==='new'||/^(edit|live)-/.test(hs))&&!isOrg()){AUTHNOTE='Войдите как организатор, чтобы управлять мероприятиями.';location.replace(u?'#events':'#login-org');return}
+ if(hs==='org'){show('org');renderOrg();nav();return}
+ if((m=/^live-([\w-]+)$/.exec(hs))){const ev=EVENTS.find(e=>e.id===m[1]);if(!canEdit(ev)){location.replace('#org');return}show('live');LIVE=ev.id;renderLive();nav();return}
+ if(hs==='new'||(m=/^edit-([\w-]+)$/.exec(hs))){const ev=m?EVENTS.find(e=>e.id===m[1]):null;if(m&&!canEdit(ev)){location.replace('#org');return}
+  show('ed');if(!ED||(m?ED.isNew||ED.id!==ev.id:!ED.isNew))openEditor(ev);
+  header(`<a class="back" href="#org">← Панель организатора</a><h1>${ED.isNew?'Новое мероприятие':'Редактор мероприятия'}</h1><p>Отметьте вход, площадки и дорожки, затем опубликуйте или сохраните черновик.</p>`);nav();return}
+ if((m=/^ev-([\w-]+)$/.exec(hs))){const ev=EVENTS.find(e=>e.id===m[1]&&visible(e));if(ev){if(!SESS)setSession({guest:1});show('plan');if(!EV||EV.id!==ev.id)loadEvent(ev);planHeader();nav();return}}
+ show('cat');nav();
+ header(`<h1>Куда идём сегодня?</h1><p>${u?esc(u.name)+', в':'В'}ыберите мероприятие, и ассистент построит маршрут под ваш темп, здоровье и время.</p>`);renderCat()}
+window.addEventListener('hashchange',route);
+window.addEventListener('storage',e=>{if(e.key===K.events){loadEvents();onEvents()}else if(e.key===K.users||e.key===K.sess){USERS=LS.get(K.users,{});SESS=LS.get(K.sess,null);identityChanged();route()}else if(e.key===K.theme)applyTheme()});
+function onEvents(){if(view==='plan'&&EV){const nv=EVENTS.find(e=>e.id===EV.id&&visible(e));if(!nv){EV=null;location.hash='#events';return}
+  const key=e=>JSON.stringify([e.nodes,e.edges,e.widthM]);if(key(nv)!==key(EV)){EV=null;route();return}
+  const ch=JSON.stringify([nv.closed,nv.offPlaces])!==JSON.stringify([EV.closed,EV.offPlaces]);EV=nv;if(ch){S.closed=new Set(nv.closed);S.off=new Set(nv.offPlaces);closedChanged()}planHeader();renderSitu();return}
+ if(view==='cat')renderCat();else if(view==='org')renderOrg();else if(view==='live')renderLive()}
+
+/* ---------- auth ---------- */
+function charFields(px,p){p=p||{};const v=k=>p[k]!=null?` value="${esc(p[k])}"`:'';
+ return`<div class="row"><label class="f">Возраст<input type="number" id="${px}-age" min="3" max="100" inputmode="numeric" placeholder="30"${v('age')}></label><label class="f">Рост, см<input type="number" id="${px}-h" min="80" max="230" inputmode="numeric" placeholder="170"${v('h')}></label><label class="f">Вес, кг<input type="number" id="${px}-w" min="15" max="250" inputmode="numeric" placeholder="70"${v('w')}></label></div>
+ <label class="f">Как вы передвигаетесь<select id="${px}-mob">${Object.entries(MOB).map(([k,t])=>`<option value="${k}"${p.mob===k?' selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="${px}-sf"${p.stepFree?' checked':''}>Нужен путь без ступеней</label>
+ <label class="chk"><input type="checkbox" id="${px}-rest"${p.rest?' checked':''}>Паузы: 5 мин отдыха после каждых двух площадок</label>
+ <label class="f" style="margin-top:8px">Обычно на мероприятие у меня<select id="${px}-limit">${[60,90,120,180,240,300].map(x=>`<option value="${x}"${(p.limit||180)===x?' selected':''}>${fmtD(x)}</option>`).join('')}</select></label>
+ <div class="pace" id="${px}-pace"></div>`}
+function readChars(px){const g=id=>$('#'+px+'-'+id);const age=+g('age').value,h=+g('h').value,w=+g('w').value;
+ if(!(age>=3&&age<=100))return{err:'Укажите возраст от 3 до 100 лет'};if(!(h>=80&&h<=230))return{err:'Укажите рост от 80 до 230 см'};if(!(w>=15&&w<=250))return{err:'Укажите вес от 15 до 250 кг'};
+ return{p:{age,h,w,mob:g('mob').value,stepFree:g('sf').checked,rest:g('rest').checked,limit:+g('limit').value||180}}}
+function wireChars(px,root){const upd=()=>{const g=id=>$('#'+px+'-'+id);if(!g('age'))return;const p={age:+g('age').value||30,h:+g('h').value||170,w:+g('w').value||70,mob:g('mob').value,stepFree:g('sf').checked};$('#'+px+'-pace').innerHTML=paceHTML(p)};
+ root.addEventListener('input',upd);root.addEventListener('change',e=>{if(e.target.id===px+'-mob'&&['chair','pram'].includes(e.target.value))$('#'+px+'-sf').checked=true;upd()});upd()}
+$('#sv-chars').innerHTML=charFields('sv',null);wireChars('sv',$('#fVisitor'));
+function openAuth(mode){$('#fLogin').hidden=!mode.startsWith('login');$('#fVisitor').hidden=mode!=='signup-visitor';$('#fOrg').hidden=mode!=='signup-org';
+ ['li-err','sv-err','so-err'].forEach(id=>$('#'+id).textContent='');
+ const H={login:['Вход','Войдите, чтобы ваши данные подставлялись в маршрут.'],'login-org':['Вход для организаторов','Войдите, чтобы управлять своими мероприятиями.'],'signup-visitor':['Регистрация посетителя','Один раз расскажите о себе, и маршруты будут учитывать это автоматически.'],'signup-org':['Регистрация организатора','После регистрации откроется панель: карты, расписание, публикация и пульт дня.']}[mode];
+ header(`<a class="back" href="#welcome">← Выбор роли</a><h1>${H[0]}</h1><p>${AUTHNOTE?esc(AUTHNOTE):H[1]}</p>`);AUTHNOTE=''}
+const findByEmail=em=>Object.values(USERS).find(u=>u.email===em);
+async function createUser(type,data,pass,errEl){if(findByEmail(data.email)){errEl.textContent='Этот email уже зарегистрирован. Войдите в аккаунт.';return}
+ try{const salt=randHex(16),hash=await hashPw(pass,salt),id='u'+Date.now().toString(36)+randHex(3);
+  const guest=LS.get(K.guest,{});
+  USERS[id]={id,type,created:Date.now(),salt,hash,...data,plans:type==='visitor'?(guest.plans||{}):{}};saveUsers();
+  setSession({uid:id});location.hash=type==='organizer'?'#org':'#events'}
+ catch(e){errEl.textContent=e&&e.code==='nocrypto'?'Браузер не поддерживает шифрование паролей. Откройте сайт по адресу https://.':e&&e.code==='quota'?'Хранилище браузера заполнено.':'Не удалось зарегистрироваться.'}}
+$('#fVisitor').addEventListener('submit',async e=>{e.preventDefault();const err=$('#sv-err');err.textContent='';
+ const name=$('#sv-name').value.trim(),email=$('#sv-email').value.trim().toLowerCase(),p1=$('#sv-pass').value,p2=$('#sv-pass2').value;
+ if(!name)return err.textContent='Укажите имя';if(!okEmail(email))return err.textContent='Проверьте email';if(p1.length<6)return err.textContent='Пароль должен быть не короче 6 символов';if(p1!==p2)return err.textContent='Пароли не совпадают';
+ const c=readChars('sv');if(c.err)return err.textContent=c.err;if(!$('#sv-ok').checked)return err.textContent='Подтвердите согласие на хранение данных';
+ await createUser('visitor',{name,email,profile:c.p},p1,err)});
+$('#fOrg').addEventListener('submit',async e=>{e.preventDefault();const err=$('#so-err');err.textContent='';
+ const name=$('#so-name').value.trim(),email=$('#so-email').value.trim().toLowerCase(),p1=$('#so-pass').value,p2=$('#so-pass2').value,org=$('#so-org').value.trim(),site=$('#so-site').value.trim();
+ if(!name)return err.textContent='Укажите контактное лицо';if(!okEmail(email))return err.textContent='Проверьте email';if(p1.length<6)return err.textContent='Пароль должен быть не короче 6 символов';if(p1!==p2)return err.textContent='Пароли не совпадают';
+ if(!org)return err.textContent='Укажите название организации';if(site&&!okUrl(site))return err.textContent='Сайт должен начинаться с https://';
+ await createUser('organizer',{name,email,org:{name:org,phone:$('#so-phone').value.trim(),city:$('#so-city').value.trim(),site,about:$('#so-about').value.trim()}},p1,err)});
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('#li-err');err.textContent='';
+ const email=$('#li-email').value.trim().toLowerCase(),pass=$('#li-pass').value,u=findByEmail(email);
+ try{if(!u||await hashPw(pass,u.salt)!==u.hash){err.textContent='Неверный email или пароль';return}
+  $('#li-pass').value='';setSession({uid:u.id});location.hash=u.type==='organizer'?'#org':'#events'}
+ catch(x){err.textContent=x&&x.code==='nocrypto'?'Браузер не поддерживает шифрование паролей. Откройте сайт по адресу https://.':'Не удалось войти.'}});
+$('#asGuest').onclick=()=>{setSession({guest:1});location.hash='#events'};
+
+/* ---------- account ---------- */
+let DELACC=false;
+function renderAccount(){const u=me();const org=u.org||{};DELACC=false;
+ header(`<h1>${esc(u.name)}</h1><p>${u.type==='organizer'?'Организатор':'Посетитель'} · ${esc(u.email)}</p>`);
+ let h=`<section class="card"><h2>Профиль</h2><form id="accProf" novalidate>
+ <label class="f">Имя${u.type==='organizer'?' контактного лица':''}<input id="ac-name" maxlength="60" value="${esc(u.name)}"></label>
+ <label class="f">Email<input value="${esc(u.email)}" readonly></label>`;
+ if(u.type==='organizer')h+=`<label class="f">Организация<input id="ac-org" maxlength="60" value="${esc(org.name)}"></label><div class="row2"><label class="f">Телефон<input type="tel" id="ac-phone" maxlength="30" value="${esc(org.phone)}"></label><label class="f">Город<input id="ac-city" maxlength="40" value="${esc(org.city)}"></label></div><label class="f">Сайт<input type="url" id="ac-site" maxlength="120" value="${esc(org.site)}" placeholder="https://"></label><label class="f">О вас<textarea id="ac-about" maxlength="300">${esc(org.about)}</textarea></label>`;
+ else h+=`<fieldset><legend>Характеристики для маршрута</legend>${charFields('ac',Object.assign({},DEFP,u.profile))}</fieldset>`;
+ h+=`<div class="btns"><button class="btn">Сохранить</button></div><p class="err" id="acMsg" role="status"></p></form></section>`;
+ if(u.type==='visitor'){const items=Object.entries(u.plans||{}).map(([id,p])=>[EVENTS.find(e=>e.id===id&&visible(e)),p]).filter(([ev,p])=>ev&&p.sel&&p.sel.length);
+  h+=`<section class="card"><h2>Мои маршруты</h2>${items.length?`<ul class="mylist">${items.map(([ev,p])=>`<li><div><b>${esc(ev.name)}</b><div class="hint tnum">${esc(fmtDate(ev.date))} · ${p.sel.length} ${plural(p.sel.length,'площадка','площадки','площадок')}</div></div><a class="btn sm" href="#ev-${esc(ev.id)}">Открыть</a></li>`).join('')}</ul>`:'<p class="hint">Пока пусто. <a href="#events">Выберите мероприятие</a> и отметьте площадки, маршрут сохранится здесь.</p>'}</section>`}
+ else h+=`<section class="card"><h2>Мероприятия</h2><p class="hint">Все ваши мероприятия в <a href="#org">панели организатора</a>.</p></section>`;
+ h+=`<section class="card"><h2>Смена пароля</h2><form id="accPass" novalidate><label class="f">Текущий пароль<input type="password" id="ap-old" autocomplete="current-password"></label><div class="row2"><label class="f">Новый пароль<input type="password" id="ap-new" autocomplete="new-password"></label><label class="f">Повторите<input type="password" id="ap-new2" autocomplete="new-password"></label></div><button class="btn gh">Сменить пароль</button><p class="err" id="apMsg" role="status"></p></form></section>
+ <section class="card"><h2>Аккаунт</h2><p class="hint" style="margin-bottom:10px">Создан ${new Date(u.created).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}.${u.type==='organizer'?' При удалении аккаунта удалятся и все ваши мероприятия.':''}</p><div class="btns"><button class="btn gh" id="accOut">Выйти</button><button class="btn danger" id="accDel">Удалить аккаунт</button></div></section>`;
+ $('#accBody').innerHTML=h;if(u.type==='visitor')wireChars('ac',$('#accProf'))}
+$('#accBody').addEventListener('submit',async e=>{e.preventDefault();const u=me();if(!u)return;
+ if(e.target.id==='accProf'){const msg=$('#acMsg');msg.className='err';const name=$('#ac-name').value.trim();if(!name)return msg.textContent='Укажите имя';
+  if(u.type==='organizer'){const site=$('#ac-site').value.trim(),on=$('#ac-org').value.trim();if(!on)return msg.textContent='Укажите организацию';if(site&&!okUrl(site))return msg.textContent='Сайт должен начинаться с https://';u.org={name:on,phone:$('#ac-phone').value.trim(),city:$('#ac-city').value.trim(),site,about:$('#ac-about').value.trim()}}
+  else{const c=readChars('ac');if(c.err)return msg.textContent=c.err;u.profile=c.p;ST=getStore();loadS();fillProfileInputs()}
+  u.name=name;try{saveUsers();msg.className='err okm';msg.textContent='Сохранено';header(`<h1>${esc(u.name)}</h1><p>${u.type==='organizer'?'Организатор':'Посетитель'} · ${esc(u.email)}</p>`);nav()}catch(x){msg.textContent='Не удалось сохранить'}}
+ if(e.target.id==='accPass'){const msg=$('#apMsg');msg.className='err';const o=$('#ap-old').value,n1=$('#ap-new').value,n2=$('#ap-new2').value;
+  try{if(await hashPw(o,u.salt)!==u.hash)return msg.textContent='Текущий пароль неверный';if(n1.length<6)return msg.textContent='Новый пароль не короче 6 символов';if(n1!==n2)return msg.textContent='Пароли не совпадают';
+   u.salt=randHex(16);u.hash=await hashPw(n1,u.salt);saveUsers();e.target.reset();msg.className='err okm';msg.textContent='Пароль изменён'}catch(x){msg.textContent='Не удалось сменить пароль'}}});
+$('#accBody').addEventListener('click',e=>{if(e.target.id==='accOut')logout();
+ if(e.target.id==='accDel'){if(!DELACC){DELACC=true;e.target.textContent='Точно удалить? Нажмите ещё раз';return}
+  const u=me();if(u.type==='organizer'){try{writeEvent(evs=>{for(const k in evs)if(evs[k].owner===u.id)delete evs[k]})}catch(x){}}
+  delete USERS[u.id];try{saveUsers()}catch(x){}logout()}});
 
 /* ---------- catalog ---------- */
-function miniMap(ev){const N={};ev.nodes.forEach(n=>N[n.id]=n);
- return`<svg class="mini" viewBox="0 30 1000 560" aria-hidden="true">${ev.edges.filter(e=>N[e.a]&&N[e.b]).map(e=>`<line x1="${N[e.a].x}" y1="${N[e.a].y}" x2="${N[e.b].x}" y2="${N[e.b].y}"${e.st?' class="st"':''}/>`).join('')}${ev.nodes.map(n=>n.k==='gate'?`<rect x="${n.x-20}" y="${n.y-20}" width="40" height="40" rx="9" class="mg"/>`:n.k==='place'?`<circle cx="${n.x}" cy="${n.y}" r="24" class="mp"/>`:'').join('')}</svg>`}
-function renderCat(){const q=$('#q').value.trim().toLowerCase();
- const list=EVENTS.filter(ev=>!q||(ev.name+' '+ev.place+' '+ev.org).toLowerCase().includes(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.name.localeCompare(b.name));
- const st={loading:'Загружаем мероприятия…',slow:'Общий каталог пока не отвечает. Проверьте связь.',cache:'Показана сохранённая копия, обновляем…',error:'Не удалось загрузить каталог.',local:'',ok:''}[dbState];
- $('#cstat').textContent=st||(EVENTS.length+' '+plural(EVENTS.length,'мероприятие','мероприятия','мероприятий'));
+let CATF='all';
+function miniMap(ev,live){const N={};ev.nodes.forEach(n=>N[n.id]=n);const cl=new Set(live?ev.closed:[]),off=new Set(live?ev.offPlaces:[]);
+ return`<svg class="mini" viewBox="0 30 1000 560" aria-hidden="true">${ev.edges.map((e,i)=>N[e.a]&&N[e.b]?`<line x1="${N[e.a].x}" y1="${N[e.a].y}" x2="${N[e.b].x}" y2="${N[e.b].y}" class="${e.st?'st':''}${cl.has(i)?' cl':''}"/>`:'').join('')}${ev.nodes.map(n=>n.k==='gate'?`<rect x="${n.x-20}" y="${n.y-20}" width="40" height="40" rx="9" class="mg"/>`:n.k==='place'?`<circle cx="${n.x}" cy="${n.y}" r="24" class="mp${off.has(n.id)?' off':''}"/>${live?`<text x="${n.x}" y="${n.y+52}">${esc(n.s||n.n)}</text>`:''}`:'').join('')}</svg>`}
+function renderCat(){const q=$('#q').value.trim().toLowerCase(),all=EVENTS.filter(visible);
+ const cats=[...new Set(all.map(e=>e.category))];
+ setH($('#catf'),cats.length>1?`<button class="chip" data-c="all" aria-pressed="${CATF==='all'}">Все</button>`+cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${CATF===c}">${CATS[c]}</button>`).join(''):'');
+ const list=all.filter(ev=>(CATF==='all'||ev.category===CATF)&&(!q||(ev.name+' '+ev.place+' '+ev.org+' '+ev.desc).toLowerCase().includes(q))).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.name.localeCompare(b.name));
+ $('#cstat').textContent=list.length+' '+plural(list.length,'мероприятие','мероприятия','мероприятий');
  let h=list.map(ev=>{const np=ev.nodes.filter(n=>n.k==='place').length;
-  return`<article class="ev">${miniMap(ev)}<div class="evb"><span class="when tnum">${esc(fmtDate(ev.date)||'Дата не указана')} · с ${clock(ev.start)}</span><h3>${esc(ev.name)}</h3><p class="where">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}<div class="evf"><span>${np} ${plural(np,'площадка','площадки','площадок')}</span>${canEdit(ev)?`<a class="btn gh" href="#edit-${esc(ev.id)}">Изменить</a>`:''}<a class="btn" href="#ev-${esc(ev.id)}">Построить маршрут</a></div></div></article>`}).join('');
- if(!list.length&&dbState!=='loading')h=`<p class="empty">${q?'Ничего не нашлось. Попробуйте другое слово.':'Пока нет ни одного мероприятия. Организаторы могут добавить первое.'}</p>`;
- setH($('#cards'),h)}
+  return`<article class="ev">${miniMap(ev)}<div class="evb"><div class="evtop"><span class="pill acc tnum">${esc(fmtDate(ev.date)||'Дата не указана')} · ${timeRange(ev)}</span><span class="pill draft">${CATS[ev.category]}</span>${!ev.published?'<span class="pill bad">Черновик</span>':''}${ev.notice?'<span class="pill ok">Есть объявление</span>':''}</div><h3>${esc(ev.name)}</h3><p class="where">${esc([ev.place,ev.org].filter(Boolean).join(' · '))}</p>${ev.desc?`<p class="desc">${esc(ev.desc)}</p>`:''}<div class="evf"><span>${np} ${plural(np,'площадка','площадки','площадок')}</span>${canEdit(ev)?`<a class="btn gh" href="#edit-${esc(ev.id)}">Изменить</a>`:''}<a class="btn" href="#ev-${esc(ev.id)}">Построить маршрут</a></div></div></article>`}).join('');
+ if(!list.length)h=`<p class="empty">${q||CATF!=='all'?'Ничего не нашлось. Попробуйте другое слово или категорию.':'Пока нет ни одного мероприятия.'}</p>`;
+ setH($('#cards'),h);
+ setH($('#catHow'),isOrg()?'<h2>Вы организатор</h2><p>Создавайте и редактируйте мероприятия в <a href="#org" style="color:var(--acc);font-weight:700">панели организатора</a>.</p>':me()?'<h2>Как это работает</h2><p><b>1. Выберите мероприятие</b>Карту заранее опубликовал организатор.</p><p><b>2. Отметьте площадки</b>Ваши характеристики уже подставлены из профиля.</p><p><b>3. Получите маршрут</b>Порядок, время и подсказки, если не успеваете.</p>':'<h2>Проводите мероприятие?</h2><p><b>Опубликуйте карту</b>Гости смогут строить по ней личные маршруты.</p><p><b>Управляйте в день события</b>Перекрывайте проходы и пишите объявления.</p><p><a class="btn" href="#signup-org">Стать организатором</a></p>')}
 $('#q').addEventListener('input',renderCat);
-function footer(){$('#foot').textContent=mode==='local'?'Мероприятия, которые вы добавите здесь, сохраняются только в этом браузере. Данные о здоровье никуда не отправляются.':mode==='shared'?'Каталог общий: мероприятия организаторов видят все посетители. Данные о здоровье остаются в вашем браузере.':''}
+$('#catf').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CATF=b.dataset.c;renderCat()}};
 
-/* ---------- routing ---------- */
-let view='cat';
-function header(h){setH($('#hd'),h)}
-function nav(){setH($('#nav'),view!=='cat'?'<a class="btn gh" href="#events">Все мероприятия</a>':canCreate()?'<a class="btn" href="#new">Добавить мероприятие</a>':'')}
-function route(){const hs=location.hash.slice(1);let m;
- if((m=/^ev-([A-Za-z0-9_-]+)$/.exec(hs))){const ev=EVENTS.find(e=>e.id===m[1]);if(ev){show('plan');if(!EV||EV.id!==ev.id)loadEvent(ev);planHeader();nav();return}if(dbState==='loading'){show('cat');header('<h1>Куда идём сегодня?</h1><p>Загружаем мероприятие…</p>');return}}
- if(hs==='new'||(m=/^edit-([A-Za-z0-9_-]+)$/.exec(hs))){const ev=m?EVENTS.find(e=>e.id===m[1]):null;
-  if(canCreate()&&(!m||canEdit(ev))){show('ed');if(!ED||(m?ED.id!==ev.id:!ED.isNew))openEditor(ev);header(`<a class="back" href="#events">← Все мероприятия</a><h1>${ED.isNew?'Новое мероприятие':'Редактор карты'}</h1><p>Отметьте вход, площадки и дорожки. ${mode==='local'?'Мероприятие сохранится в этом браузере.':'Посетители увидят карту сразу после публикации.'}</p>`);nav();return}
-  if(dbState==='loading'){show('cat');return}}
- show('cat');ED=null;nav();footer();
- header(`<h1>Куда идём сегодня?</h1><p>Выберите мероприятие, и ассистент построит личный маршрут под ваш темп, здоровье и время.</p>`);renderCat()}
-function show(v){const ch=view!==v;if(view==='plan'&&v!=='plan'){L=null;EV=null}view=v;$('#vCat').hidden=v!=='cat';$('#vPlan').hidden=v!=='plan';$('#vEd').hidden=v!=='ed';document.body.classList.toggle('planning',v==='plan');if(ch)window.scrollTo(0,0)}
-function onEvents(){footer();if(view==='plan'&&EV){const nv=EVENTS.find(e=>e.id===EV.id);
-  if(!nv){if(dbState==='ok'||mode==='local'){EV=null;location.hash='#events'}return}
-  const key=e=>JSON.stringify([e.nodes,e.edges,e.widthM]);
-  if(key(nv)!==key(EV)){loadEvent(nv);planHeader();return}
-  if(JSON.stringify(nv.closed)!==JSON.stringify(EV.closed)){EV=nv;S.closed=new Set(nv.closed);closedChanged()}else EV=nv;
-  planHeader();renderOrg();return}
- if(view==='cat'||dbState!=='loading')route()}
-window.addEventListener('hashchange',route);
+/* ---------- organizer dashboard ---------- */
+let FLASH=null,DELEV=null;
+function flash(t,bad){FLASH={t,bad}}
+function evCheck(ev){const out=[];let ok=true;const add=(c,t)=>{out.push([c,t]);if(c==='bad')ok=false};
+ if(!String(ev.name||'').trim())add('bad','Укажите название мероприятия');
+ if(ev.link&&!okUrl(ev.link))add('bad','Ссылка должна начинаться с https://');
+ const g=ev.nodes.find(n=>n.k==='gate'),pl=ev.nodes.filter(n=>n.k==='place');
+ if(!g)add('bad','Поставьте вход');else add('ok','Вход отмечен');
+ if(!pl.length)add('bad','Добавьте хотя бы одну площадку');else add('ok',pl.length+' '+plural(pl.length,'площадка','площадки','площадок'));
+ if(g&&pl.length){const reach=sf=>{const seen=new Set([g.id]),q=[g.id];while(q.length){const u=q.shift();ev.edges.forEach(e=>{if(sf&&e.st)return;const v=e.a===u?e.b:e.b===u?e.a:null;if(v&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen};
+  const all=reach(false),nf=reach(true),cut=pl.filter(n=>!all.has(n.id)),onlySt=pl.filter(n=>all.has(n.id)&&!nf.has(n.id));
+  if(cut.length)add('bad','Не соединены дорожками со входом: '+cut.map(n=>n.n||'Площадка').join(', '));else add('ok','Все площадки соединены со входом');
+  if(onlySt.length)add('inf','Только по ступеням: '+onlySt.map(n=>n.n||'Площадка').join(', ')+'. Гости на колясках не смогут туда попасть.')}
+ if(ev.endT!=null&&ev.endT<=ev.start)add('inf','Время закрытия раньше открытия');
+ if(pl.length>8)add('inf','Посетитель сможет выбрать до 8 площадок за раз.');
+ return{out,ok}}
+function renderOrg(){const u=me(),org=u.org||{},mine=EVENTS.filter(e=>e.owner===u.id).sort((a,b)=>(b.updated||0)-(a.updated||0)),stats=LS.get(K.stats,{}),t=todayStr();
+ header(`<h1>Панель организатора</h1><p>${esc(org.name||u.name)}${org.city?' · '+esc(org.city):''}</p>`);
+ setH($('#orgFlash'),FLASH?`<div class="note ${FLASH.bad?'':'good'}" style="margin:0 0 16px">${esc(FLASH.t)}</div>`:'');FLASH=null;
+ const pub=mine.filter(e=>e.published).length,places=mine.reduce((s,e)=>s+e.nodes.filter(n=>n.k==='place').length,0),views=mine.reduce((s,e)=>s+((stats[e.id]||{}).v||0),0);
+ setH($('#orgTiles'),`<div class="tile"><b>${mine.length}</b><span>${plural(mine.length,'мероприятие','мероприятия','мероприятий')}</span></div><div class="tile"><b>${pub}</b><span>опубликовано</span></div><div class="tile"><b>${places}</b><span>${plural(places,'площадка','площадки','площадок')} на картах</span></div><div class="tile"><b>${views}</b><span>открытий маршрута на этом устройстве</span></div>`);
+ setH($('#orgList'),mine.length?mine.map(ev=>{const np=ev.nodes.filter(n=>n.k==='place').length,s=stats[ev.id]||{v:0,w:0},past=ev.date&&ev.date<t;
+  return`<article class="card orow" data-id="${esc(ev.id)}"><div class="ometa">${ev.published?'<span class="pill ok">Опубликовано</span>':'<span class="pill draft">Черновик</span>'}${past?'<span class="pill draft">Прошло</span>':''}<span class="tnum">${esc(fmtDate(ev.date)||'без даты')} · ${timeRange(ev)}</span><span>${CATS[ev.category]}</span></div>
+  <h3>${esc(ev.name)}</h3><p class="hint tnum">${np} ${plural(np,'площадка','площадки','площадок')} · ${ev.edges.length} ${plural(ev.edges.length,'дорожка','дорожки','дорожек')}${ev.closed.length?' · перекрыто: '+ev.closed.length:''}${ev.offPlaces.length?' · закрыто площадок: '+ev.offPlaces.length:''} · маршрут открывали ${s.v} раз, прогулок ${s.w}</p>
+  <div class="oact"><a class="btn sm" href="#edit-${esc(ev.id)}">Карта и данные</a><a class="btn sm gh" href="#live-${esc(ev.id)}">Пульт дня</a><a class="btn sm gh" href="#ev-${esc(ev.id)}">Как видит гость</a><button class="btn sm gh" data-act="pub">${ev.published?'Снять с публикации':'Опубликовать'}</button><button class="btn sm gh" data-act="dup">Копия</button><button class="btn sm gh" data-act="exp">Экспорт</button><button class="btn sm danger" data-act="del">${DELEV===ev.id?'Точно удалить?':'Удалить'}</button></div></article>`}).join('')
+  :`<section class="card"><h2>У вас пока нет мероприятий</h2><p class="hint">Создайте первое с нуля или возьмите за основу пример справа.</p><div class="btns"><a class="btn" href="#new">Создать мероприятие</a></div></section>`);
+ setH($('#orgTpl'),BUILTIN.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''));
+ setH($('#orgProfile'),`<h2>Профиль организации</h2><p style="margin:0 0 4px"><b>${esc(org.name||'—')}</b></p><p class="hint">${esc([u.name,u.email,org.phone,org.city].filter(Boolean).join(' · '))}</p>${org.site?`<p class="hint"><a href="${esc(org.site)}" target="_blank" rel="noopener noreferrer">${esc(org.site)}</a></p>`:''}${org.about?`<p class="hint" style="margin-top:6px">${esc(org.about)}</p>`:''}<div class="btns"><a class="btn sm gh" href="#account">Изменить профиль</a></div>`)}
+function addDraft(raw,msg){const u=me(),id=newId(),org=(u.org||{}).name||'';try{writeEvent(evs=>{evs[id]={...raw,org:raw.org&&raw.org!=='Учебный пример'&&raw.org!=='Схема по карте itfest.kz/map'?raw.org:org,owner:u.id,published:false,closed:[],offPlaces:[],notice:'',created:Date.now(),updated:Date.now()}});flash(msg);DELEV=null;renderOrg()}catch(e){flash('Хранилище браузера заполнено. Удалите старые мероприятия.',1);renderOrg()}}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('#orgList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,ev=EVENTS.find(x=>x.id===id);if(!canEdit(ev))return;const act=b.dataset.act;
+ if(act!=='del')DELEV=null;
+ try{if(act==='pub'){if(!ev.published){const c=evCheck(ev);if(!c.ok){flash('Нельзя опубликовать «'+ev.name+'»: '+c.out.filter(x=>x[0]==='bad').map(x=>x[1].toLowerCase()).join('; ')+'.',1);renderOrg();return}}
+   writeEvent(evs=>{if(evs[id]){evs[id].published=!ev.published;evs[id].updated=Date.now()}});flash(ev.published?'Снято с публикации: гости его больше не видят.':'Опубликовано: мероприятие появилось в каталоге.');renderOrg()}
+  else if(act==='dup')addDraft({...rawCopy(ev),name:(ev.name+' (копия)').slice(0,80)},'Создана копия-черновик.');
+  else if(act==='exp'){const{owner,published,...r}=rawCopy(ev);download((ev.name.replace(/[^\wа-яё -]+/gi,'').trim()||'event')+'.festroute.json',JSON.stringify({format:'festroute-event',version:1,event:r},null,1))}
+  else if(act==='del'){if(DELEV!==id){DELEV=id;renderOrg();return}DELEV=null;writeEvent(evs=>{delete evs[id]});flash('Мероприятие удалено.');renderOrg()}}
+ catch(x){flash('Не удалось сохранить изменения.',1);renderOrg()}});
+$('#orgTplGo').onclick=()=>{const b=BUILTIN.find(x=>x.id===$('#orgTpl').value);if(b){const{id,...r}=JSON.parse(JSON.stringify(b));addDraft({...r,name:b.name+' (моя версия)'},'Пример скопирован в черновики. Откройте «Карта и данные», чтобы изменить его.')}};
+$('#orgImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>600000){flash('Файл слишком большой.',1);renderOrg();return}
+ f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){j=null}const raw=j&&(j.event||j),ev=clean(raw,'tmp');if(!ev||!ev.nodes.length){flash('Это не файл мероприятия Фестмаршрута.',1);renderOrg();return}const{id,...r}=ev;addDraft(r,'Мероприятие «'+ev.name+'» импортировано как черновик.')})};
+
+/* ---------- event day control ---------- */
+let LIVE=null;
+function renderLive(){const ev=EVENTS.find(e=>e.id===LIVE);if(!canEdit(ev)){location.hash='#org';return}
+ header(`<a class="back" href="#org">← Панель организатора</a><h1>Пульт дня</h1><p>${esc(ev.name)} · ${esc(fmtDate(ev.date))} · ${timeRange(ev)}. Изменения сразу видят гости, у которых открыт маршрут.</p>`);
+ const N={};ev.nodes.forEach(n=>N[n.id]=n);const off=new Set(ev.offPlaces),cl=new Set(ev.closed),ta=document.activeElement&&document.activeElement.id==='lv-notice'?$('#lv-notice').value:null;
+ $('#liveBody').innerHTML=`<section class="card"><h2>Объявление для гостей</h2><textarea id="lv-notice" maxlength="300" placeholder="Например: концерт на главной сцене начнётся на 20 минут позже">${esc(ta??ev.notice)}</textarea><div class="btns"><button class="btn" id="lvNotice">Показать гостям</button><button class="btn gh" id="lvNoticeOff"${ev.notice?'':' disabled'}>Убрать объявление</button></div>${ev.notice?`<p class="hint" style="margin-top:8px">Сейчас показывается: «${esc(ev.notice)}»</p>`:''}${!ev.published?'<p class="hint" style="margin-top:8px">Мероприятие пока черновик: гости его не видят.</p>':''}</section>
+ <section class="card" style="padding:0;overflow:hidden">${miniMap(ev,true)}<div class="maplg"><span><i style="--c:var(--bad)"></i>Перекрыто</span><span><i style="--c:var(--walk)"></i>Площадка закрыта</span></div></section>
+ <section class="card"><h2>Площадки</h2><p class="hint" style="margin-bottom:8px">Закрытую площадку маршруты обходят. Время начала можно сдвинуть, если расписание поменялось.</p>${ev.nodes.filter(n=>n.k==='place').map(n=>`<div class="lrow"><b>${esc(n.n||'Площадка')}</b><input type="time" data-fx="${esc(n.id)}" value="${n.fx!=null?clock(n.fx):''}" aria-label="Начало: ${esc(n.n)}" title="Начало по расписанию"><label class="chk"><input type="checkbox" data-off="${esc(n.id)}"${off.has(n.id)?'':' checked'}>Открыта</label></div>`).join('')}</section>
+ <section class="card"><h2>Проходы</h2><p class="hint" style="margin-bottom:8px">Отметьте перекрытые проходы, и маршруты пойдут в обход.</p>${ev.edges.map((e,i)=>N[e.a]&&N[e.b]?`<label class="chk"><input type="checkbox" data-e="${i}"${cl.has(i)?' checked':''}>${esc(e.name||(e.st?'Лестница':'Дорожка'))}${e.st?' (ступени)':''} <span class="hint">· ${esc(N[e.a].n||'точка')} — ${esc(N[e.b].n||'точка')}</span></label>`:'').join('')}</section>`}
+function liveSet(fn,msg){try{writeEvent(evs=>{const e=evs[LIVE];if(e){fn(e);e.updated=Date.now()}});$('#lvMsg').textContent=msg+' · '+clock(nowMin())}catch(x){$('#lvMsg').textContent='Не удалось сохранить'}}
+$('#liveBody').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.off){const id=t.dataset.off,on=t.checked;liveSet(ev=>{const s=new Set(ev.offPlaces||[]);if(on)s.delete(id);else s.add(id);ev.offPlaces=[...s]},on?'Площадка снова открыта':'Площадка закрыта')}
+ else if(t.dataset.e!=null){const i=+t.dataset.e,on=t.checked;liveSet(ev=>{const s=new Set(ev.closed||[]);if(on)s.add(i);else s.delete(i);ev.closed=[...s].sort((a,b)=>a-b)},on?'Проход перекрыт':'Проход открыт')}
+ else if(t.dataset.fx){const id=t.dataset.fx,m=parseT(t.value);liveSet(ev=>{const n=ev.nodes.find(x=>x.id===id);if(n){if(m==null)delete n.fx;else n.fx=m}},m==null?'Время начала убрано':'Время начала: '+clock(m))}});
+$('#liveBody').addEventListener('click',e=>{if(e.target.id==='lvNotice'){const v=$('#lv-notice').value.trim().slice(0,300);$('#lv-notice').blur();liveSet(ev=>{ev.notice=v},v?'Объявление опубликовано':'Объявление убрано')}
+ else if(e.target.id==='lvNoticeOff'){$('#lv-notice').value='';liveSet(ev=>{ev.notice=''},'Объявление убрано')}});
 
 /* ---------- planner ---------- */
 let NODES={},PLACES=[],EDGES=[],GATE=null,EV=null;
-const DEF={age:30,h:170,w:70,mob:'free',rest:false,stepFree:false};
-let saved={};try{saved=JSON.parse(localStorage.getItem('festroute2'))||{}}catch(e){}
-const S=Object.assign({},DEF,saved.p||{});const PER=saved.ev||{};
-S.sel=[];S.vis={};S.start=600;S.limit=180;S.ret=true;S.closed=new Set();
-const save=()=>{if(EV)PER[EV.id]={sel:S.sel,vis:S.vis,start:S.start,limit:S.limit,ret:S.ret};try{localStorage.setItem('festroute2',JSON.stringify({p:{age:S.age,h:S.h,w:S.w,mob:S.mob,rest:S.rest,stepFree:S.stepFree},ev:PER}))}catch(e){}};
-function planHeader(){if(!EV)return;header(`<a class="back" href="#events">← Все мероприятия</a><h1>${esc(EV.name)}</h1><p class="tnum">${esc([fmtDate(EV.date),EV.place,EV.org].filter(Boolean).join(' · '))}</p>`)}
-function loadEvent(ev){EV=ev;L=null;cur=null;NODES={};
+const S={sel:[],vis:{},start:600,limit:180,ret:true,closed:new Set(),off:new Set()};
+function loadS(){const p=ST.p;Object.assign(S,{age:p.age,h:p.h,w:p.w,mob:p.mob,rest:!!p.rest,stepFree:!!p.stepFree})}
+const save=()=>{Object.assign(ST.p,{age:S.age,h:S.h,w:S.w,mob:S.mob,rest:S.rest,stepFree:S.stepFree});if(EV)ST.plans[EV.id]={sel:S.sel,vis:S.vis,start:S.start,limit:S.limit,ret:S.ret};ST.save()};
+function fillProfileInputs(){$('#age').value=S.age;$('#h').value=S.h;$('#w').value=S.w;$('#mob').value=S.mob;$('#sf').checked=S.stepFree;$('#rest').checked=S.rest;
+ const u=me();$('#profNote').innerHTML=u?(u.type==='visitor'?`Данные подставлены из вашего профиля. Изменения здесь тоже сохраняются в <a href="#account">профиль</a>.`:'Вы смотрите как организатор. Данные хранятся в вашем аккаунте.'):`Вы вошли как гость, данные остаются в этом браузере. <a href="#signup-visitor">Зарегистрируйтесь</a>, чтобы они заполнялись сами.`}
+function planHeader(){if(!EV)return;header(`<a class="back" href="#events">← Все мероприятия</a><h1>${esc(EV.name)}</h1><p class="tnum">${esc([fmtDate(EV.date),timeRange(EV),EV.place,EV.org].filter(Boolean).join(' · '))}${EV.link?` · <a href="${esc(EV.link)}" target="_blank" rel="noopener noreferrer">сайт мероприятия</a>`:''}${canEdit(EV)?` · <a href="#live-${esc(EV.id)}">пульт дня</a> · <a href="#edit-${esc(EV.id)}">изменить</a>`:''}</p>${!EV.published?'<p><span class="pill bad">Черновик: видите только вы</span></p>':''}${EV.notice?`<div class="notice"><b>Объявление организатора.</b> ${esc(EV.notice)}</div>`:''}`)}
+function loadEvent(ev){EV=ev;L=null;cur=null;NODES={};loadS();fillProfileInputs();
  ev.nodes.forEach(n=>NODES[n.id]={...n,n:esc(n.n||(n.k==='gate'?'Вход':'Площадка')),s:esc(n.s||(n.n||'').slice(0,10)),t:esc(n.t),ic:iconOf(n.n,n.t)});
  GATE=(ev.nodes.find(n=>n.k==='gate')||{}).id||null;PLACES=ev.nodes.filter(n=>n.k==='place').map(n=>n.id);
  const sc=ev.widthM/1000;
  EDGES=ev.edges.map((e,id)=>({id,a:e.a,b:e.b,st:!!e.st,name:esc(e.name||(e.st?'Лестница':'Дорожка')),len:NODES[e.a]&&NODES[e.b]?Math.max(1,e.len||Math.round(Math.hypot(NODES[e.a].x-NODES[e.b].x,NODES[e.a].y-NODES[e.b].y)*sc)):0})).filter(e=>e.len);
- const p=PER[ev.id]||{};S.sel=(p.sel||PLACES.slice(0,3)).filter(x=>PLACES.includes(x));S.vis={};PLACES.forEach(x=>S.vis[x]=(p.vis&&p.vis[x])||NODES[x].v||20);
- S.start=Number.isFinite(p.start)?p.start:ev.start;S.limit=p.limit||180;S.ret=p.ret??true;S.closed=new Set(ev.closed);
- $('#start').value=clock(S.start);$('#limit').value=S.limit;$('#ret').checked=S.ret;
- if(!GATE||!PLACES.length){setH($('#dyn'),'<p class="empty"><b>Карта ещё не готова.</b> У мероприятия нет входа или площадок.</p>');return}
- compute();render()}
+ const p=ST.plans[ev.id]||{};S.sel=(p.sel||PLACES.slice(0,3)).filter(x=>PLACES.includes(x));S.vis={};PLACES.forEach(x=>S.vis[x]=(p.vis&&p.vis[x])||NODES[x].v||20);
+ S.start=Number.isFinite(p.start)?p.start:ev.start;S.limit=p.limit||ST.p.limit||180;S.ret=p.ret??true;S.closed=new Set(ev.closed);S.off=new Set(ev.offPlaces);
+ $('#start').value=clock(S.start);$('#limit').value=S.limit;$('#ret').checked=S.ret;bump(ev.id,'v');
+ if(!GATE||!PLACES.length){setH($('#dyn'),'<p class="empty"><b>Карта ещё не готова.</b> У мероприятия нет входа или площадок.</p>');setH($('#places'),'');setH($('#plan'),'');setH($('#map'),'');renderSitu();return}
+ save();compute();render()}
 
-function pace(){const p=[];const a=+S.age||30,h=+S.h||170,w=+S.w||70;
- p.push(['Возраст '+a,a<12?.8:a<60?1:a<75?.85:.7]);
- p.push(['Рост '+h+' см, длина шага',Math.min(1.12,Math.max(.85,h/170))]);
- const bmi=w/((h/100)**2);p.push(['Индекс массы тела '+bmi.toFixed(1),bmi>35?.8:bmi>30?.88:1]);
- const M={free:['Без ограничений',1],slow:['Медленный шаг',.7],chair:['Коляска',.85],pram:['Детская коляска',.85]};p.push(M[S.mob]||M.free);
- p.push(['Толпа на мероприятии',.8]);
- let v=80;p.forEach(x=>v*=x[1]);return{v,parts:p,stepFree:S.stepFree||S.mob==='chair'||S.mob==='pram'}}
+function paceParts(p){const r=[];const a=+p.age||30,h=+p.h||170,w=+p.w||70;
+ r.push(['Возраст '+a,a<12?.8:a<60?1:a<75?.85:.7]);
+ r.push(['Рост '+h+' см, длина шага',Math.min(1.12,Math.max(.85,h/170))]);
+ const bmi=w/((h/100)**2);r.push(['Индекс массы тела '+bmi.toFixed(1),bmi>35?.8:bmi>30?.88:1]);
+ const M={free:['Без ограничений',1],slow:['Медленный шаг',.7],chair:['Коляска',.85],pram:['Детская коляска',.85]};r.push(M[p.mob]||M.free);
+ r.push(['Толпа на мероприятии',.8]);let v=80;r.forEach(x=>v*=x[1]);return{v,parts:r,stepFree:!!p.stepFree||p.mob==='chair'||p.mob==='pram'}}
+const pace=()=>paceParts(S);
+function paceHTML(p){const pc=paceParts(p);return`<div>Темп на мероприятии ≈ <b class="tnum">${kmh(pc.v)}</b></div><ul class="tnum">${pc.parts.map(x=>`<li><span>${x[0]}</span><span>×${x[1].toFixed(2).replace('.',',')}</span></li>`).join('')}</ul>${pc.stepFree?'<div style="font-size:13px;margin-top:6px;font-weight:700">Маршрут строится без ступеней</div>':''}`}
 
 function makeCtx(stepFree,closed){const adj={};for(const id in NODES)adj[id]=[];
  EDGES.forEach(e=>{if(closed.has(e.id)||(stepFree&&e.st))return;adj[e.a].push([e.b,e.len]);adj[e.b].push([e.a,e.len])});
@@ -501,20 +829,20 @@ function simulate(order,o){let t=o.start,pos=o.origin,walk=0,wait=0,visit=0,rest
 function best(pl,o){let b=null;for(const p of perms(pl)){const r=simulate(p,o);
  if(!b||r.missed.length<b.missed.length||(r.missed.length===b.missed.length&&(r.lateSum<b.lateSum-1e-6||(Math.abs(r.lateSum-b.lateSum)<1e-6&&r.end<b.end-1e-6))))b=r}return b}
 function optimize(o){const reach=[],unr=[];
- o.sel.forEach(p=>{if(o.ctx.sp(o.origin,p)&&(!o.ret||o.ctx.sp(p,GATE)))reach.push(p);else unr.push(p)});
+ o.sel.forEach(p=>{if(!S.off.has(p)&&o.ctx.sp(o.origin,p)&&(!o.ret||o.ctx.sp(p,GATE)))reach.push(p);else unr.push(p)});
  const res=best(reach,o),over=res.total>o.limit+0.5;let sug=null;
  if((over||res.missed.length)&&reach.length>1&&reach.length<=7){for(let m=1;m<(1<<reach.length)-1;m++){const sub=reach.filter((_,i)=>m>>i&1),r=best(sub,o);
   if(r.missed.length||r.total>o.limit+0.5)continue;if(!sug||r.visit>sug.visit||(r.visit===sug.visit&&r.total<sug.total))sug=r}
   if(sug)sug.drop=reach.filter(p=>!sug.order.includes(p))}
  return{res,reach,unr,over,sug,tried:fact(reach.length)}}
-function why(p,o){if(makeCtx(o.stepFree,new Set()).sp(o.origin,p))return'проход перекрыт организаторами';if(makeCtx(false,new Set()).sp(o.origin,p))return'туда ведут только ступени';return'нет пути'}
+function why(p,o){if(S.off.has(p))return'площадка временно закрыта организатором';if(makeCtx(o.stepFree,new Set()).sp(o.origin,p))return'проход перекрыт организаторами';if(makeCtx(false,new Set()).sp(o.origin,p))return'туда ведут только ступени';return'нет пути'}
 function baseOpts(){const pc=pace();return{origin:GATE,start:S.start,v:pc.v,limit:S.limit,ret:S.ret,rest:S.rest,sel:PLACES.filter(p=>S.sel.includes(p)).slice(0,8),stepFree:pc.stepFree,ctx:makeCtx(pc.stepFree,S.closed)}}
 function legGeo(g){g.segs=[];for(let i=1;i<g.nodes.length;i++){const a=g.nodes[i-1],b=g.nodes[i],e=EDGES.filter(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)).sort((x,y)=>x.len-y.len)[0];g.segs.push({a:NODES[a],b:NODES[b],bn:b,len:e.len})}return g}
 function posAt(g,al){let acc=0;for(const s of g.segs){if(al<=acc+s.len){const f=s.len?(al-acc)/s.len:1;return{x:s.a.x+(s.b.x-s.a.x)*f,y:s.a.y+(s.b.y-s.a.y)*f,seg:s,rem:acc+s.len-al}}acc+=s.len}const n=NODES[g.to];return{x:n.x,y:n.y,seg:null,rem:0}}
 let cur=null,L=null,rate=4;
 function compute(){const o=baseOpts();cur={o,r:optimize(o)}}
 
-/* ---------- live walk ---------- */
+/* live walk */
 function project(v){let t=L.t;const late=[];for(let k=L.i;k<L.legs.length;k++){const g=L.legs[k];
  if(k===L.i&&L.ph!=='walk'){t+=L.left+(L.ph==='wait'?g.vd+g.rest:L.ph==='visit'?g.rest:0);continue}
  t+=(k===L.i?g.dist-L.along:g.dist)/v;if(g.to===GATE)continue;const fx=NODES[g.to].fx;
@@ -545,9 +873,9 @@ function tick(dt){let guard=0;while(dt>1e-9&&L.ph!=='done'&&guard++<60){const g=
   if(L.left<=1e-9){if(L.ph==='wait'){L.ph='visit';L.left=g.vd}else if(L.ph==='visit'&&g.rest){L.done.push(g.to);L.ph='rest';L.left=g.rest}else{if(L.ph==='visit')L.done.push(g.to);L.i++;L.along=0;L.ph=L.i<L.legs.length?'walk':'done'}}}}
  if(L.ph==='done'&&L.end==null)L.end=L.t;
  if(L.cand&&(L.ph==='done'||L.cand.i!==L.i||L.cand.ph!==L.ph))L.cand=L.ph==='done'?null:replanCalc(L.vm||L.vp)}
-function closedChanged(){if(!L){compute();render();return}L.cand=replanCalc(L.vm||L.vp);L.msg=null;if(L.cand)L.cand.note='Организатор изменил перекрытия проходов.';render()}
+function closedChanged(){if(!GATE||!PLACES.length)return;if(!L){compute();render();return}L.cand=replanCalc(L.vm||L.vp);L.msg=null;if(L.cand)L.cand.note='Организатор изменил обстановку на месте.';render()}
 
-/* ---------- planner rendering ---------- */
+/* planner rendering */
 function curLegs(){return L?L.legs:cur.r.res.legs.map(g=>legGeo({...g}))}
 function drawMap(){if(view!=='plan'||!cur)return;const s=$('#map'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
  const k=Math.min(W/1000,H/620),ox=(W-1000*k)/2,oy=(H-620*k)/2,X=p=>(ox+p.x*k).toFixed(1),Y=p=>(oy+p.y*k).toFixed(1),sm=W<560,sw=Math.max(6,12*k);
@@ -558,24 +886,21 @@ function drawMap(){if(view!=='plan'||!cur)return;const s=$('#map'),W=s.clientWid
   if(cl){const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},d=9;h+=`<path d="M${+X(m)-d} ${+Y(m)-d}l${2*d} ${2*d}M${+X(m)+d} ${+Y(m)-d}l${-2*d} ${2*d}" class="xm"/>`}});
  legs.forEach((g,i)=>{if(!g.segs.length)return;const pts=[g.segs[0].a,...g.segs.map(s=>s.b)].map(p=>X(p)+','+Y(p)).join(' ');h+=`<polyline points="${pts}" stroke-width="${Math.max(4,6*k)}" class="rt${L&&i<L.i?' dn':''}"/>`});
  const e=NODES[GATE];h+=`<rect x="${+X(e)-13}" y="${+Y(e)-13}" width="26" height="26" rx="7" class="gate"/><text x="${X(e)}" y="${+Y(e)+31}" class="lb">${e.n}</text>`;
- const R=sm?15:19;PLACES.forEach(id=>{const n=NODES[id],on=S.sel.includes(id),i=order.indexOf(id),vis=L&&L.done.includes(id);
-  h+=`<g class="pl${on?' on':''}${i>=0&&!vis?' inr':''}${vis?' vis':''}" data-id="${esc(id)}"><circle cx="${X(n)}" cy="${Y(n)}" r="${R}"/><text x="${X(n)}" y="${Y(n)}" class="num2">${i>=0?i+1:on?'!':'+'}</text><text x="${X(n)}" y="${+Y(n)+R+16}" class="lb">${sm?n.s:n.n}</text>${n.fx!=null?`<text x="${X(n)}" y="${+Y(n)-R-8}" class="tm">${clock(n.fx)}</text>`:''}</g>`});
+ const R=sm?15:19;PLACES.forEach(id=>{const n=NODES[id],on=S.sel.includes(id),i=order.indexOf(id),vis=L&&L.done.includes(id),off=S.off.has(id);
+  h+=`<g class="pl${on?' on':''}${i>=0&&!vis?' inr':''}${vis?' vis':''}${off?' off':''}" data-id="${esc(id)}"><circle cx="${X(n)}" cy="${Y(n)}" r="${R}"/><text x="${X(n)}" y="${Y(n)}" class="num2">${i>=0?i+1:off?'×':on?'!':'+'}</text><text x="${X(n)}" y="${+Y(n)+R+16}" class="lb">${sm?n.s:n.n}</text>${n.fx!=null?`<text x="${X(n)}" y="${+Y(n)-R-8}" class="tm">${clock(n.fx)}</text>`:''}</g>`});
  setH(s,h);drawTok(k,ox,oy)}
 function drawTok(k,ox,oy){const t=$('#tok');if(!L){setH(t,'');return}
  const g=L.legs[Math.min(L.i,L.legs.length-1)];let p;if(!g)p=NODES[GATE];else if(L.ph==='walk'||L.ph==='done')p=posAt(g,L.ph==='done'?g.dist:L.along);else p=NODES[g.to];
  const x=(ox+p.x*k).toFixed(1),y=(oy+p.y*k).toFixed(1);t.innerHTML=`<circle cx="${x}" cy="${y}" r="20" class="halo"/><circle cx="${x}" cy="${y}" r="8" class="tk"/>`}
-
-function renderPace(){const pc=pace();$('#pace').innerHTML=`<div>Ваш темп на мероприятии ≈ <b class="tnum">${kmh(pc.v)}</b></div><ul class="tnum">${pc.parts.map(p=>`<li><span>${p[0]}</span><span>×${p[1].toFixed(2).replace('.',',')}</span></li>`).join('')}</ul>${pc.stepFree?'<div style="font-size:13px;margin-top:6px;font-weight:700">Маршрут строится без ступеней</div>':''}`}
 function renderPlaces(){const o=cur.o,unr=!L?cur.r.unr:[];
- setH($('#places'),PLACES.map(id=>{const n=NODES[id],on=S.sel.includes(id),bad=unr.includes(id)?why(id,o):'';
- return`<article class="pc${on?' on':''}" data-t="${esc(id)}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="ck"></span><span class="ic">${ico(n.ic)}</span><b>${n.n}</b>${n.t?`<small>${n.t}</small>`:''}${n.fx!=null?`<span class="fx tnum">начало ${clock(n.fx)}</span>`:''}${bad?`<p class="warn">Недоступно: ${bad}</p>`:''}<div class="stp"><button data-m="${esc(id)}" aria-label="Меньше времени">−</button><b class="tnum">${S.vis[id]} мин</b><button data-p="${esc(id)}" aria-label="Больше времени">+</button></div></article>`}).join('')+(S.sel.length>8?'<p class="warn" style="color:var(--bad);font-weight:700">Ассистент учитывает первые 8 выбранных площадок.</p>':''));
+ setH($('#places'),PLACES.map(id=>{const n=NODES[id],on=S.sel.includes(id),bad=unr.includes(id)||S.off.has(id)?why(id,o):'';
+ return`<article class="pc${on?' on':''}${S.off.has(id)?' off':''}" data-t="${esc(id)}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="ck"></span><span class="ic">${ico(n.ic)}</span><b>${n.n}</b>${n.t?`<small>${n.t}</small>`:''}${n.fx!=null?`<span class="fx tnum">начало ${clock(n.fx)}</span>`:''}${bad?`<p class="warn">Недоступно: ${bad}</p>`:''}<div class="stp"><button data-m="${esc(id)}" aria-label="Меньше времени">−</button><b class="tnum">${S.vis[id]} мин</b><button data-p="${esc(id)}" aria-label="Больше времени">+</button></div></article>`}).join('')+(S.sel.length>8?'<p class="warn" style="color:var(--bad);font-weight:700">Ассистент учитывает первые 8 выбранных площадок.</p>':''));
  $('#dep').innerHTML=`Уйти нужно до <b class="tnum">${clock(S.start+S.limit)}</b>`;
  document.querySelectorAll('#lims .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.limit))}
-function renderOrg(){if(!EV)return;const cl=EDGES.filter(e=>S.closed.has(e.id)),tr=mode==='local'&&EV.owner==='builtin';
- if(canEdit(EV)||tr){setH($('#orgc'),`<h2>Пульт организатора</h2><p class="hint" style="margin-bottom:8px">${tr?'Учебный режим: перекрытия видны только вам.':mode==='local'?'Перекрытия сохраняются в этом браузере.':'Перекрытый проход сразу исключается из маршрутов всех посетителей.'}</p>${EDGES.map(e=>`<label class="chk"><input type="checkbox" data-e="${e.id}"${S.closed.has(e.id)?' checked':''}>${e.name}${e.st?' (ступени)':''}</label>`).join('')}`)}
- else setH($('#orgc'),`<h2>Обстановка на месте</h2><p class="hint">${cl.length?'Организатор перекрыл: '+cl.map(e=>'«'+e.name+'»').join(', ')+'. Маршрут их обходит.':'Все проходы открыты. Если организатор что-то перекроет, маршрут перестроится сам.'}</p>`)}
+function renderSitu(){if(!EV)return;const cl=EDGES.filter(e=>S.closed.has(e.id)),off=PLACES.filter(p=>S.off.has(p));
+ let t=[];if(cl.length)t.push('Перекрыто: '+cl.map(e=>'«'+e.name+'»').join(', ')+'.');if(off.length)t.push('Временно закрыто: '+off.map(p=>'«'+NODES[p].n+'»').join(', ')+'.');
+ setH($('#situ'),`<h2>Обстановка на месте</h2><p class="hint">${t.length?t.join(' ')+' Маршрут это учитывает.':'Все проходы и площадки открыты. Если организатор что-то изменит, маршрут перестроится сам.'}</p>${canEdit(EV)?`<div class="btns"><a class="btn sm" href="#live-${esc(EV.id)}">Открыть пульт дня</a></div>`:''}`)}
 
-/* timeline scale: visits as blocks, walks as dashed inserts, overrun in red */
 function scaleHTML(legs,start,limit,now){const segs=[];let end=start;
  legs.forEach(g=>{if(g.arr-g.dep>0.05)segs.push({s:g.dep,e:g.arr,k:'walk',lb:'пешком '+fmtD(g.arr-g.dep)});if(g.wait>0.05)segs.push({s:g.arr,e:g.arr+g.wait,k:'wait',lb:'ожидание '+fmtD(g.wait)});
   if(g.to!==GATE){const vs=g.arr+g.wait;segs.push({s:vs,e:vs+g.vd,k:'visit',lb:NODES[g.to].s,full:NODES[g.to].n});if(g.rest)segs.push({s:vs+g.vd,e:vs+g.vd+g.rest,k:'rest',lb:'отдых'});end=vs+g.vd+g.rest}else end=g.arr});
@@ -629,16 +954,15 @@ function renderPlan(){const legs=L?L.legs:cur.r.res.legs,st=L?L.start0:S.start;
   h+=`<li class="tl${cls}"><time>${clock(vs)}</time><div><b>${n.n}</b><small class="tnum">пешком ${Math.round(g.dist)} м · ${fmtD(g.walk)}${g.wait>0.5?' · ждать начала '+fmtD(g.wait):''} · до ${clock(vs+g.vd)}${g.rest?' · отдых 5 мин':''}</small>${g.lb?`<small class="lt">Опоздание к началу на ${fmtD(g.lb)}</small>`:''}</div>${can?`<button class="x" data-x="${esc(g.to)}">Не хочу</button>`:''}</li>`});
  setH($('#plan'),h)}
 
-function render(){if(!cur||!GATE)return;renderPace();renderPlaces();renderStat();renderPlan();renderOrg();drawMap();
+function render(){if(!cur||!GATE)return;$('#pace').innerHTML=paceHTML(S);renderPlaces();renderStat();renderPlan();renderSitu();drawMap();
  $('#go').textContent=!L?'Начать прогулку':L.ph==='done'?'Заново':L.run?'Пауза':'Продолжить';$('#stop').hidden=!L}
-function upd(){save();if(!EV)return;if(!L)compute();else L.deadline=L.start0+S.limit;render()}
+function upd(){save();if(!EV||!GATE)return;if(!L)compute();else L.deadline=L.start0+S.limit;render()}
 function liveChange(){const c=replanCalc(L.vm||L.vp,S.sel,true);if(c){L.cand=c;applyCand()}render()}
 
-/* ---------- planner events ---------- */
-['age','h','w'].forEach(id=>{const el=$('#'+id);el.value=S[id];el.addEventListener('input',()=>{const v=+el.value;if(v>0){S[id]=v;upd()}})});
-$('#mob').value=S.mob;$('#mob').onchange=e=>{S.mob=e.target.value;if(S.mob==='chair'||S.mob==='pram'){S.stepFree=true;$('#sf').checked=true}upd()};
-$('#sf').checked=S.stepFree;$('#sf').onchange=e=>{S.stepFree=e.target.checked;upd()};
-$('#rest').checked=S.rest;$('#rest').onchange=e=>{S.rest=e.target.checked;upd()};
+['age','h','w'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',()=>{const v=+el.value;if(v>0){S[id]=v;upd()}})});
+$('#mob').onchange=e=>{S.mob=e.target.value;if(S.mob==='chair'||S.mob==='pram'){S.stepFree=true;$('#sf').checked=true}upd()};
+$('#sf').onchange=e=>{S.stepFree=e.target.checked;upd()};
+$('#rest').onchange=e=>{S.rest=e.target.checked;upd()};
 $('#ret').onchange=e=>{S.ret=e.target.checked;upd()};
 $('#start').oninput=e=>{const m=parseT(e.target.value);if(m!=null&&!L){S.start=m;upd()}};
 $('#limit').oninput=e=>{const v=Math.floor(+e.target.value);if(v>0){S.limit=v;upd()}};
@@ -652,33 +976,31 @@ $('#map').addEventListener('click',e=>{const g=e.target.closest('.pl');if(g)togg
 $('#plan').onclick=e=>{const b=e.target.closest('[data-x]');if(b){const id=b.dataset.x;S.sel=S.sel.filter(p=>p!==id);save();if(L)liveChange();else upd()}};
 $('#alert').onclick=e=>{if(e.target.id==='applySug'){S.sel=S.sel.filter(p=>!cur.r.sug.drop.includes(p));upd()}
  else if(e.target.id==='applyLive'){L.cand=replanCalc(L.vm||L.vp);applyCand();render()}else if(e.target.id==='keepLive'){L.cand=null;L.msg='Оставили маршрут. Следующий замер покажет, успеваете ли вы.';render()}};
-$('#orgc').onchange=async e=>{const id=+e.target.dataset.e;if(!Number.isInteger(id))return;const on=e.target.checked;
- if(on)S.closed.add(id);else S.closed.delete(id);const arr=[...S.closed].sort((a,b)=>a-b);
- if(!canEdit(EV)){EV={...EV,closed:arr};closedChanged();return}
- EV={...EV,closed:arr};closedChanged();
- try{await writeEvents(EV.owner,evs=>{if(evs[EV.id])evs[EV.id].closed=arr})}catch(err){e.target.checked=!on;if(on)S.closed.delete(id);else S.closed.add(id);EV={...EV,closed:[...S.closed]};closedChanged();setH($('#alert'),'<div class="note">Не удалось сохранить перекрытие. Попробуйте ещё раз.</div>')}};
 $('#fact').oninput=e=>{$('#factv').textContent=e.target.value+'%';if(L)L.f=+e.target.value/100};
 document.querySelector('.rate').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rate=+b.dataset.r;document.querySelectorAll('.rate .chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-$('#go').onclick=()=>{if(L&&L.ph!=='done'){L.run=!L.run;render();return}
- compute();if(!cur.r.res.legs.length)return;const o=cur.o;
+$('#go').onclick=()=>{if(!cur)return;if(L&&L.ph!=='done'){L.run=!L.run;render();return}
+ compute();if(!cur.r.res.legs.length)return;const o=cur.o;bump(EV.id,'w');
  L={t:o.start,start0:o.start,deadline:o.start+S.limit,i:0,ph:'walk',along:0,left:0,f:+$('#fact').value/100,vp:o.v,vm:null,wd:0,wt:0,meas:[],done:[],legs:cur.r.res.legs.map(g=>legGeo({...g})),run:true,cand:null,msg:'Прогулка началась. Ассистент замеряет скорость каждые 5 минут ходьбы.',end:null};
  render()};
 $('#stop').onclick=()=>{L=null;compute();render()};
 setInterval(()=>{if(view==='plan'&&L&&L.run&&L.ph!=='done'){tick(0.25*rate);renderStat();renderPlan();drawMap();if(L.ph==='done')render()}},250);
-const ro=new ResizeObserver(()=>drawMap());ro.observe($('#fig'));
+new ResizeObserver(()=>drawMap()).observe($('#fig'));
 
-/* ---------- organizer editor ---------- */
+/* ---------- editor ---------- */
 let ED=null;const EDS={tool:'place',sel:null,pa:null,drag:null,bg:null,cnt:1,confirmDel:false};
-const EDF=['name','place','date','org','desc'];
-function openEditor(ev){ED=ev?JSON.parse(JSON.stringify(ev)):{id:newId(),name:'',place:'',date:todayStr(),start:600,org:'',desc:'',widthM:600,closed:[],nodes:[],edges:[]};
+const EDF=['name','place','date','org','desc','link','category'];
+$('#ed-category').innerHTML=Object.entries(CATS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+function openEditor(ev){const u=me();ED=ev?JSON.parse(JSON.stringify(ev)):{id:newId(),name:'',place:'',date:todayStr(),start:600,endT:1080,org:(u.org||{}).name||'',desc:'',link:'',category:'other',widthM:600,closed:[],offPlaces:[],notice:'',nodes:[],edges:[],published:false};
  ED.isNew=!ev;EDS.sel=null;EDS.pa=null;EDS.confirmDel=false;EDS.cnt=ED.nodes.length+1;
- EDF.forEach(f=>$('#ed-'+f).value=ED[f]||'');$('#ed-start').value=clock(ED.start);$('#ed-width').value=ED.widthM;
- $('#edDel').hidden=ED.isNew;$('#edDel').textContent='Удалить мероприятие';$('#edMsg').textContent='';setTool(ED.nodes.length?'select':'gate');drawEd();renderProps();renderChecks()}
+ EDF.forEach(f=>$('#ed-'+f).value=ED[f]||'');$('#ed-start').value=clock(ED.start);$('#ed-end').value=ED.endT!=null?clock(ED.endT):'';$('#ed-width').value=ED.widthM;
+ $('#edDel').hidden=ED.isNew;$('#edDel').textContent='Удалить мероприятие';$('#edMsg').textContent='';$('#edPub').textContent=ED.published?'Сохранить и оставить опубликованным':'Опубликовать';$('#edDraft').textContent=ED.published?'Снять с публикации и сохранить':'Сохранить черновик';
+ setTool(ED.nodes.length?'select':'gate');drawEd();renderProps();renderChecks()}
 EDF.forEach(f=>$('#ed-'+f).addEventListener('input',e=>{ED[f]=e.target.value;renderChecks()}));
-$('#ed-start').oninput=e=>{const m=parseT(e.target.value);if(m!=null)ED.start=m};
+$('#ed-start').oninput=e=>{const m=parseT(e.target.value);if(m!=null){ED.start=m;renderChecks()}};
+$('#ed-end').oninput=e=>{ED.endT=parseT(e.target.value);renderChecks()};
 $('#ed-width').oninput=e=>{const v=+e.target.value;if(v>=50){ED.widthM=v;renderProps()}};
 $('#ed-bg').onchange=e=>{const f=e.target.files[0];if(EDS.bg)URL.revokeObjectURL(EDS.bg);EDS.bg=f?URL.createObjectURL(f):null;drawEd()};
-$('#edDemo').onclick=()=>{const d=JSON.parse(JSON.stringify(BUILTIN[1]));ED.nodes=d.nodes;ED.edges=d.edges;ED.widthM=d.widthM;$('#ed-width').value=d.widthM;['name','place','org','desc'].forEach(f=>{if(!ED[f]){ED[f]=d[f];$('#ed-'+f).value=d[f]}});EDS.cnt=20;EDS.sel=null;setTool('select');drawEd();renderProps();renderChecks()};
+$('#edDemo').onclick=()=>{const d=JSON.parse(JSON.stringify(BUILTIN[1]));ED.nodes=d.nodes;ED.edges=d.edges;ED.widthM=d.widthM;$('#ed-width').value=d.widthM;['name','place','desc'].forEach(f=>{if(!ED[f]){ED[f]=d[f];$('#ed-'+f).value=d[f]}});EDS.cnt=20;EDS.sel=null;setTool('select');drawEd();renderProps();renderChecks()};
 const HINT={select:'Нажмите на точку или дорожку, чтобы изменить её. Точки можно перетаскивать.',place:'Нажмите на карту, чтобы поставить площадку: сцену, шатёр, фудкорт.',cross:'Перекрёсток — место, где сходятся дорожки. Без него не проложить повороты.',gate:'Нажмите на карту, чтобы поставить вход. Вход один, с него начинаются все маршруты.',edge:'Нажимайте на точки по очереди: каждая следующая соединится с предыдущей. Нажмите на пустое место, чтобы начать новую линию.',stairs:'Как дорожка, но со ступенями. Посетители на колясках её обойдут.'};
 function setTool(t){EDS.tool=t;EDS.pa=null;document.querySelectorAll('#tools .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));$('#edhint').textContent=HINT[t];drawEd()}
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
@@ -715,7 +1037,7 @@ function renderProps(){const p=$('#props');if(!ED)return;const s=EDS.sel;
   else{$('#propH').textContent='Перекрёсток';p.innerHTML=`<p class="hint">Точка, где сходятся дорожки. Посетители её не выбирают, через неё только проходят.</p><div class="btns"><button class="btn danger" data-del>Удалить перекрёсток</button></div>`}
   return}
  const e=ED.edges[s.e];if(!e){EDS.sel=null;return renderProps()}$('#propH').textContent=e.st?'Лестница':'Дорожка';
- p.innerHTML=`<label class="f">Название (для посетителей и пульта)<input data-f="name" maxlength="60" placeholder="Например, Главная аллея"></label><label class="chk"><input type="checkbox" data-f="st"${e.st?' checked':''}>Есть ступени</label><label class="f">Длина, м<input data-f="len" type="number" min="1" placeholder="по карте: ${edgeLen({...e,len:null})}"></label><div class="btns"><button class="btn danger" data-del>Удалить</button></div>`;
+ p.innerHTML=`<label class="f">Название (для гостей и пульта)<input data-f="name" maxlength="60" placeholder="Например, Главная аллея"></label><label class="chk"><input type="checkbox" data-f="st"${e.st?' checked':''}>Есть ступени</label><label class="f">Длина, м<input data-f="len" type="number" min="1" placeholder="по карте: ${edgeLen({...e,len:null})}"></label><div class="btns"><button class="btn danger" data-del>Удалить</button></div>`;
  p.querySelector('[data-f=name]').value=e.name||'';p.querySelector('[data-f=len]').value=e.len||''}
 $('#props').addEventListener('input',ev=>{const f=ev.target.dataset.f;if(!f||!EDS.sel)return;const t=ev.target;
  if(EDS.sel.n){const n=nodeBy(EDS.sel.n);if(f==='v')n.v=Math.max(5,+t.value||20);else if(f==='fx')n.fx=parseT(t.value);else n[f]=t.value}
@@ -724,27 +1046,21 @@ $('#props').addEventListener('input',ev=>{const f=ev.target.dataset.f;if(!f||!ED
 $('#props').addEventListener('click',ev=>{if(!ev.target.closest('[data-del]')||!EDS.sel)return;
  if(EDS.sel.n){const id=EDS.sel.n;ED.nodes=ED.nodes.filter(n=>n.id!==id);ED.edges=ED.edges.filter(e=>e.a!==id&&e.b!==id)}else ED.edges.splice(EDS.sel.e,1);
  EDS.sel=null;drawEd();renderProps();renderChecks()});
-function edCheck(){const out=[];let ok=true;const add=(c,t)=>{out.push([c,t]);if(c==='bad')ok=false};
- if(!ED.name.trim())add('bad','Укажите название мероприятия');
- const g=ED.nodes.find(n=>n.k==='gate'),pl=ED.nodes.filter(n=>n.k==='place');
- if(!g)add('bad','Поставьте вход');else add('ok','Вход отмечен');
- if(!pl.length)add('bad','Добавьте хотя бы одну площадку');else add('ok',pl.length+' '+plural(pl.length,'площадка','площадки','площадок'));
- if(g&&pl.length){const reach=(stepFree)=>{const seen=new Set([g.id]),q=[g.id];while(q.length){const u=q.shift();ED.edges.forEach(e=>{if(stepFree&&e.st)return;const v=e.a===u?e.b:e.b===u?e.a:null;if(v&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen};
-  const all=reach(false),nf=reach(true);const cut=pl.filter(n=>!all.has(n.id)),onlySt=pl.filter(n=>all.has(n.id)&&!nf.has(n.id));
-  if(cut.length)add('bad','Не соединены дорожками со входом: '+cut.map(n=>n.n||'Площадка').join(', '));else add('ok','Все площадки соединены со входом');
-  if(onlySt.length)add('inf','Только по ступеням: '+onlySt.map(n=>n.n||'Площадка').join(', ')+'. Гости на колясках их не увидят в маршруте.')}
- if(pl.length>8)add('inf','Посетитель сможет выбрать до 8 площадок за раз.');
- return{out,ok}}
-function renderChecks(){if(!ED)return;const{out,ok}=edCheck();$('#checks').innerHTML=out.map(([c,t])=>`<li class="${c==='ok'?'':c}">${esc(t)}</li>`).join('');$('#edSave').disabled=!ok}
-$('#edSave').onclick=async()=>{const{ok}=edCheck();if(!ok||!canCreate())return;const b=$('#edSave');b.disabled=true;$('#edMsg').textContent='Публикуем…';
- const{isNew,owner,id,...rest}=ED;const data={...rest,closed:[],updated:Date.now()};data.nodes=ED.nodes.map(n=>{const o={...n};if(o.fx==null)delete o.fx;return o});
+function renderChecks(){if(!ED)return;const{out,ok}=evCheck(ED);$('#checks').innerHTML=out.map(([c,t])=>`<li class="${c==='ok'?'':c}">${esc(t)}</li>`).join('');$('#edPub').disabled=!ok;$('#edDraft').disabled=!ED.name.trim()}
+function edSave(publish){if(!ED||!isOrg())return;if(publish&&!evCheck(ED).ok)return;if(!ED.name.trim()){$('#edMsg').textContent='Укажите название';return}
+ const u=me(),{isNew,id,...rest}=ED,wasEdgesChanged=isNew||JSON.stringify(EVENTS.find(e=>e.id===id)?.edges)!==JSON.stringify(ED.edges);
+ const data={...rest,owner:u.id,published:publish,link:okUrl(ED.link)?ED.link:'',created:ED.created||Date.now(),updated:Date.now(),closed:wasEdgesChanged?[]:ED.closed,offPlaces:(ED.offPlaces||[]).filter(p=>ED.nodes.some(n=>n.id===p&&n.k==='place'))};
+ data.nodes=ED.nodes.map(n=>{const o={...n};if(o.fx==null)delete o.fx;return o});
  data.edges=ED.edges.map(e=>{const o={a:e.a,b:e.b,st:e.st?1:0,name:e.name||''};if(e.len)o.len=e.len;return o});
- try{await writeEvents(owner||me,evs=>{evs[id]=data});$('#edMsg').textContent='Опубликовано.';ED=null;location.hash='#ev-'+id}
- catch(err){b.disabled=false;$('#edMsg').textContent=err&&err.code==='invalid_argument'?'Нет прав на публикацию. Попросите владельца страницы дать вам доступ уровня «Участник».':err&&err.code==='quota_exceeded'?'Хранилище заполнено. Удалите старые мероприятия.':'Не удалось опубликовать. Попробуйте ещё раз.'}};
-$('#edDel').onclick=async()=>{if(!EDS.confirmDel){EDS.confirmDel=true;$('#edDel').textContent='Точно удалить? Нажмите ещё раз';return}
- $('#edDel').disabled=true;try{await writeEvents(ED.owner||me,evs=>{delete evs[ED.id]});ED=null;location.hash='#events'}catch(err){$('#edMsg').textContent='Не удалось удалить.'}$('#edDel').disabled=false};
+ try{writeEvent(evs=>{evs[id]=data});flash(publish?'«'+data.name+'» опубликовано и видно в каталоге.':'«'+data.name+'» сохранено как черновик.');ED=null;location.hash='#org'}
+ catch(err){$('#edMsg').textContent=err&&err.code==='quota'?'Хранилище браузера заполнено. Удалите старые мероприятия.':'Не удалось сохранить.'}}
+$('#edPub').onclick=()=>edSave(true);$('#edDraft').onclick=()=>edSave(false);
+$('#edDel').onclick=()=>{if(!EDS.confirmDel){EDS.confirmDel=true;$('#edDel').textContent='Точно удалить? Нажмите ещё раз';return}
+ try{const id=ED.id;writeEvent(evs=>{delete evs[id]});flash('Мероприятие удалено.');ED=null;location.hash='#org'}catch(err){$('#edMsg').textContent='Не удалось удалить.'}};
 
-route();
+/* ---------- start ---------- */
+(()=>{const old=LS.get('festroute2',null);if(old&&old.p&&!localStorage.getItem(K.guest)){LS.set(K.guest,{profile:old.p,plans:{}})}})();
+ST=getStore();loadEvents();loadS();fillProfileInputs();applyTheme();route();
 }
 </script>
 </body>
