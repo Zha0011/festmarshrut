@@ -108,7 +108,7 @@ export function engineState(plan, profile, nav, now = new Date()) {
   if (!r) return { err: 'Не удалось найти точку старта на карте.' };
   if ((r.off || 0) > FAR_M) return { err: `Точка старта в ${Math.round(r.off)} м от ближайшей пешеходной дорожки на карте. Выберите точку ближе к дорожкам.` };
   const S = {
-    age: profile.age, h: profile.h, w: profile.w, mob: profile.mob, stepFree: !!profile.stepFree, rest: !!profile.rest,
+    age: profile.age, h: profile.h, w: profile.w, mob: profile.mob, stepFree: !!profile.stepFree, rest: !!profile.rest, cond: Array.isArray(profile.cond) ? profile.cond : [],
     sel: plan.stops.map((x) => x.node), vis: {}, win: {}, cap: {},
     start: plan.start ?? defaultStart(plan, now), limit: plan.limit, ret: !!plan.ret,
     closed: new Set(), off: new Set(), mode: plan.mode, ord: plan.ord, auto: !!plan.auto, alt: plan.alt | 0, gate: r.id, exit: r.id,

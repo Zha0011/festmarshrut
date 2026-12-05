@@ -144,6 +144,7 @@ class Explore {
     this.view.on('floor', () => this.renderFloors());
     this.view.on('contextlost', () => toast('3D-карта потеряла графический контекст. Обновите страницу.', true));
     this.markers();
+    this.renderFloors(); // W&D: the floor layers are there as soon as the map is
   }
   envPref() {
     try { return localStorage.getItem('festroute-district-env') || (theme() === 'dark' ? 'night' : 'day'); } catch (e) { return 'day'; }
@@ -526,7 +527,8 @@ class Explore {
     const el = this.$('#xpFloors');
     if (!el) return;
     const b = this.inside && this.ev.buildings.find((x) => x.id === this.inside);
-    if (!b || !this.view) { el.hidden = true; return; }
+    if (!this.view) { el.hidden = true; return; }
+    if (!b) return this.renderLayers(el);
     const F = this.view.floor;
     const lv = [];
     for (let l = b.levels[1]; l >= b.levels[0]; l--) lv.push(l);
@@ -534,6 +536,18 @@ class Explore {
     el.innerHTML = `<div class="xp-fl-h"><b>${esc(b.short || b.name)}</b><button class="icon-btn sm" data-a="leave" aria-label="Выйти из здания" title="Выйти из здания">${icon('x')}</button></div>
       ${lv.map((l) => `<button data-a="floor" data-l="${l}" aria-pressed="${F === l}">${esc(floorName(this.ev, l).replace(' этаж', ''))}<small>${l === b.levels[0] ? 'вход' : 'этаж'}</small></button>`).join('')}
       <p class="xp-fl-n">Планировка — DEMO</p>`;
+  }
+
+  /** W&D floor layers for the whole district: «Все», 1, 2, 3, 4 — every building cut at that floor */
+  renderLayers(el) {
+    const F = this.view.floor, top = Math.min(3, Math.max(0, ...this.ev.floors.map((f) => f.level)));
+    if (top < 1) { el.hidden = true; return; }
+    const lv = [];
+    for (let l = top; l >= 0; l--) lv.push(l);
+    el.hidden = false;
+    el.innerHTML = `<div class="xp-fl-h"><b>Этажи</b></div>
+      ${lv.map((l) => `<button data-a="layer" data-l="${l}" aria-pressed="${F === l}" title="Показать ${esc(floorName(this.ev, l))} во всех зданиях">${esc(floorName(this.ev, l).replace(' этаж', ''))}<small>этаж</small></button>`).join('')}
+      <button data-a="layer" data-l="" aria-pressed="${F == null}" title="Все этажи">Все</button>`;
   }
 
   /* ---------- route ---------- */
@@ -895,6 +909,7 @@ class Explore {
       case 'inside': this.enter(a.dataset.b, a.dataset.level != null ? +a.dataset.level : undefined); if (matchMedia('(max-width: 820px)').matches) this.setSheet('peek'); break;
       case 'leave': this.leave(); break;
       case 'floor': V?.setFloor(+a.dataset.l); V?.focusFloor(+a.dataset.l, this.inside); this.renderFloors(); break;
+      case 'layer': V?.setFloor(a.dataset.l === '' ? null : +a.dataset.l); this.renderFloors(); break;
       case 'to-here': case 'from-here': { const p = this.placeOf(this.sel); if (p) this.setRouteEnd(act === 'to-here' ? 'to' : 'from', p, true); break; }
       case 'ev-route': case 'sess-go': {
         const ev = getDistrictEvent(a.dataset.ev), s0 = ev && ev.sessions[+(a.dataset.i || 0)];

@@ -2913,3 +2913,9 @@ body[data-view='editor'] {
 .wd-alt:hover { border-color: var(--line-2); }
 .wd-alt[aria-pressed='true'] { border-color: var(--acc); background: var(--acc-soft); }
 .wd-alt:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* W&D: special situations that slow the pace */
+.wd-cond { border: 1px solid var(--line); border-radius: var(--r-2); padding: 10px 12px 6px; margin: 10px 0; display: grid; gap: 2px; }
+.wd-cond legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
+.wd-cond .hint { margin: 0 0 6px; font-size: 12px; }
+.wd-cond small { font-variant-numeric: tabular-nums; }
