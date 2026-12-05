@@ -43,6 +43,19 @@ export function buildModel(ev) {
 }
 
 /* ---------- pace ---------- */
+/** W&D: situations that slow the pace — [label, pace multiplier, needs rest stops] */
+export const COND = {
+  pregnant: ['Беременность', 0.85, 1],
+  heart: ['Сердце или давление', 0.85, 1],
+  breath: ['Астма или одышка', 0.85, 1],
+  joints: ['Боль в суставах, травма ноги', 0.8, 0],
+  kids: ['С маленькими детьми', 0.8, 0],
+  vision: ['Плохое зрение', 0.9, 0],
+  bags: ['С тяжёлыми сумками', 0.9, 0],
+};
+const MIN_V = 25; // m/min = 1.5 km/h: the slowest pace the forecast assumes
+export const needsRest = (cond) => (Array.isArray(cond) ? cond : []).some((c) => COND[c] && COND[c][2]);
+
 export function paceParts(p) {
   const r = [];
   const a = +p.age || 30, h = +p.h || 170, w = +p.w || 70;
@@ -54,8 +67,13 @@ export function paceParts(p) {
   r.push(M[p.mob] || M.free);
   r.push(['Толпа на мероприятии', 0.8]);
   if (p.mode === 'rest') r.push(['Передышки на скамейках', 0.85]);
+  (Array.isArray(p.cond) ? p.cond : []).forEach((c) => { if (COND[c]) r.push([COND[c][0], COND[c][1]]); });
   let v = 80; // m/min
   r.forEach((x) => (v *= x[1]));
+  if (v < MIN_V) {
+    r.push(['Не медленнее 1,5 км/ч', MIN_V / v]);
+    v = MIN_V;
+  }
   return { v, parts: r, stepFree: !!p.stepFree || p.mob === 'chair' || p.mob === 'pram' };
 }
 
@@ -283,7 +301,7 @@ export class RouteEngine {
   baseOpts(mode) {
     const S = this.S, pc = this.pace(), m = mode || S.mode;
     return {
-      origin: S.gate, exit: S.exit || S.gate, start: S.start, v: pc.v, limit: S.limit, ret: S.ret, rest: S.rest,
+      origin: S.gate, exit: S.exit || S.gate, start: S.start, v: pc.v, limit: S.limit, ret: S.ret, rest: S.rest || needsRest(S.cond),
       sel: this.ordered(S.sel).slice(0, 8),
       stepFree: pc.stepFree || noStairsMode(m), mode: m, ctx: makeCtx(this.M, pc.stepFree, S.closed, m),
     };

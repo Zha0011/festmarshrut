@@ -2,12 +2,16 @@
 import { esc, fmtD, clock, parseT, kmh, plural, setH, $, km } from '../core/util.js';
 import { store, visible, canEdit, MODES, MOB, TYPES, floorName, floorShort, floorBadge, timeRange, absZ } from '../core/model.js';
 import { getStore, bump, auth, prefs } from '../core/storage.js';
-import { RouteEngine, metrics, explain, paceParts, makeCtx } from '../nav/engine.js';
+import { RouteEngine, metrics, explain, paceParts, makeCtx, COND } from '../nav/engine.js';
 import { icon, toast, planSVG, loadMapView, theme, levelsOf } from '../ui/ui.js';
 import { verdict, paceHTML, scaleHTML } from '../ui/timeline.js';
 export { paceHTML };
 
 let P = null; // planner instance state
+/* W&D: special situations (pregnancy, heart, asthma, injury, children…) — see COND in nav/engine.js */
+const condOf = (p) => (Array.isArray(p.cond) ? p.cond.filter((c) => COND[c]) : []);
+const CHK = () => '';
+const condBox = () => `<fieldset class="wd-cond"><legend>Особые обстоятельства</legend><p class="hint">Учитываются в средней скорости; при отметках «сердце», «астма» и «беременность» в маршрут добавляются передышки.</p>${Object.entries(COND).map(([k, c]) => `<label class="check"><input type="checkbox" data-cond="${k}"${CHK(k)}>${esc(c[0])} <small class="muted">×${String(c[1]).replace('.', ',')}</small></label>`).join('')}</fieldset>`;
 /** «+4 мин» behind the fastest variant, or «столько же» when the difference rounds to nothing */
 const altGap = (d) => (d < 0.5 ? ' · столько же' : ' · +' + fmtD(d));
 
@@ -47,7 +51,7 @@ class Planner {
     const ev = this.ev, ST = this.ST, p = ST.p, pl = ST.plans[ev.id] || {};
     const places = ev.nodes.filter((n) => n.k === 'place').map((n) => n.id);
     const S = {
-      age: p.age, h: p.h, w: p.w, mob: p.mob, rest: !!p.rest, stepFree: !!p.stepFree,
+      age: p.age, h: p.h, w: p.w, mob: p.mob, rest: !!p.rest, stepFree: !!p.stepFree, cond: condOf(p),
       mode: MODES[pl.mode] ? pl.mode : MODES[p.mode] ? p.mode : 'fast',
       sel: (pl.sel || places.slice(0, 3)).filter((x) => places.includes(x)),
       vis: {}, start: Number.isFinite(pl.start) ? pl.start : ev.start, limit: pl.limit || ev.limit || p.limit || 180,
@@ -60,14 +64,14 @@ class Planner {
   }
   save() {
     const S = this.S, ST = this.ST;
-    Object.assign(ST.p, { age: S.age, h: S.h, w: S.w, mob: S.mob, rest: S.rest, stepFree: S.stepFree });
+    Object.assign(ST.p, { age: S.age, h: S.h, w: S.w, mob: S.mob, rest: S.rest, stepFree: S.stepFree, cond: S.cond });
     ST.plans[this.ev.id] = { sel: S.sel, vis: S.vis, start: S.start, limit: S.limit, ret: S.ret, mode: S.mode, gate: S.gate, exit: S.exit, ord: S.ord, auto: S.auto, alt: S.alt };
     ST.save();
   }
   identity() {
     this.ST = getStore();
     const p = this.ST.p;
-    Object.assign(this.S, { age: p.age, h: p.h, w: p.w, mob: p.mob, rest: !!p.rest, stepFree: !!p.stepFree });
+    Object.assign(this.S, { age: p.age, h: p.h, w: p.w, mob: p.mob, rest: !!p.rest, stepFree: !!p.stepFree, cond: condOf(p) });
     this.upd();
   }
 
@@ -138,6 +142,7 @@ class Planner {
               <label class="f">Как вы передвигаетесь<select id="mob">${Object.entries(MOB).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
               <label class="check"><input type="checkbox" id="sf">${icon('access')}Нужен путь без ступеней (лифты и пандусы)</label>
               <label class="check"><input type="checkbox" id="rest">Паузы: 5 мин отдыха после каждых двух мест</label>
+              ${condBox()}
               <div class="pace" id="pace"></div>
             </section>
             <section class="pl-sec" id="situ"></section>
@@ -368,6 +373,7 @@ class Planner {
     $('#mob').value = S.mob;
     $('#sf').checked = S.stepFree;
     $('#rest').checked = S.rest;
+    this.root.querySelectorAll('[data-cond]').forEach((c) => (c.checked = S.cond.includes(c.dataset.cond)));
     $('#start').value = clock(S.start);
     $('#limit').value = S.limit;
     $('#ret').checked = S.ret;
@@ -568,6 +574,7 @@ class Planner {
     };
     this.$('#sf').onchange = (e) => { S.stepFree = e.target.checked; this.upd(); };
     this.$('#rest').onchange = (e) => { S.rest = e.target.checked; this.upd(); };
+    this.root.querySelectorAll('[data-cond]').forEach((c) => (c.onchange = () => { S.cond = [...this.root.querySelectorAll('[data-cond]:checked')].map((x) => x.dataset.cond); this.upd(); }));
     this.$('#ret').onchange = (e) => { S.ret = e.target.checked; this.upd(); };
     this.$('#start').oninput = (e) => { const m = parseT(e.target.value); if (m != null && !this.eng.L) { S.start = m; this.upd(); } };
     this.$('#limit').oninput = (e) => { const v = Math.floor(+e.target.value); if (v > 0) { S.limit = v; this.upd(false); } };

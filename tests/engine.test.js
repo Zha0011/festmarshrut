@@ -181,3 +181,29 @@ test('a single stop has one variant', () => {
   assert.equal(eng.cur.r.alts.length, 1);
   assert.equal(eng.cur.r.alt, 0);
 });
+
+/* ---------- W&D: health and other situations slow the pace ---------- */
+import { paceParts, COND } from '../src/nav/engine.js';
+test('a situation multiplies the pace and is listed in the explanation', () => {
+  const base = paceParts({ age: 30, h: 170, w: 70, mob: 'free' }).v;
+  const p = paceParts({ age: 30, h: 170, w: 70, mob: 'free', cond: ['pregnant'] });
+  assert.ok(Math.abs(p.v - base * COND.pregnant[1]) < 1e-9);
+  assert.ok(p.parts.some((x) => x[0] === COND.pregnant[0]));
+});
+
+test('several situations add up but the pace never drops below 1.5 km/h', () => {
+  const p = paceParts({ age: 80, h: 150, w: 120, mob: 'slow', cond: Object.keys(COND) });
+  assert.ok(p.v >= 25, 'v ' + p.v);
+  assert.ok(paceParts({ cond: ['nonsense'] }).parts.every((x) => x[0] !== undefined));
+});
+
+test('heart, breathing or pregnancy put rest stops into the route', () => {
+  const e = ev('kult-progulka');
+  const eng = new RouteEngine(e, state(e, { sel: ['D', 'O', 'P'], cond: ['heart'] }));
+  eng.compute();
+  assert.equal(eng.cur.o.rest, true);
+  assert.ok(eng.cur.r.res.legs.some((g) => g.rest > 0), 'a rest stop is planned');
+  const no = new RouteEngine(e, state(e, { sel: ['D', 'O', 'P'], cond: ['kids'] }));
+  no.compute();
+  assert.equal(!!no.cur.o.rest, false);
+});

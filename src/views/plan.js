@@ -8,7 +8,7 @@
 import { esc, fmtD, clock, parseT, kmh, plural, km } from '../core/util.js';
 import { MODES, MOB, floorName } from '../core/model.js';
 import { getStore } from '../core/storage.js';
-import { RouteEngine, metrics, explain } from '../nav/engine.js';
+import { RouteEngine, metrics, explain, COND } from '../nav/engine.js';
 import { emptyPlan, addStop, removeStop, moveStop, defaultStart, engineState, restorePlan, tapStop, MAX_STOPS } from '../nav/plan.js';
 import { scaleHTML, paceHTML, verdict } from '../ui/timeline.js';
 import { icon, toast } from '../ui/ui.js';
@@ -219,6 +219,7 @@ export class PlanUI {
       case 'mob': p.mob = MOB[t.value] ? t.value : 'free'; break;
       case 'stepFree': p.stepFree = t.checked; break;
       case 'rest': p.rest = t.checked; break;
+      case 'cond': { const c = new Set(p.cond || []); if (t.checked) c.add(t.dataset.c); else c.delete(t.dataset.c); p.cond = [...c].filter((k) => COND[k]); break; }
       default: return false;
     }
     this.changed();
@@ -284,6 +285,7 @@ export class PlanUI {
           <label class="f">Как передвигаетесь<select data-pl="mob">${Object.entries(MOB).map(([k, t]) => `<option value="${k}" ${p.mob === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
           <label class="check"><input type="checkbox" data-pl="stepFree" ${p.stepFree ? 'checked' : ''}><span>Нужен путь без ступеней</span></label>
           <label class="check"><input type="checkbox" data-pl="rest" ${p.rest ? 'checked' : ''}><span>Нужны передышки</span></label>
+          ${((CHK) => `<fieldset class="wd-cond"><legend>Особые обстоятельства</legend><p class="hint">Учитываются в средней скорости; при отметках «сердце», «астма» и «беременность» в маршрут добавляются передышки.</p>${Object.entries(COND).map(([k, c]) => `<label class="check"><input type="checkbox" data-pl="cond" data-c="${k}"${CHK(k)}>${esc(c[0])} <small class="muted">×${String(c[1]).replace('.', ',')}</small></label>`).join('')}</fieldset>`)((k) => ((p.cond || []).includes(k) ? ' checked' : ''))}
           <p class="xp-src">${this.st.user ? 'Изменения сохраняются в ваш профиль.' : 'Данные хранятся только в этом браузере. Зарегистрируйтесь, чтобы они подставлялись сами.'}</p>
         </details>
       </div>
