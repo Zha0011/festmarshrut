@@ -249,13 +249,25 @@ export class RouteEngine {
    * @param {object} S  planner state: sel, vis, start, limit, ret, closed:Set, off:Set, mode,
    *                    age, h, w, mob, rest, stepFree, gate, exit
    */
-  constructor(ev, S) {
-    this.M = buildModel(ev);
+  constructor(ev, S, M) {
+    /* M: a prebuilt model (the district map shares one with the 3D view) */
+    this.M = M || buildModel(ev);
     this.S = S;
     this.cur = null;
     this.L = null;
-    if (!this.M.GATES.includes(S.gate)) S.gate = this.M.GATES[0] || null;
-    if (!this.M.GATES.includes(S.exit)) S.exit = S.gate;
+    /* the start may be any node of the graph (a gate, or a point the visitor picked) */
+    if (!this.M.NODES[S.gate]) S.gate = this.M.GATES[0] || null;
+    if (!this.M.NODES[S.exit]) S.exit = S.gate;
+  }
+  /** time window of a stop: the plan's own (S.win) wins over the place's schedule */
+  win(p) {
+    const n = this.M.NODES[p], w = this.S.win && this.S.win[p];
+    return w ? { fx: w.fx, open: w.open, close: w.close } : { fx: n.fx, open: n.open, close: n.close };
+  }
+  /** the visitor's order («Мой порядок») or the graph's order (the optimiser decides) */
+  ordered(ids) {
+    const P = this.M.PLACES;
+    return this.S.ord === 'mine' ? ids.filter((p) => P.includes(p)) : P.filter((p) => ids.includes(p));
   }
   get ready() {
     return !!(this.M.GATES.length && this.M.PLACES.length);
@@ -267,7 +279,7 @@ export class RouteEngine {
     const S = this.S, pc = this.pace(), m = mode || S.mode;
     return {
       origin: S.gate, exit: S.exit || S.gate, start: S.start, v: pc.v, limit: S.limit, ret: S.ret, rest: S.rest,
-      sel: this.M.PLACES.filter((p) => S.sel.includes(p)).slice(0, 8),
+      sel: this.ordered(S.sel).slice(0, 8),
       stepFree: pc.stepFree || noStairsMode(m), mode: m, ctx: makeCtx(this.M, pc.stepFree, S.closed, m),
     };
   }
@@ -276,14 +288,14 @@ export class RouteEngine {
     let t = o.start, pos = o.origin, walk = 0, wait = 0, visit = 0, rest = 0, lateSum = 0;
     const legs = [], missed = [];
     order.forEach((p, i) => {
-      const r = o.ctx.sp(pos, p), wm = r.d / o.v, arr = t + wm, fx = NODES[p].fx;
+      const r = o.ctx.sp(pos, p), wm = r.d / o.v, arr = t + wm, W = this.win(p), fx = W.fx;
       let w = 0, lb = 0;
       if (fx != null) {
         if (arr <= fx + 0.01) w = Math.max(0, fx - arr);
         else { lb = arr - fx; missed.push(p); lateSum += lb; }
-      } else if (NODES[p].open != null) {
-        if (arr < NODES[p].open) w = NODES[p].open - arr;
-        else if (arr > NODES[p].close) { lb = arr - NODES[p].close; missed.push(p); lateSum += lb; }
+      } else if (W.open != null) {
+        if (arr < W.open) w = W.open - arr;
+        else if (W.close != null && arr > W.close) { lb = arr - W.close; missed.push(p); lateSum += lb; }
       }
       const vd = S.vis[p], rs = o.rest && i % 2 === 1 && i < order.length - 1 ? 5 : 0;
       legs.push({ to: p, nodes: r.nodes, edges: r.edges, dist: r.d, walk: wm, dep: t, arr, wait: w, vd, rest: rs, lb });
@@ -303,6 +315,7 @@ export class RouteEngine {
     return { legs, end: t, total: t - o.start, missed, lateSum, walk, wait, visit, rest, order };
   }
   best(pl, o) {
+    if (this.S.ord === 'mine') return this.simulate(pl, o);
     let b = null;
     for (const p of perms(pl)) {
       const r = this.simulate(p, o);
@@ -326,7 +339,7 @@ export class RouteEngine {
       }
       if (sug) sug.drop = reach.filter((p) => !sug.order.includes(p));
     }
-    return { res, reach, unr, over, sug, tried: fact(reach.length) };
+    return { res, reach, unr, over, sug, tried: this.S.ord === 'mine' ? 1 : fact(reach.length) };
   }
   why(p, o) {
     const S = this.S;
@@ -335,8 +348,34 @@ export class RouteEngine {
     if (makeCtx(this.M, false, new Set()).sp(o.origin, p)) return o.stepFree ? 'туда ведут только ступени' : 'в режиме «' + MODES[S.mode][0] + '» туда нет пути без лестниц';
     return 'нет пути';
   }
+  /** «Распределить всё время»: minutes per stop grow in proportion until the plan fills the limit
+      (min 5 min), never adding missed starts; then spare minutes are handed out one by one (W&D) */
+  autoVis() {
+    const S = this.S, o = this.baseOpts();
+    const pl = o.sel.filter((p) => !S.off.has(p) && o.ctx.sp(o.origin, p) && (!o.ret || o.ctx.sp(p, o.exit)));
+    if (!pl.length) return;
+    const w = {};
+    pl.forEach((p) => (w[p] = S.vis[p] || 20));
+    pl.forEach((p) => (S.vis[p] = w[p]));
+    const order = this.best(pl, o).order;
+    const set = (k) => pl.forEach((p) => (S.vis[p] = Math.max(5, Math.floor(w[p] * k))));
+    set(0);
+    const m0 = this.simulate(order, o).missed.length;
+    const ok = () => { const r = this.simulate(order, o); return r.total <= o.limit + 0.01 && r.missed.length <= m0; };
+    if (!ok()) return; // even 5 minutes everywhere does not fit: keep the floor
+    let lo = 0, hi = 40;
+    set(hi);
+    if (ok()) lo = hi;
+    else for (let i = 0; i < 32; i++) { const k = (lo + hi) / 2; set(k); if (ok()) lo = k; else hi = k; }
+    set(lo);
+    for (let grew = true, guard = 0; grew && guard < 2000; guard++) {
+      grew = false;
+      for (const p of order) { S.vis[p]++; if (ok()) grew = true; else S.vis[p]--; }
+    }
+  }
   compute() {
     if (!this.ready) { this.cur = null; return; }
+    if (this.S.auto && !this.L) this.autoVis();
     const o = this.baseOpts();
     this.cur = { o, r: this.optimize(o), f: this.S.mode === 'fast' ? null : this.optimize(this.baseOpts('fast')) };
   }
@@ -397,7 +436,7 @@ export class RouteEngine {
       }
       t += (k === L.i ? g.dist - L.along : g.dist) / v;
       if (g.exit) continue;
-      const fx = NODES[g.to].fx, op = NODES[g.to].open;
+      const { fx, open: op } = this.win(g.to);
       if (fx != null) {
         if (t < fx) t = fx;
         else if (t > fx + 0.5) late.push([g.to, t - fx]);
@@ -422,7 +461,7 @@ export class RouteEngine {
       keep = L.i + 1;
     }
     const base = sel || L.legs.slice(keep).map((x) => x.to);
-    const rem = this.M.PLACES.filter((p) => base.includes(p) && !L.done.includes(p) && !(L.ph !== 'walk' && p === g.to));
+    const rem = this.ordered(base).filter((p) => !L.done.includes(p) && !(L.ph !== 'walk' && p === g.to));
     const o = Object.assign(this.baseOpts(), { origin, start, v, sel: rem });
     o.limit = L.deadline - start;
     const r = this.optimize(o);
@@ -482,7 +521,7 @@ export class RouteEngine {
           L.along = g.dist;
           if (g.exit && L.i === L.legs.length - 1) { L.ph = 'done'; break; }
           if (g.exit) { L.i++; L.along = 0; continue; }
-          const fx = NODES[g.to].fx ?? NODES[g.to].open;
+          const W = this.win(g.to), fx = W.fx ?? W.open;
           if (fx != null && L.t < fx) { L.ph = 'wait'; L.left = fx - L.t; }
           else { L.ph = 'visit'; L.left = g.vd; }
         }
