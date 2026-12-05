@@ -78,6 +78,44 @@ body[data-view='editor'] .hd-in {
   align-items: center;
   gap: 8px;
 }
+/* W&D language switcher: RU / KZ / EN */
+.langsw {
+  display: inline-flex;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surface);
+  flex: none;
+}
+.langsw button {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  min-width: 36px;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+}
+.langsw button + button {
+  border-left: 1.5px solid var(--line);
+}
+.langsw button:hover {
+  color: var(--ink);
+}
+.langsw button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+@media (max-width: 560px) {
+  .langsw button {
+    min-width: 30px;
+    padding: 0 4px;
+  }
+}
 .hd-user {
   display: flex;
   align-items: center;
