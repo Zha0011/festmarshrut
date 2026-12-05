@@ -264,6 +264,12 @@ class Explore {
   /* ---------- selection ---------- */
   onPick(p) {
     if (!p) return;
+    /* W&D «Выбор на карте» in «Мой план»: taps build the sequence of stops */
+    if (this.tab === 'plan' && this.planUI?.tapMode && !this.pick) {
+      const item = p.kind === 'event' ? (p.id ? { ev: p.id } : p.b ? { b: p.b } : p.node ? { node: p.node } : null)
+        : p.kind === 'node' ? { node: p.id } : p.kind === 'building' ? { b: p.id } : null;
+      if (item) return this.planUI.tap(item);
+    }
     if (this.pick && (p.kind === 'ground' || p.kind === 'node' || p.kind === 'building')) {
       const place = p.kind === 'ground' ? { x: p.x, y: p.y } : p.kind === 'node' ? { node: p.id } : { b: p.id };
       return this.placePicked(place);

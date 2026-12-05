@@ -154,6 +154,10 @@ export function makeCtx(M, stepFree, closed, mode) {
   };
 }
 
+/** route a beats route b: fewer missed starts, then less lateness, then an earlier finish */
+function better(a, b) {
+  return a.missed.length < b.missed.length || (a.missed.length === b.missed.length && (a.lateSum < b.lateSum - 1e-6 || (Math.abs(a.lateSum - b.lateSum) < 1e-6 && a.end < b.end - 1e-6)));
+}
 export function perms(a) {
   if (a.length < 2) return [a.slice()];
   const out = [];
@@ -320,9 +324,23 @@ export class RouteEngine {
     let b = null;
     for (const p of perms(pl)) {
       const r = this.simulate(p, o);
-      if (!b || r.missed.length < b.missed.length || (r.missed.length === b.missed.length && (r.lateSum < b.lateSum - 1e-6 || (Math.abs(r.lateSum - b.lateSum) < 1e-6 && r.end < b.end - 1e-6)))) b = r;
+      if (!b || better(r, b)) b = r;
     }
     return b;
+  }
+  /** W&D variants: the k best orders (first = best()), each a different order; my order → one */
+  top(pl, o, k = 3) {
+    if (this.S.ord === 'mine') return [this.simulate(pl, o)];
+    const t = [];
+    for (const p of perms(pl)) {
+      const r = this.simulate(p, o);
+      if (t.length === k && !better(r, t[k - 1])) continue;
+      let i = t.length;
+      while (i > 0 && better(r, t[i - 1])) i--;
+      t.splice(i, 0, r);
+      if (t.length > k) t.pop();
+    }
+    return t;
   }
   optimize(o) {
     const reach = [], unr = [];
@@ -330,7 +348,9 @@ export class RouteEngine {
       if (!this.S.off.has(p) && o.ctx.sp(o.origin, p) && (!o.ret || o.ctx.sp(p, o.exit))) reach.push(p);
       else unr.push(p);
     });
-    const res = this.best(reach, o), over = res.total > o.limit + 0.5;
+    /* variants 1/2/3: S.alt picks which one is shown, walked and explained */
+    const alts = this.top(reach, o, 3), alt = Math.max(0, Math.min(alts.length - 1, this.S.alt | 0));
+    const res = alts[alt], over = res.total > o.limit + 0.5;
     let sug = null;
     if ((over || res.missed.length) && reach.length > 1 && reach.length <= 7) {
       for (let m = 1; m < (1 << reach.length) - 1; m++) {
@@ -340,7 +360,7 @@ export class RouteEngine {
       }
       if (sug) sug.drop = reach.filter((p) => !sug.order.includes(p));
     }
-    return { res, reach, unr, over, sug, tried: this.S.ord === 'mine' ? 1 : fact(reach.length) };
+    return { res, reach, unr, over, sug, alts, alt, tried: this.S.ord === 'mine' ? 1 : fact(reach.length) };
   }
   why(p, o) {
     const S = this.S;

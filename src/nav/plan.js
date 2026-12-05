@@ -11,7 +11,7 @@ export const SHORT_SESSION = 120;
 const FAR_M = 60;
 
 export function emptyPlan() {
-  return { date: null, stops: [], from: null, start: null, limit: 180, mode: 'fast', ord: 'auto', auto: false, ret: false };
+  return { date: null, stops: [], from: null, start: null, limit: 180, mode: 'fast', ord: 'auto', auto: false, ret: false, alt: 0 };
 }
 
 /** where a session / room / building is in the graph: { node, title, ev?, i?, win?, min, date? } or { err } */
@@ -61,6 +61,32 @@ export function removeStop(plan, node) {
   if (!plan.stops.some((x) => x.ev)) plan.date = null;
 }
 
+/**
+ * W&D «Выбор на карте»: a tap adds the place as the next stop of «Мой порядок», a second tap
+ * on the same place removes it. An event marker ({ ev } without i) means its first session that
+ * has not ended yet (on the plan's day), else its first session.
+ * @returns {{ok:boolean, msg?:string, removed?:boolean}}
+ */
+export function tapStop(plan, nav, item, now = new Date()) {
+  if (item.ev != null && item.i == null) {
+    const ev = getDistrictEvent(item.ev);
+    if (!ev) return { ok: false, msg: 'Событие не найдено.' };
+    const t = now.getHours() * 60 + now.getMinutes(), today = onDay(ev, todayISO(now));
+    const i = ev.sessions.findIndex((s) => !today || s.end > t);
+    item = { ev: item.ev, i: Math.max(0, i) };
+  }
+  const s = stopOf(nav, item, now);
+  if (s.err) return { ok: false, msg: s.err };
+  plan.ord = 'mine';
+  if (plan.stops.some((x) => x.node === s.node)) {
+    const old = plan.stops.find((x) => x.node === s.node);
+    removeStop(plan, s.node);
+    return { ok: true, removed: true, msg: `«${old.title}» убрано из плана.` };
+  }
+  const r = addStop(plan, nav, item, now);
+  return r.ok ? { ok: true, msg: `${plan.stops.length}. ${s.title}` } : r;
+}
+
 export function moveStop(plan, node, dir) {
   const i = plan.stops.findIndex((x) => x.node === node), j = i + dir;
   if (i < 0 || j < 0 || j >= plan.stops.length) return;
@@ -85,7 +111,7 @@ export function engineState(plan, profile, nav, now = new Date()) {
     age: profile.age, h: profile.h, w: profile.w, mob: profile.mob, stepFree: !!profile.stepFree, rest: !!profile.rest,
     sel: plan.stops.map((x) => x.node), vis: {}, win: {}, cap: {},
     start: plan.start ?? defaultStart(plan, now), limit: plan.limit, ret: !!plan.ret,
-    closed: new Set(), off: new Set(), mode: plan.mode, ord: plan.ord, auto: !!plan.auto, gate: r.id, exit: r.id,
+    closed: new Set(), off: new Set(), mode: plan.mode, ord: plan.ord, auto: !!plan.auto, alt: plan.alt | 0, gate: r.id, exit: r.id,
   };
   plan.stops.forEach((x) => { S.vis[x.node] = x.min; if (x.win) S.win[x.node] = x.win; if (x.cap) S.cap[x.node] = x.cap; });
   return { S };

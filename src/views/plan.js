@@ -9,7 +9,7 @@ import { esc, fmtD, clock, parseT, kmh, plural, km } from '../core/util.js';
 import { MODES, MOB, floorName } from '../core/model.js';
 import { getStore } from '../core/storage.js';
 import { RouteEngine, metrics, explain } from '../nav/engine.js';
-import { emptyPlan, addStop, removeStop, moveStop, defaultStart, engineState, restorePlan, MAX_STOPS } from '../nav/plan.js';
+import { emptyPlan, addStop, removeStop, moveStop, defaultStart, engineState, restorePlan, tapStop, MAX_STOPS } from '../nav/plan.js';
 import { scaleHTML, paceHTML, verdict } from '../ui/timeline.js';
 import { icon, toast } from '../ui/ui.js';
 
@@ -47,6 +47,12 @@ export class PlanUI {
     toast(r.msg || (r.ok ? 'Добавлено в план' : 'Не удалось добавить'), !r.ok);
     if (r.ok) this.changed();
     return r.ok;
+  }
+  /** W&D «Выбор на карте»: a tap on the map adds the next stop of «Мой порядок» (or removes it) */
+  tap(item) {
+    const r = tapStop(this.plan, this.x.nav, item);
+    toast(r.msg || (r.ok ? 'Готово' : 'Не удалось добавить'), !r.ok);
+    if (r.ok) this.changed();
   }
   changed() {
     this.stopDemo();
@@ -154,6 +160,12 @@ export class PlanUI {
         if (this.eng && this.eng.L) this.liveChange(); else this.changed();
         return true;
       }
+      case 'pl-alt': P.alt = +a.dataset.i || 0; this.changed(); return true;
+      case 'pl-tap':
+        this.tapMode = !this.tapMode;
+        if (this.tapMode) { P.ord = 'mine'; toast('Нажимайте на здания, залы и события на карте в нужном порядке'); }
+        this.changed();
+        return true;
       case 'pl-ord': {
         if (a.dataset.v === 'mine' && P.ord !== 'mine' && this.eng && this.eng.cur) {
           /* switching to «Мой порядок» keeps the order the assistant found */
@@ -161,6 +173,8 @@ export class PlanUI {
           P.stops.sort((s1, s2) => (o.indexOf(s1.node) + 1 || 99) - (o.indexOf(s2.node) + 1 || 99));
         }
         P.ord = a.dataset.v;
+        P.alt = 0;
+        if (P.ord !== 'mine') this.tapMode = false; // the sequence of taps only matters in «Мой порядок»
         this.changed();
         return true;
       }
@@ -261,7 +275,8 @@ export class PlanUI {
           <div class="chips"><button class="chip" data-a="pl-geo">${icon('nav')}Моё местоположение</button><button class="chip" data-a="pl-pick" aria-pressed="${this.x.pick === 'plan'}">${icon('cursor')}Точка на карте</button>${P.from && !P.from.auto ? `<button class="chip" data-a="pl-center">${icon('target')}Центр карты</button>` : ''}</div></div>
         <div class="row2"><label class="f">Начало<input type="time" data-pl="start" value="${clock(start)}"></label><label class="f">Сколько у вас времени, мин<input type="number" data-pl="limit" min="5" step="5" inputmode="numeric" value="${P.limit}"></label></div>
         <label class="f">Режим маршрута<select data-pl="mode">${Object.entries(MODES).map(([k, m]) => `<option value="${k}" ${P.mode === k ? 'selected' : ''}>${esc(m[0])} — ${esc(m[1])}</option>`).join('')}</select></label>
-        <div class="chips" role="radiogroup" aria-label="Порядок остановок"><button class="chip" role="radio" data-a="pl-ord" data-v="auto" aria-pressed="${P.ord !== 'mine'}">Самый быстрый порядок</button><button class="chip" role="radio" data-a="pl-ord" data-v="mine" aria-pressed="${P.ord === 'mine'}">Мой порядок</button></div>
+        <div class="chips" role="radiogroup" aria-label="Порядок остановок"><button class="chip" role="radio" data-a="pl-ord" data-v="auto" aria-pressed="${P.ord !== 'mine'}">Самый быстрый порядок</button><button class="chip" role="radio" data-a="pl-ord" data-v="mine" aria-pressed="${P.ord === 'mine'}">Мой порядок</button><button class="chip" data-a="pl-tap" aria-pressed="${!!this.tapMode}">${icon('cursor')}Выбор на карте</button></div>
+        ${this.tapMode ? '<p class="xp-rnote">Нажимайте на здания, залы и метки событий на карте по очереди: 1, 2, 3… Повторное нажатие убирает место.</p>' : ''}
         <label class="check"><input type="checkbox" data-pl="auto" ${P.auto ? 'checked' : ''}><span>Распределить всё время по остановкам автоматически</span></label>
         <label class="check"><input type="checkbox" data-pl="ret" ${P.ret ? 'checked' : ''}><span>Вернуться к старту в конце</span></label>
         <details class="pl3-me"><summary>О вас: темп и доступность${this.st.user ? ' · из профиля' : ''}</summary>
@@ -286,9 +301,12 @@ export class PlanUI {
     if (!res.order.length) return `<div class="note bad"><b>Ни одна остановка недоступна</b>${r.unr.map((p) => `${esc(N[p].name)}: ${esc(eng.why(p, o))}.`).join(' ')}</div>`;
     const [c, v] = verdict(o.limit - res.total);
     const dist = res.legs.reduce((s, g) => s + g.dist, 0), MM = metrics(eng.M, res.legs);
+    /* W&D variants 1/2/3 */
+    const alts = r.alts || [], gap = (d) => (d < 0.5 ? ' · столько же' : ' · +' + fmtD(d));
+    const altH = this.plan.ord !== 'mine' && alts.length > 1 ? `<div class="wd-alts" role="radiogroup" aria-label="Варианты маршрута">${alts.map((a, i) => `<button class="wd-alt" role="radio" data-a="pl-alt" data-i="${i}" aria-pressed="${r.alt === i}"><b>Вариант ${i + 1}</b><span class="tnum">${fmtD(a.total)}${i ? gap(a.end - alts[0].end) : ' · быстрее всех'}${a.missed.length ? ' · опоздание' : ''}</span><small>${a.order.map((p) => esc(N[p].short || N[p].name)).join(' → ')}</small></button>`).join('')}</div>` : '';
     const F = eng.cur.f && eng.cur.f.res.order.length ? metrics(eng.M, eng.cur.f.res.legs) : MM;
     const ex = explain(eng.M, eng.S.mode, MM, F);
-    let h = `<div class="pl3-res">
+    let h = `<div class="pl3-res">${altH}
       <div class="sum"><div class="sum-main"><span class="sum-big tnum">${fmtD(res.total)}</span><span class="hint tnum">из ${fmtD(o.limit)} · ${clock(o.start)}–${clock(res.end)}</span></div><span class="pill ${c}">${v}</span></div>
       <div class="kpis">
         <div class="stat"><b class="tnum">${km(dist)}</b><span>пешком</span></div>
@@ -311,7 +329,7 @@ export class PlanUI {
       } else h += `<div class="note bad"><b>Решения нет</b>Ни один набор остановок не помещается в ${fmtD(o.limit)}${res.missed.length ? ' с приходом к началу сеансов' : ''}. Увеличьте время или выберите другие места.</div>`;
     }
     const hasFx = res.order.some((p) => eng.win(p).fx != null);
-    h += `<p class="why">${eng.S.ord === 'mine' ? 'Порядок ваш, как вы его задали.' : `Ассистент перебрал ${r.tried} ${plural(r.tried, 'вариант', 'варианта', 'вариантов')} порядка и выбрал самый быстрый${hasFx ? ', где вы успеваете к началу сеансов' : ''}.`}</p>
+    h += `<p class="why">${eng.S.ord === 'mine' ? 'Порядок ваш, как вы его задали.' : `Ассистент перебрал ${r.tried} ${plural(r.tried, 'вариант', 'варианта', 'вариантов')} порядка ${r.alt ? `и показывает вариант ${r.alt + 1}: ${res.end - r.alts[0].end < 0.5 ? 'по времени как самый быстрый, но в другом порядке' : 'он на ' + fmtD(res.end - r.alts[0].end) + ' дольше самого быстрого'}` : `и выбрал самый быстрый${hasFx ? ', где вы успеваете к началу сеансов' : ''}`}.`}</p>
       <div class="explain"><b>${esc(ex.head)}</b><p>${esc(ex.text)}</p>${ex.list.length ? `<ul>${ex.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
       <ol class="tl pl3-tl">${this.scheduleHTML(res.legs, o.start)}</ol>
       <details class="pl3-pace"><summary>Ваш темп: ${kmh(o.v)}</summary><div class="pace">${paceHTML({ ...this.st.p, mode: eng.S.mode })}</div></details>

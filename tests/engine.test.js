@@ -147,3 +147,37 @@ test('opening hours: arriving before a place opens means waiting, not visiting e
   assert.ok(Math.abs(leg.arr + leg.wait - 630) < 0.01, 'visit starts at 10:30, got ' + (leg.arr + leg.wait));
   assert.equal(eng.cur.r.res.missed.length, 0);
 });
+
+/* ---------- W&D: route variants 1 / 2 / 3 ---------- */
+test('up to three variants: distinct orders, the first is the best, sorted by finish time', () => {
+  const e = ev('stepnoy-zvuk');
+  const places = e.nodes.filter((n) => n.k === 'place' && n.fx == null).slice(0, 4).map((n) => n.id);
+  const eng = new RouteEngine(e, state(e, { sel: places, ret: false }));
+  eng.compute();
+  const { alts, res } = eng.cur.r;
+  assert.equal(alts.length, 3);
+  assert.equal(alts[0], res, 'variant 1 is the chosen best route');
+  assert.equal(new Set(alts.map((a) => a.order.join())).size, 3, 'three different orders');
+  assert.ok(alts[0].end <= alts[1].end + 1e-6 && alts[1].end <= alts[2].end + 1e-6);
+});
+
+test('choosing variant 2 shows its order; my order has a single variant', () => {
+  const e = ev('stepnoy-zvuk');
+  const places = e.nodes.filter((n) => n.k === 'place' && n.fx == null).slice(0, 4).map((n) => n.id);
+  const eng = new RouteEngine(e, state(e, { sel: places, ret: false, alt: 1 }));
+  eng.compute();
+  assert.equal(eng.cur.r.res, eng.cur.r.alts[1]);
+  assert.equal(eng.cur.r.alt, 1);
+  const mine = new RouteEngine(e, state(e, { sel: places, ret: false, ord: 'mine', alt: 2 }));
+  mine.compute();
+  assert.equal(mine.cur.r.alts.length, 1);
+  assert.deepEqual(mine.cur.r.res.order, places);
+});
+
+test('a single stop has one variant', () => {
+  const e = ev('kult-progulka');
+  const eng = new RouteEngine(e, state(e, { sel: ['D'], alt: 2 }));
+  eng.compute();
+  assert.equal(eng.cur.r.alts.length, 1);
+  assert.equal(eng.cur.r.alt, 0);
+});

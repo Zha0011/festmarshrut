@@ -2898,3 +2898,18 @@ body[data-view='editor'] {
 .brand span {
   font-family: 'PT Serif', Georgia, serif;
 }
+
+/* W&D: order, auto time, choosing on the map and route variants 1/2/3 (planner + «Мой план») */
+.wd-ctl { display: grid; gap: 8px; margin: 0 0 12px; }
+.wd-ctl .chips { flex-wrap: wrap; }
+.wd-alts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.wd-alt {
+  display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: var(--r-2);
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit;
+}
+.wd-alt b { font-size: 14px; }
+.wd-alt span { font-size: 13px; color: var(--ink-2); }
+.wd-alt small { font-size: 12px; color: var(--mut); line-height: 1.35; }
+.wd-alt:hover { border-color: var(--line-2); }
+.wd-alt[aria-pressed='true'] { border-color: var(--acc); background: var(--acc-soft); }
+.wd-alt:focus-visible { outline: none; box-shadow: var(--ring); }
