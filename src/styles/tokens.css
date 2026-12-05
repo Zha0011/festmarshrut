@@ -1,0 +1,81 @@
+/* Design tokens. Light is the default; [data-theme=dark] overrides. */
+:root {
+  color-scheme: light;
+  /* surfaces */
+  --bg: #f6f4f0;
+  --bg-2: #eeebe5;
+  --surface: #ffffff;
+  --surface-2: #faf9f7;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --line: #e4dfd6;
+  --line-2: #d6cfc3;
+  /* text */
+  --ink: #17181b;
+  --ink-2: #3a3b40;
+  --mut: #6c6a66;
+  --mut-2: #97938c;
+  /* brand & semantic */
+  --acc: #d4532a;
+  --acc-ink: #ffffff;
+  --acc-soft: #fbe9e1;
+  --acc-hover: #bf4620;
+  --route: #ff5a2a;
+  --blue: #3d7bd9;
+  --blue-soft: #e5eefb;
+  --ok: #23845a;
+  --ok-soft: #e1f2e8;
+  --warn: #b7791f;
+  --warn-soft: #fbf0d9;
+  --bad: #c93545;
+  --bad-soft: #fbe5e7;
+  /* elevation */
+  --sh-1: 0 1px 2px rgba(23, 24, 27, 0.06), 0 1px 1px rgba(23, 24, 27, 0.04);
+  --sh-2: 0 4px 14px -4px rgba(23, 24, 27, 0.12), 0 2px 4px rgba(23, 24, 27, 0.05);
+  --sh-3: 0 18px 50px -16px rgba(23, 24, 27, 0.28), 0 6px 14px -6px rgba(23, 24, 27, 0.1);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--acc) 30%, transparent);
+  /* shape & rhythm */
+  --r-1: 8px;
+  --r-2: 12px;
+  --r-3: 16px;
+  --r-4: 22px;
+  --r-pill: 999px;
+  --gap: 16px;
+  --page: 1280px;
+  --hd: 64px;
+  /* motion */
+  --t-fast: 120ms;
+  --t: 200ms;
+  --t-slow: 360ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121316;
+  --bg-2: #191a1e;
+  --surface: #1d1e23;
+  --surface-2: #23252a;
+  --surface-glass: rgba(29, 30, 35, 0.86);
+  --line: #2e3036;
+  --line-2: #3b3e45;
+  --ink: #f2efe9;
+  --ink-2: #d4d0c9;
+  --mut: #a19d96;
+  --mut-2: #77746e;
+  --acc: #ef7448;
+  --acc-ink: #1a0f0a;
+  --acc-soft: #3a2219;
+  --acc-hover: #ff8a5f;
+  --route: #ff7a45;
+  --blue: #6aa2f5;
+  --blue-soft: #1d2a40;
+  --ok: #4cc28b;
+  --ok-soft: #173126;
+  --warn: #e3a94a;
+  --warn-soft: #33281a;
+  --bad: #f2707e;
+  --bad-soft: #3a1d22;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+  --sh-3: 0 22px 60px -18px rgba(0, 0, 0, 0.75);
+}
