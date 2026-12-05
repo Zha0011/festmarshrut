@@ -264,10 +264,11 @@ export class RouteEngine {
     const n = this.M.NODES[p], w = this.S.win && this.S.win[p];
     return w ? { fx: w.fx, open: w.open, close: w.close } : { fx: n.fx, open: n.open, close: n.close };
   }
-  /** the visitor's order («Мой порядок») or the graph's order (the optimiser decides) */
+  /** stops in the visitor's order («Мой порядок») or in the graph's order (the optimiser decides).
+      A stop may be any node: a room, or a building entrance chosen on the district map. */
   ordered(ids) {
-    const P = this.M.PLACES;
-    return this.S.ord === 'mine' ? ids.filter((p) => P.includes(p)) : P.filter((p) => ids.includes(p));
+    const { NODES, PLACES } = this.M, ok = ids.filter((p) => NODES[p]);
+    return this.S.ord === 'mine' ? ok : PLACES.filter((p) => ok.includes(p)).concat(ok.filter((p) => !PLACES.includes(p)));
   }
   get ready() {
     return !!(this.M.GATES.length && this.M.PLACES.length);

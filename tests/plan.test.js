@@ -72,3 +72,118 @@ test('auto time with an impossible limit stays at the floor', () => {
   eng.compute();
   THREE.forEach((p) => assert.ok(Number.isInteger(eng.S.vis[p]) && eng.S.vis[p] >= 5, p + ' ' + eng.S.vis[p]));
 });
+
+/* ---------- plan model (src/nav/plan.js) ---------- */
+import { emptyPlan, addStop, removeStop, moveStop, defaultStart, engineState, restorePlan } from '../src/nav/plan.js';
+
+const IT = 'itfest-2026'; // 2026-12-04: 1 = «Церемония открытия» 09:00–10:00 (mvc-arena), 2 = «Доклады» (mvc-arena), 3 = «Робо-полигон» 10:30–20:00
+const D1 = new Date(2026, 11, 1); // a day before IT Fest: dates are the event's own
+const PROFILE = { age: 30, h: 170, w: 70, mob: 'free', stepFree: false, rest: false };
+
+test('a short session must be reached by its start', () => {
+  const p = emptyPlan();
+  assert.ok(addStop(p, nav, { ev: IT, i: 1 }, D1).ok);
+  assert.equal(p.stops[0].node, 'mvc-arena');
+  assert.deepEqual(p.stops[0].win, { fx: 540 });
+  assert.equal(p.stops[0].min, 60);
+  assert.equal(p.date, '2026-12-04');
+});
+
+test('a long session is a window with 30 minutes', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 3 }, D1);
+  assert.deepEqual(p.stops[0].win, { open: 630, close: 1200 });
+  assert.equal(p.stops[0].min, 30);
+});
+
+test('same room: the second session replaces the first', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 1 }, D1);
+  const r = addStop(p, nav, { ev: IT, i: 2 }, D1);
+  assert.equal(r.ok, true);
+  assert.equal(p.stops.length, 1);
+  assert.equal(r.replaced, 'Церемония открытия');
+  assert.equal(p.stops[0].i, 2);
+});
+
+test('a session of another day is refused', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 1 }, D1);
+  const r = addStop(p, nav, { ev: 'demo-alem-talk', i: 0 }, D1);
+  assert.equal(r.ok, false);
+  assert.match(r.msg, /4 декабря/);
+  assert.equal(p.stops.length, 1);
+});
+
+test('the ninth stop is refused', () => {
+  const p = emptyPlan();
+  const rooms = nav.M.PLACES.slice(0, 9);
+  rooms.slice(0, 8).forEach((node) => assert.ok(addStop(p, nav, { node }).ok));
+  assert.equal(addStop(p, nav, { node: rooms[8] }).ok, false);
+  assert.equal(p.stops.length, 8);
+});
+
+test('rooms and buildings get their default minutes; remove and move work', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { node: 'mvc-arena' });
+  addStop(p, nav, { b: ev.buildings[0].id });
+  assert.equal(p.stops[0].min, 60); // node.v of the arena
+  assert.equal(p.stops[1].min, 20);
+  assert.equal(p.stops[1].win, undefined);
+  moveStop(p, p.stops[1].node, -1);
+  assert.equal(p.stops[0].min, 20);
+  removeStop(p, 'mvc-arena');
+  assert.equal(p.stops.length, 1);
+});
+
+test('default start time', () => {
+  const p = emptyPlan();
+  assert.equal(defaultStart(p, new Date(2026, 11, 4, 10, 7)), 600);
+  addStop(p, nav, { ev: IT, i: 1 }, D1);
+  assert.equal(defaultStart(p, new Date(2026, 11, 4, 10, 7)), 610);
+  assert.equal(defaultStart(p, new Date(2026, 11, 1, 10, 7)), 520);
+});
+
+test('engine state follows the plan', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 3 }, D1);
+  addStop(p, nav, { ev: IT, i: 1 }, D1);
+  p.from = { x: 442, y: 330 };
+  p.ord = 'mine';
+  const { S, err } = engineState(p, PROFILE, nav, new Date(2026, 11, 1));
+  assert.equal(err, undefined);
+  assert.deepEqual(S.sel, ['mvc-hall1', 'mvc-arena']);
+  assert.deepEqual(S.win['mvc-arena'], { fx: 540 });
+  assert.equal(S.vis['mvc-hall1'], 30);
+  assert.equal(S.gate, START);
+  assert.equal(S.ord, 'mine');
+  assert.equal(S.ret, false);
+  assert.equal(S.age, 30);
+});
+
+test('a start far from every path is an error', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { node: 'mvc-arena' });
+  p.from = { x: -5000, y: -5000 };
+  assert.ok(engineState(p, PROFILE, nav).err);
+});
+
+test('restore drops stops whose place is gone', () => {
+  const p = restorePlan({ ...emptyPlan(), stops: [{ node: 'mvc-arena', title: 'Арена', min: 60 }, { node: 'no-such-node', title: 'x', min: 20 }] }, nav);
+  assert.equal(p.stops.length, 1);
+  assert.equal(restorePlan(null, nav).stops.length, 0);
+});
+
+test('a building entrance (not a room) can be a stop', () => {
+  const bn = nav.buildingNode(ev.buildings[0].id, 500, 310);
+  assert.ok(bn && !nav.M.PLACES.includes(bn));
+  const eng = engine({ sel: [bn, 'mvc-arena'], vis: { [bn]: 20, 'mvc-arena': 20 } });
+  eng.compute();
+  assert.deepEqual(eng.cur.r.res.order.slice().sort(), [bn, 'mvc-arena'].sort());
+});
+
+test('during a multi-day event the plan is for today', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 1 }, new Date(2026, 11, 5, 9));
+  assert.equal(p.date, '2026-12-05');
+});
