@@ -95,6 +95,11 @@ export function engineState(plan, profile, nav, now = new Date()) {
 export function restorePlan(raw, nav) {
   const p = Object.assign(emptyPlan(), raw && typeof raw === 'object' ? raw : {});
   p.stops = (Array.isArray(p.stops) ? p.stops : []).filter((x) => x && nav.M.NODES[x.node]).slice(0, MAX_STOPS);
+  /* sessions keep their current length as the auto-time cap (also for plans saved before it existed) */
+  p.stops.forEach((x) => {
+    const s = x.ev != null && getDistrictEvent(x.ev)?.sessions[x.i];
+    if (s) { x.cap = s.end - s.start; x.min = Math.min(x.min, x.cap); }
+  });
   if (!p.stops.some((x) => x.ev)) p.date = null;
   return p;
 }

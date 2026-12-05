@@ -216,3 +216,8 @@ test('a session stop carries its length as the cap for auto time', () => {
   const { S } = engineState(p, PROFILE, nav, D1);
   assert.deepEqual(S.cap, { 'mvc-arena': 105, 'mvc-hall1': 570 });
 });
+
+test('restore fills the cap of a session saved without it', () => {
+  const raw = { date: '2026-12-04', stops: [{ node: 'mvc-arena', title: 'Тьюринг-арена', ev: IT, i: 5, win: { fx: 840 }, min: 130 }] };
+  assert.equal(restorePlan(raw, nav).stops[0].cap, 105);
+});
