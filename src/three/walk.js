@@ -16,6 +16,7 @@ import { esc } from '../core/util.js';
 import { Character } from './character.js';
 import { SegGrid, sweep, rayBlock } from './collide.js';
 import { contextWalls } from './districtBuilders.js';
+import { routeStops } from '../nav/legs.js';
 
 const icon = (id) => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const WALK = 2.1, RUN = 5.6, RADIUS = 0.38, HEAD = 1.55, EYE = 1.62;
@@ -408,8 +409,12 @@ export class WalkController {
     if (!legs || !legs.length || !legs[0].nodes) return null;
     if (this._rn !== legs) {
       this._rn = legs;
-      this._rnodes = legs.flatMap((l, i) => (i ? l.nodes.slice(1) : l.nodes)).map((id) => this.N[id]).filter(Boolean);
+      const rs = routeStops(legs);
+      this._rnodes = rs.nodes.map((id) => this.N[id]);
+      this._rstops = rs.stops;
+      if (this._rnodes.some((n) => !n)) { this._rnodes = this._rnodes.filter(Boolean); this._rstops = [{ i: this._rnodes.length - 1, id: legs[legs.length - 1].to, n: 1 }]; }
       this.ri = 0;
+      this.si = 0;
       this.arrived = false;
     }
     return this._rnodes;
@@ -431,16 +436,23 @@ export class WalkController {
       if (!this.arrived) { this.arrived = true; this.hint('Вы на месте', 5000); }
       return { done: true, target: R[R.length - 1] };
     }
+    /* a plan of several stops: count down to the next stop, and say so when one is reached */
+    const ST = this._rstops;
+    while (this.si < ST.length - 1 && ST[this.si].i <= this.ri) {
+      const s = ST[this.si++];
+      this.hint(`Остановка ${s.n}: ${s.title || this.N[s.id]?.n || 'на месте'}`, 4000);
+    }
+    const stop = ST[this.si], end = stop ? stop.i : R.length - 1;
     const next = R[this.ri + 1], np = P(next);
     let rem = Math.hypot(np.x - this.pos.x, np.z - this.pos.z);
-    for (let j = this.ri + 1; j < R.length - 1; j++) { const a = P(R[j]), b = P(R[j + 1]); rem += Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z); }
+    for (let j = this.ri + 1; j < end; j++) { const a = P(R[j]), b = P(R[j + 1]); rem += Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z); }
     /* what happens at the next node */
     let note = '';
     const cur = R[this.ri];
     if (next.b && !cur.b) note = `Вход в ${W.B[next.b]?.short || 'здание'}`;
     else if (!next.b && cur.b) note = 'Выход на улицу';
     else if ((next.floor || 0) !== (cur.floor || 0)) note = `${(next.floor || 0) > (cur.floor || 0) ? 'Поднимитесь' : 'Спуститесь'}: ${floorName(this.ev, next.floor || 0)} — клавиша E`;
-    return { next, np, rem, note };
+    return { next, np, rem, note, stop: ST.length > 1 ? { ...stop, of: ST.length } : null };
   }
 
   /* ---------- frame ---------- */
@@ -614,7 +626,8 @@ export class WalkController {
         const R = this._rnodes, dest = R[R.length - 1];
         const fl = (tr.next.floor || 0) !== this.level ? ` · ${floorName(this.ev, tr.next.floor || 0)}` : '';
         this.$('[data-next]').textContent = `${m2(tr.rem)} · ${Math.max(1, Math.round(tr.rem / 1.3 / 60))} мин`;
-        this.$('[data-eta]').textContent = `до: ${dest.n || (dest.b && (this.world.B[dest.b]?.short || this.world.B[dest.b]?.name)) || 'точки на карте'}${fl}`;
+        const st = tr.stop, sn = st && !st.exit ? st.title || this.N[st.id]?.n : null;
+        this.$('[data-eta]').textContent = st ? (st.exit ? `обратно к старту${fl}` : `до: ${sn || 'остановки'} · ${st.n} из ${st.of}${fl}`) : `до: ${dest.n || (dest.b && (this.world.B[dest.b]?.short || this.world.B[dest.b]?.name)) || 'точки на карте'}${fl}`;
       }
     } else cmp.hidden = true;
   }

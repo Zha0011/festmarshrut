@@ -56,8 +56,9 @@ export const app = {
     const u = auth.me(), v = this.view, tab = (v === 'explore' && this.params?.tab) || '', dark = document.documentElement.dataset.theme === 'dark';
     const link = (h, t, ic, on, cls = '') => `<a href="${h}" class="hd-link ${cls}"${on ? ' aria-current="page"' : ''} title="${t}">${icon(ic)}<span>${t}</span></a>`;
     let n = link('#', 'Главная', 'star', v === 'home')
-      + link('#explore', 'Карта', 'compass', v === 'explore' && !['events', 'places', 'my'].includes(tab))
+      + link('#explore', 'Карта', 'compass', v === 'explore' && !['events', 'places', 'plan', 'my'].includes(tab))
       + link('#explore/events', 'События', 'calendar', tab === 'events')
+      + link('#explore/plan', 'Мой план', 'clock', tab === 'plan')
       + link('#explore/places', 'Места', 'building', tab === 'places', 'hd-x')
       + link('#explore/my', 'Мои события', 'bell', tab === 'my', 'hd-x');
     if (u && u.type === 'organizer') n += link('#org', 'Организатору', 'flag', ['org', 'editor', 'discover', 'planner', 'event', 'calendar'].includes(v), 'hd-x');
@@ -107,7 +108,7 @@ export const app = {
     if (hs === '') return this.mount('home', {});
     let xp = null;
     if (hs === 'explore') xp = {};
-    else if ((m = /^explore\/(events|places|route|my|profile)$/.exec(hs))) xp = { tab: m[1] };
+    else if ((m = /^explore\/(events|places|plan|route|my|profile)$/.exec(hs))) xp = { tab: m[1] };
     else if ((m = /^explore\/ev-([\w-]+)$/.exec(hs))) xp = { ev: m[1] };
     if (xp) {
       /* already on the map: switch the panel instead of reloading the 3D scene */

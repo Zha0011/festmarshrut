@@ -1,6 +1,30 @@
-# Astana Smart District — события и 3D-карта технорайона EXPO
+# Wander & Discover (W&D) — события и 3D-карта района EXPO
 
-(formerly «Фестмаршрут 2.0»)
+(formerly «Astana Smart District», «Фестмаршрут 2.0»)
+
+## «Мой план» на 3D-карте (`#explore/plan`)
+
+Планировщик прошлой версии W&D теперь работает прямо на 3D-карте района.
+
+- **Остановки.** Кнопка «+ В план» есть у каждого сеанса в карточке события, у помещения и у здания. В плане до 8 остановок, все на один день.
+  - Сеанс до 2 часов (доклад, церемония): надо прийти к началу, по умолчанию закладывается весь сеанс.
+  - Сеанс длиннее (выставка, хакатон): открыт «с… до…», по умолчанию 30 минут.
+  - В одном зале одна остановка: второй сеанс заменяет первый.
+- **Настройки.** Откуда (моё местоположение, точка на карте или центр карты), начало, сколько у вас времени, режим маршрута (8 режимов), «Самый быстрый порядок» или «Мой порядок» со стрелками, «Распределить всё время автоматически», минуты на остановке (− / +), «Вернуться к старту».
+- **Данные о человеке** (возраст, рост, вес, способ передвижения, без ступеней, передышки) берутся из профиля. Гость заполняет их в панели.
+- **Результат.** Итог и «В запасе / Перебор», таймлайн, темп с разложением по множителям, объяснение режима («длиннее на 40 м, но без лестниц»), «Как успеть» с кнопкой «Убрать», расписание с временем прихода. На карте трубка маршрута и номера остановок.
+- **Демо-прогулка.** Точка идёт по плану с выбранной скоростью. Каждые 5 минут ходьбы скорость замеряется. Если вы не успеваете, появляется «Предлагаем новый маршрут» и кнопка «Принять».
+- **Пройти в 3D.** Прогулка начинается в старте плана, компас ведёт к следующей остановке («до: Тьюринг-арена · 2 из 4»).
+- План сохраняется в браузере: в аккаунте или в записи гостя, ключ `expo-district`.
+
+Код: `src/nav/plan.js` (модель плана), `src/views/plan.js` (панель), `src/nav/legs.js` (остановки для компаса). Изменения движка `src/nav/engine.js` обратно совместимы:
+- готовая модель графа;
+- старт с любого узла;
+- окна времени плана `S.win`;
+- `S.ord = 'mine'`;
+- `autoVis()`.
+
+Тесты: `tests/plan.test.js`. Дизайн и план: `docs/superpowers/`.
 
 A static web app about one real place: the EXPO tech district in Astana. The homepage lists what is happening there; every event opens on a 3D map built from OpenStreetMap, gets a route to its building, floor and room, and can be walked in third person, by day or on a snowy winter night. The older «festival with its own map» screens (map editor, «Пульт дня», planner) are archived for organizers. No server, no API keys, no paid services — data lives in `localStorage`, exactly like v1.
 
@@ -43,7 +67,7 @@ src/views/            home (events-first homepage), explore (map), auth, org; ar
 src/styles/           tokens, base, components, app, map, explore, home
 public/covers/        AI-generated event covers (WebP 640/1280); public/preview-district*.webp = still of our own 3D scene
 design/art-style.md   style bible used for the covers
-tests/                engine, district, env, walk, routes — 32 tests (`npm test`)
+tests/                engine, district, env, walk, routes, plan (`npm test`)
 ```
 
 ## Data model (schema v2)

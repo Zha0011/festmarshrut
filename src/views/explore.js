@@ -17,7 +17,7 @@ const ACC = {
   user: ['Пользователь', 'blue', 'Опубликовано пользователем этого браузера'],
 };
 /* the overview moved to the homepage; #explore/profile still renders the profile card */
-const TABS = [['events', 'События', 'calendar'], ['places', 'Места', 'building'], ['route', 'Маршрут', 'route'], ['my', 'Мои', 'star']];
+const TABS = [['events', 'События', 'calendar'], ['places', 'Места', 'building'], ['plan', 'План', 'clock'], ['route', 'Маршрут', 'route'], ['my', 'Мои', 'star']];
 const ICON = { start: 'flag', finish: 'pin', straight: 'arrow', left: 'left', right: 'right', 'slight-left': 'left', 'slight-right': 'right', 'sharp-left': 'left', 'sharp-right': 'right', stairs: 'stairs', elevator: 'elevator', enter: 'door', exit: 'door', crossing: 'walk', walk: 'walk' };
 const CAT_ICON = { it: 'chip', ai: 'spark', robotics: 'cube', education: 'star', business: 'ticket', science: 'star', exhibition: 'camera', conference: 'mic', hackathon: 'chip', entertainment: 'play', community: 'user' };
 const m2 = (m) => (m >= 1000 ? (m / 1000).toFixed(2).replace('.', ',') + ' км' : Math.round(m) + ' м');
@@ -217,6 +217,7 @@ class Explore {
     if (l) l.innerHTML = `<div class="xp-fail">${icon('alert')}<b>3D-карта недоступна</b><span>${esc(why)} Поиск, события и маршруты (текстом) работают в панели.</span></div>`;
   }
   destroy() {
+    this.planUI?.destroy();
     if (this.onResize) removeEventListener('resize', this.onResize);
     this.view?.dispose();
     this.view = null;
@@ -339,11 +340,55 @@ class Explore {
     let h = '';
     if (this.form) h = this.formHTML();
     else if (this.tab === 'route') h = this.routeHTML();
+    else if (this.tab === 'plan') h = this.planUI ? this.planUI.html() : '<div class="skel" style="height:120px"></div>';
     else if (this.sel && (this.tab === 'places' || this.tab === 'events') && this.sel.kind !== 'list') h = this.cardHTML(this.sel);
     else h = { explore: () => this.eventsHTML(), events: () => this.eventsHTML(), places: () => this.placesHTML(), my: () => this.myHTML(), profile: () => this.profileHTML() }[this.tab]();
     body.innerHTML = h;
     body.scrollTop = 0;
     this.renderFloors();
+    this.syncPlanMap();
+  }
+  /* ---------- «Мой план» (views/plan.js, loaded on first use) ---------- */
+  async loadPlan() {
+    if (this.planUI) return this.planUI;
+    if (!this._planP) this._planP = import('./plan.js').then(({ PlanUI }) => (this.planUI = new PlanUI(this)));
+    return this._planP;
+  }
+  /** one route on the map: the plan's while the plan tab is open, otherwise the A→B route */
+  syncPlanMap() {
+    if (this.tab === 'plan' && !this.form) {
+      if (!this.planUI) { this.loadPlan().then(() => X === this && this.tab === 'plan' && this.render()); return; }
+      this.planUI.sync();
+      this._planMap = true;
+    } else if (this._planMap) {
+      this._planMap = false;
+      this.planUI?.hide();
+      const r = this.rt.res;
+      this.view?.setRoute(r && !r.err ? [this.nav.leg(r)] : null);
+    }
+  }
+  async addToPlan(item) {
+    const P = await this.loadPlan();
+    if (X !== this) return;
+    if (P.add(item)) {
+      this.tab = 'plan';
+      this.sel = null;
+      history.replaceState(null, '', '#explore/plan');
+      this.app.params = { tab: 'plan' };
+      this.app.nav();
+      this.setSheet('half');
+      this.render();
+    }
+  }
+  /** wait for a click on the map: k = 'from' | 'to' | 'pub' | 'plan' */
+  startPick(k) {
+    this.pick = this.pick === k ? null : k;
+    const h = this.$('#xpPick');
+    h.hidden = !this.pick;
+    h.innerHTML = `${icon('cursor')}Нажмите на карту, здание или помещение <button class="btn sm ghost" data-a="pickcancel">Отмена</button>`;
+    if (this.pick && matchMedia('(max-width: 820px)').matches) this.setSheet('peek');
+    if (this.form) this.readForm(this.$('#pubForm'));
+    this.render();
   }
   evRow(e) {
     const s0 = e.sessions[0], n = s0 && s0.place.node ? this.byNode.get(s0.place.node) : null;
@@ -383,7 +428,7 @@ class Explore {
     if (s.kind === 'node') return back + this.nodeCard(s.id);
     if (s.kind === 'event') return back + this.eventCard(s.id);
     if (s.kind === 'point' || s.kind === 'ctx') return back + `<div class="xp-card"><h2>${esc(s.title || 'Точка на карте')}</h2><p class="muted">${esc(s.sub || 'Выбранное место')}</p>
-      <div class="btns"><button class="btn" data-a="to-here">${icon('route')}Маршрут сюда</button><button class="btn sec" data-a="from-here">Отсюда</button></div></div>`;
+      <div class="btns"><button class="btn" data-a="to-here">${icon('route')}Маршрут сюда</button><button class="btn sec" data-a="from-here">Отсюда</button>${n.k === 'place' ? `<button class="btn ghost" data-a="pl-add" data-node="${n.id}">${icon('plus')}В план</button>` : ''}</div></div>`;
     return back;
   }
   sessionsAt(pred) {
@@ -409,7 +454,7 @@ class Explore {
       ${b.orgs && b.orgs.length ? `<p><b>Организации:</b> ${b.orgs.map(esc).join(', ')}</p>` : ''}
       <p class="muted">${esc(b.info || '')}</p>
       ${b.web ? `<p><a class="link" href="${esc(b.web)}" target="_blank" rel="noopener">${esc(b.web.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a></p>` : ''}
-      <div class="btns"><button class="btn" data-a="inside" data-b="${b.id}">${icon('layers')}Войти внутрь</button><button class="btn sec" data-a="to-here">${icon('route')}Маршрут сюда</button></div>
+      <div class="btns"><button class="btn" data-a="inside" data-b="${b.id}">${icon('layers')}Войти внутрь</button><button class="btn sec" data-a="to-here">${icon('route')}Маршрут сюда</button><button class="btn ghost" data-a="pl-add" data-b="${b.id}">${icon('plus')}В план</button></div>
       <p class="xp-src">Источник: OpenStreetMap, ${esc(b.osm || '')} · © OpenStreetMap contributors</p>
     </div>
     ${here.length ? `<div class="xp-sec"><h3>События здесь</h3>${here.map((x) => this.sessRow(x)).join('')}</div>` : ''}
@@ -439,6 +484,7 @@ class Explore {
       <p class="xp-addr">${icon('clock')}${esc(whenText(e))}</p>
       <p class="xp-addr">${icon('ticket')}${esc(e.priceText || (e.price === 'paid' ? 'Платно' : 'Бесплатно'))}</p>
       <p>${esc(e.desc || '')}</p>
+      <p class="xp-rnote">${icon('plus')} у сеанса ниже добавляет его в «Мой план»: ассистент рассчитает порядок и время.</p>
       <p class="muted">Организатор: ${esc(e.org || '—')}${e.contact ? ' · ' + esc(e.contact) : ''}</p>
       <div class="btns">${e.reg ? `<a class="btn" href="${esc(e.reg)}" target="_blank" rel="noopener">${icon('link')}Регистрация</a>` : ''}<button class="btn sec" data-a="ev-route" data-ev="${e.id}">${icon('route')}Как добраться</button></div>
       ${mine ? `<div class="btns"><button class="btn sm ghost" data-a="edit" data-ev="${e.id}">${icon('edit')}Изменить</button><button class="btn sm danger" data-a="del" data-ev="${e.id}">${icon('trash')}Удалить</button></div>` : ''}
@@ -447,7 +493,7 @@ class Explore {
     <div class="xp-sec"><h3>Программа и места</h3>${e.sessions.map((s, i) => {
       const n = s.place.node ? this.byNode.get(s.place.node) : null;
       const where = n ? `${esc(n.n)} · ${esc(this.bName(n.b))}, ${esc(floorName(this.ev, n.floor || 0))}${n.demo ? ' · место на плане DEMO' : ''}` : s.place.b ? esc(this.bName(s.place.b)) : 'Точка на карте';
-      return `<div class="xp-sess"><span class="xp-time">${hm(s.start)}<br><small>${hm(s.end)}</small></span><span><b>${esc(s.title)}</b><span>${where}</span></span><button class="icon-btn sm" data-a="sess-go" data-ev="${e.id}" data-i="${i}" title="Маршрут сюда" aria-label="Маршрут сюда">${icon('route')}</button></div>`;
+      return `<div class="xp-sess"><span class="xp-time">${hm(s.start)}<br><small>${hm(s.end)}</small></span><span><b>${esc(s.title)}</b><span>${where}</span></span><button class="icon-btn sm" data-a="pl-add" data-ev="${e.id}" data-i="${i}" title="В мой план" aria-label="Добавить «${esc(s.title)}» в мой план">${icon('plus')}</button><button class="icon-btn sm" data-a="sess-go" data-ev="${e.id}" data-i="${i}" title="Маршрут сюда" aria-label="Маршрут сюда">${icon('route')}</button></div>`;
     }).join('')}</div>`;
   }
 
@@ -724,6 +770,9 @@ class Explore {
       if (this.$('#pubForm')) this.readForm(this.$('#pubForm'));
       this.form.place = place;
       this.render();
+    } else if (k === 'plan') {
+      this.planUI?.picked(place);
+      this.setSheet('half');
     } else this.setRouteEnd(k, place);
   }
 
@@ -775,6 +824,7 @@ class Explore {
     }
     else if (t.dataset.psel && t.value) { this.readForm(this.$('#pubForm')); this.form.place = t.value[0] === 'b' ? { b: t.value.slice(2) } : { node: t.value.slice(2) }; this.render(); }
     else if (t.name === 'cover') this.cover(t.files[0]);
+    else if (t.dataset.pl && this.planUI) this.planUI.change(t);
     else if (t.dataset.a === 'stepfree') { this.rt.stepFree = t.checked; this.compute(); }
   }
   onClick(e) {
@@ -812,6 +862,8 @@ class Explore {
     }
     const act = a.dataset.a;
     const V = this.view;
+    if (act === 'pl-add') return this.addToPlan(a.dataset.ev ? { ev: a.dataset.ev, i: +a.dataset.i } : a.dataset.b ? { b: a.dataset.b } : { node: a.dataset.node });
+    if (act.startsWith('pl-') && this.planUI && this.planUI.click(a)) return;
     switch (act) {
       case 'home': this.leave(); V?.resetView(); break;
       case 'locate': this.geolocate((p) => { this.select({ kind: 'point', x: p.x, y: p.y, title: 'Моё местоположение', sub: 'По данным геолокации браузера' }); }); break;
@@ -846,16 +898,7 @@ class Explore {
       case 'rpick': { const p = this.routePickValue(a.dataset.k, a.dataset.v, a.dataset.label); if (p) this.setRouteEnd(a.dataset.k, p); break; }
       case 'rbuild': this.compute(); break;
       case 'geo': this.geolocate((p) => this.setRouteEnd('from', p)); break;
-      case 'pickmap': {
-        this.pick = this.pick === a.dataset.k ? null : a.dataset.k;
-        const h = this.$('#xpPick');
-        h.hidden = !this.pick;
-        h.innerHTML = `${icon('cursor')}Нажмите на карту, здание или помещение <button class="btn sm ghost" data-a="pickcancel">Отмена</button>`;
-        if (this.pick && matchMedia('(max-width: 820px)').matches) this.setSheet('peek');
-        if (this.form) this.readForm(this.$('#pubForm'));
-        this.render();
-        break;
-      }
+      case 'pickmap': this.startPick(a.dataset.k); break;
       case 'pickcancel': this.pick = null; this.$('#xpPick').hidden = true; this.setSheet('half'); this.render(); break;
       case 'rclear': this.rt[a.dataset.k] = null; if (a.dataset.k === 'to') this.rt.toFloor = null; this.rt.res = null; V?.setRoute(null); this.render(); this.$(`[data-rq="${a.dataset.k}"]`)?.focus(); break;
       case 'rreset': this.rt = { from: null, to: null, stepFree: this.rt.stepFree, res: null }; V?.setRoute(null); this.render(); break;

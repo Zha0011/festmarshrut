@@ -1161,3 +1161,53 @@
     margin-left: auto;
   }
 }
+
+/* ---------- «Мой план» (views/plan.js) ---------- */
+.pl3 .xp-row h3 { margin: 0; }
+.pl3-stops { list-style: none; margin: 10px 0 4px; padding: 0; }
+.pl3-stop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pl3-n {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+  background: var(--route, #e0582f);
+}
+.pl3-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pl3-t .link { text-align: left; font-weight: 700; font-size: 14px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.pl3-t .link:hover { text-decoration: underline; }
+.pl3-t small { font-size: 12px; color: var(--mut); }
+.pl3-min { display: flex; align-items: center; gap: 2px; flex: none; }
+.pl3-min b { min-width: 26px; text-align: center; font-size: 14px; }
+.pl3-min small { font-size: 11px; color: var(--mut); margin-right: 2px; }
+.pl3-mv { display: flex; flex-direction: column; flex: none; }
+.pl3-mv .icon-btn { height: 18px; min-height: 18px; font-size: 12px; line-height: 1; }
+.pl3-set { display: grid; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.pl3-from { display: grid; gap: 6px; }
+.pl3-from > span { display: flex; flex-direction: column; }
+.pl3-from small { font-size: 12px; color: var(--mut); }
+.pl3-set .f { display: grid; gap: 4px; font-size: 12.5px; color: var(--mut); }
+.pl3-set .f input, .pl3-set .f select { font: inherit; font-size: 14px; color: var(--ink, inherit); padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg, transparent); min-width: 0; }
+.pl3-set .row2, .pl3-set .row3 { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pl3-set .row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pl3-me summary, .pl3-pace summary, .pl3-demo summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.pl3-me[open] { display: grid; gap: 8px; }
+.pl3-res { display: grid; gap: 10px; }
+.pl3-res .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pl3-res .act { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.pl3-go { flex-wrap: wrap; }
+.pl3-demo { display: grid; gap: 8px; }
+.pl3-demo .f { display: grid; gap: 4px; font-size: 12.5px; color: var(--mut); }
+.pl3-tl { margin: 0; }
+.pl3-n.off { background: var(--mut-2, #999); }
