@@ -1,8 +1,8 @@
-/* Legacy links → the district map.
+/* Old-style links.
 
-   The old «festival with its own map» screens (discover, calendar, planner, the
-   standalone 3D event page) are archived: visitors are sent to the homepage or the
-   district map, organizers keep them for preview (and reach them from #archive).
+   Events that live on the district map always open there. The W&D festival screens
+   (festival list, calendar, planner with its own map and 3D) are open to everyone;
+   #archive is the festival list.
    Pure function, unit-tested in tests/routes.test.js.
 
    @param hash     decoded location.hash without '#'
@@ -15,8 +15,7 @@ export function resolveLegacy(hash, isOrg, district = []) {
   let m;
   /* district events opened through an old-style link always go to the map */
   if ((m = /^(?:ev|event)-([\w-]+?)(?:\/(?:walk|3d))?$/.exec(h)) && inDistrict(m[1])) return '#explore/ev-' + m[1];
-  if (isOrg) return null;
-  if (h === 'events' || h === 'calendar' || h === 'archive') return '#';
-  if (/^(?:ev|event)-[\w-]+(?:\/(?:walk|3d))?$/.test(h)) return '#explore';
+  /* the W&D festival screens (list, calendar, planner with its own map and 3D) are open to everyone */
+  if (h === 'archive' && !isOrg) return '#events';
   return null;
 }
