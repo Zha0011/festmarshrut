@@ -2887,3 +2887,14 @@ body[data-view='editor'] {
   margin-top: 1px;
   color: var(--ok);
 }
+
+/* W&D logo: the serif «WD» with a route stroke and a star (from the previous site) */
+.brand svg.wd {
+  width: auto;
+  height: 34px;
+  overflow: visible;
+  color: var(--ink, currentColor);
+}
+.brand span {
+  font-family: 'PT Serif', Georgia, serif;
+}
