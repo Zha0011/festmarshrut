@@ -9,6 +9,7 @@ import { $, esc } from './core/util.js';
 import { icon } from './ui/ui.js';
 import { resolveLegacy } from './core/routes.js';
 import { listDistrictEvents } from './district/events.js';
+import { startI18n, langSwitch, lang } from './i18n/index.js';
 
 /* Views are code-split: the 3D engine and the editor load only when needed. */
 const VIEWS = {
@@ -66,7 +67,8 @@ export const app = {
       + link('#calendar', 'Календарь', 'grid', v === 'calendar', 'hd-x');
     if (u && u.type === 'organizer') n += link('#org', 'Организатору', 'flag', ['org', 'editor'].includes(v), 'hd-x');
     $('#nav').innerHTML = n;
-    let r = `<button class="icon-btn" data-nav="theme" aria-label="${dark ? 'Светлая тема' : 'Тёмная тема'}" title="${dark ? 'Светлая тема' : 'Тёмная тема'}">${icon(dark ? 'sun' : 'moon')}</button>`;
+    /* W&D: RU / KZ / EN */
+    let r = langSwitch() + `<button class="icon-btn" data-nav="theme" aria-label="${dark ? 'Светлая тема' : 'Тёмная тема'}" title="${dark ? 'Светлая тема' : 'Тёмная тема'}">${icon(dark ? 'sun' : 'moon')}</button>`;
     if (u) r += `<a class="hd-user" href="#account" title="Профиль"${v === 'auth' ? ' aria-current="page"' : ''}><span class="av">${esc((u.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="hd-uname">${esc(u.name)}</span></a><button class="icon-btn" data-nav="out" aria-label="Выйти" title="Выйти">${icon('logout')}</button>`;
     else r += `<a class="btn sm ghost hd-org" href="#welcome">Организаторам</a><a class="btn sm" href="#login" title="Профиль: вход и регистрация">${icon('user')}<span class="hd-in-t">Войти</span></a>`;
     $('#hdRight').innerHTML = r;
@@ -150,6 +152,8 @@ export const app = {
 
 /* header actions */
 $('#hd').addEventListener('click', (e) => {
+  const l = e.target.closest('[data-lang]');
+  if (l) return lang.set(l.dataset.lang);
   const b = e.target.closest('[data-nav]');
   if (!b) return;
   if (b.dataset.nav === 'theme') app.setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -173,5 +177,6 @@ window.addEventListener('storage', (e) => {
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 4), { passive: true });
 
 store.load();
+startI18n();
 app.setTheme(LS.get(K.theme, 'light') === 'dark' ? 'dark' : 'light');
 app.route();
