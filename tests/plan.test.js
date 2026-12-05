@@ -187,3 +187,12 @@ test('during a multi-day event the plan is for today', () => {
   addStop(p, nav, { ev: IT, i: 1 }, new Date(2026, 11, 5, 9));
   assert.equal(p.date, '2026-12-05');
 });
+
+import { routeStops } from '../src/nav/legs.js';
+test('the walk compass knows where each stop of a multi-leg route ends', () => {
+  const legs = [{ to: 'b', nodes: ['a', 'x', 'b'] }, { to: 'c', nodes: ['b', 'y', 'z', 'c'] }, { to: 'a', exit: true, nodes: ['c', 'a'] }];
+  const r = routeStops(legs);
+  assert.deepEqual(r.nodes, ['a', 'x', 'b', 'y', 'z', 'c', 'a']);
+  assert.deepEqual(r.stops, [{ i: 2, id: 'b', n: 1 }, { i: 5, id: 'c', n: 2 }, { i: 6, id: 'a', n: 3, exit: true }]);
+  assert.deepEqual(routeStops([{ to: 'b', nodes: ['a', 'b'] }]).stops, [{ i: 1, id: 'b', n: 1 }]);
+});
