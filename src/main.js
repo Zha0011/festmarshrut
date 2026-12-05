@@ -60,8 +60,11 @@ export const app = {
       + link('#explore/events', 'События', 'calendar', tab === 'events')
       + link('#explore/plan', 'Мой план', 'clock', tab === 'plan')
       + link('#explore/places', 'Места', 'building', tab === 'places', 'hd-x')
-      + link('#explore/my', 'Мои события', 'bell', tab === 'my', 'hd-x');
-    if (u && u.type === 'organizer') n += link('#org', 'Организатору', 'flag', ['org', 'editor', 'discover', 'planner', 'event', 'calendar'].includes(v), 'hd-x');
+      + link('#explore/my', 'Мои события', 'bell', tab === 'my', 'hd-x')
+      /* W&D: festivals with their own map (planner, 3D) and the calendar of all events */
+      + link('#events', 'Фестивали', 'map', ['discover', 'planner', 'event'].includes(v))
+      + link('#calendar', 'Календарь', 'grid', v === 'calendar', 'hd-x');
+    if (u && u.type === 'organizer') n += link('#org', 'Организатору', 'flag', ['org', 'editor'].includes(v), 'hd-x');
     $('#nav').innerHTML = n;
     let r = `<button class="icon-btn" data-nav="theme" aria-label="${dark ? 'Светлая тема' : 'Тёмная тема'}" title="${dark ? 'Светлая тема' : 'Тёмная тема'}">${icon(dark ? 'sun' : 'moon')}</button>`;
     if (u) r += `<a class="hd-user" href="#account" title="Профиль"${v === 'auth' ? ' aria-current="page"' : ''}><span class="av">${esc((u.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="hd-uname">${esc(u.name)}</span></a><button class="icon-btn" data-nav="out" aria-label="Выйти" title="Выйти">${icon('logout')}</button>`;

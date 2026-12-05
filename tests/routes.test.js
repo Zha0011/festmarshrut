@@ -4,13 +4,13 @@ import { resolveLegacy } from '../src/core/routes.js';
 
 const D = ['itfest-2026', 'demo-alem-talk'];
 
-test('visitors: archived festival pages go to the homepage or the district map', () => {
-  assert.equal(resolveLegacy('events', false, D), '#');
-  assert.equal(resolveLegacy('calendar', false, D), '#');
-  assert.equal(resolveLegacy('archive', false, D), '#');
-  assert.equal(resolveLegacy('ev-horizon-fest-2026', false, D), '#explore');
-  assert.equal(resolveLegacy('ev-horizon-fest-2026/walk', false, D), '#explore');
-  assert.equal(resolveLegacy('event-expo-navigator', false, D), '#explore');
+test('visitors: festival list, calendar and festival maps are open again (W&D)', () => {
+  assert.equal(resolveLegacy('events', false, D), null);
+  assert.equal(resolveLegacy('calendar', false, D), null);
+  assert.equal(resolveLegacy('ev-kult-progulka', false, D), null);
+  assert.equal(resolveLegacy('ev-kult-progulka/3d', false, D), null);
+  assert.equal(resolveLegacy('event-stepnoy-zvuk', false, D), null);
+  assert.equal(resolveLegacy('archive', false, D), '#events');
 });
 
 test('district events open on the map for everyone', () => {

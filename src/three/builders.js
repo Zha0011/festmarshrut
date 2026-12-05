@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FLOOR_H, TYPES, typeOf, kindOf, VERTICAL, inRect, rectCorners, outlineAt, levelHeight, levelSpan } from '../core/model.js';
 import { rng, hashStr } from '../core/util.js';
+import { buildDecor } from './decor.js';
 import { buildContext } from './districtBuilders.js';
 
 /* ---------- palette ---------- */
@@ -689,7 +690,8 @@ export function buildScene(ev, world, mats, opts = {}) {
   ev.nodes.forEach((n) => {
     if (n.k !== 'place') return;
     const type = typeOf(n), indoor = !!n.b;
-    const furnished = indoor && ev.context && n.fp; // district rooms: furniture comes from interiorBuilders.js
+    const decor = indoor && !ev.context && n.decor && n.fp; // themed halls (Дом культуры): furniture comes from decor.js
+    const furnished = (indoor && ev.context && n.fp) || decor; // district rooms: furniture comes from interiorBuilders.js
     const { bucket, radius } = placeModel(type, mats, k, indoor);
     const g = new THREE.Group();
     if (furnished) bucket.map.forEach((gs) => gs.forEach((x) => x.dispose()));
@@ -704,6 +706,12 @@ export function buildScene(ev, world, mats, opts = {}) {
       if (indoor) g.position.set(pos.x, 0.02, pos.z);
       else g.position.set(pos.x, pos.y, pos.z);
       parent.add(g);
+      if (decor) {
+        const dg = buildDecor(n.decor, n.fp.map(([x, y]) => world.toW(x, y)));
+        dg.userData.interior = true;
+        dg.traverse((m) => { if (m.isMesh) m.userData.pick = { kind: 'node', id: n.id }; });
+        parent.add(dg);
+      }
     }
     /* status ring (selected / in route / closed) */
     const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 1.02, radius * 1.02 + Math.max(0.6, radius * 0.1), 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0582f, transparent: true, opacity: 0.9, depthWrite: false }));

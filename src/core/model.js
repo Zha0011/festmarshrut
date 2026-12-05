@@ -55,6 +55,7 @@ export const TYPES = {
 };
 export const BUILDING_KINDS = { hall: 'Павильон со стеклом', block: 'Здание', tent: 'Шатёр', pavilion: 'Навес', sphere: 'Сфера' };
 export const ZONE_KINDS = { plaza: 'Площадь', lawn: 'Газон', water: 'Водоём', sand: 'Песок', parking: 'Парковка' };
+export const DECOR = new Set(['dombra', 'ornament', 'gallery']);
 export const PROP_KINDS = { tree: 'Дерево', pine: 'Ель', bush: 'Куст', bench: 'Скамейка', lamp: 'Фонарь', fountain: 'Фонтан', sculpture: 'Скульптура', flag: 'Флаг' };
 
 /* v1 events have no node.type — infer it from the name like v1 inferred icons */
@@ -146,6 +147,8 @@ export function clean(raw, id, opts = {}) {
     if (Array.isArray(n.acts)) o.acts = n.acts.filter((a) => typeof a === 'string' && a.trim()).slice(0, 8).map((a) => a.slice(0, 60));
     if (n.access) o.access = str(n.access, 200);
     if (n.demo) o.demo = 1;
+    /* themed hall interior (src/three/decor.js) */
+    if (o.k === 'place' && DECOR.has(n.decor)) o.decor = n.decor;
     /* room footprint (plan units, 4 corners) for drawn interiors */
     if (Array.isArray(n.fp) && n.fp.length === 4 && n.fp.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) o.fp = n.fp.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
     return o;
