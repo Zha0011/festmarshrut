@@ -8,6 +8,8 @@ import { verdict, paceHTML, scaleHTML } from '../ui/timeline.js';
 export { paceHTML };
 
 let P = null; // planner instance state
+/** «+4 мин» behind the fastest variant, or «столько же» when the difference rounds to nothing */
+const altGap = (d) => (d < 0.5 ? ' · столько же' : ' · +' + fmtD(d));
 
 export async function mount(root, params, app) {
   const ev = params.id === 'expo-district' ? (await import('../district/district.js')).getDistrict() : store.get(params.id);
@@ -50,6 +52,8 @@ class Planner {
       sel: (pl.sel || places.slice(0, 3)).filter((x) => places.includes(x)),
       vis: {}, start: Number.isFinite(pl.start) ? pl.start : ev.start, limit: pl.limit || ev.limit || p.limit || 180,
       ret: pl.ret ?? true, closed: new Set(ev.closed), off: new Set(ev.offPlaces), gate: pl.gate, exit: pl.exit,
+      /* W&D: «Мой порядок» / самый быстрый, авто-время, вариант маршрута 1/2/3 */
+      ord: pl.ord === 'mine' ? 'mine' : 'auto', auto: !!pl.auto, alt: Number.isInteger(pl.alt) ? pl.alt : 0,
     };
     ev.nodes.forEach((n) => { if (n.k === 'place') S.vis[n.id] = (pl.vis && pl.vis[n.id]) || n.v || 20; });
     return S;
@@ -57,7 +61,7 @@ class Planner {
   save() {
     const S = this.S, ST = this.ST;
     Object.assign(ST.p, { age: S.age, h: S.h, w: S.w, mob: S.mob, rest: S.rest, stepFree: S.stepFree });
-    ST.plans[this.ev.id] = { sel: S.sel, vis: S.vis, start: S.start, limit: S.limit, ret: S.ret, mode: S.mode, gate: S.gate, exit: S.exit };
+    ST.plans[this.ev.id] = { sel: S.sel, vis: S.vis, start: S.start, limit: S.limit, ret: S.ret, mode: S.mode, gate: S.gate, exit: S.exit, ord: S.ord, auto: S.auto, alt: S.alt };
     ST.save();
   }
   identity() {
@@ -194,7 +198,10 @@ class Planner {
       this.view.setCutaway(true);
       this.$('[data-t=cut]')?.setAttribute('aria-pressed', 'true');
     }
-    this.view.on('pick', (p) => this.inspect(p));
+    this.view.on('pick', (p) => {
+      if (this.tapMode && p && p.kind === 'node' && this.eng.M.NODES[p.id] && this.ev.nodes.some((n) => n.id === p.id && n.k === 'place')) return this.tapPlace(p.id);
+      this.inspect(p);
+    });
     this.view.on('floor', () => this.renderFloors());
     this.view.on('walk', (on) => {
       this.root.querySelector('.planner').classList.toggle('walking', on);
@@ -434,7 +441,7 @@ class Planner {
     if (!L) {
       const { r, o } = eng.cur, res = r.res;
       if (!S.sel.length) {
-        setH(dyn, `<div class="empty">${icon('pin')}<b>Маршрут пуст</b>Выберите места на карте или во вкладке «Места».</div>`);
+        setH(dyn, this.wdHTML(r) + `<div class="empty">${icon('pin')}<b>Маршрут пуст</b>${this.tapMode ? 'Нажмите на первое место на карте.' : 'Выберите места на карте или во вкладке «Места».'}</div>`);
         setH(al, '');
         setH(this.$('#explain'), '');
         setH(mb, `<div class="mb-sum"><span class="hint">Выберите места</span></div><button class="btn" data-tabgo="places">${icon('pin')}Выбрать места</button>`);
@@ -449,7 +456,7 @@ class Planner {
       }
       const [c, v] = verdict(o.limit - res.total);
       const dist = res.legs.reduce((s, g) => s + g.dist, 0), MM = metrics(M, res.legs);
-      let h = `<div class="sum">
+      let h = this.wdHTML(r) + `<div class="sum">
         <div class="sum-main"><span class="sum-big tnum">${fmtD(res.total)}</span><span class="hint tnum">из ${fmtD(o.limit)} · ${clock(o.start)}–${clock(res.end)}</span></div>
         <span class="pill ${c}">${v}</span></div>
         <div class="kpis">
@@ -467,7 +474,9 @@ class Planner {
       });
       r.unr.forEach((p) => (h += `<div class="note"><b>${esc(N[p].name)}: исключено из маршрута</b>Причина: ${esc(eng.why(p, o))}.</div>`));
       const hasFx = res.order.some((p) => N[p].fx != null);
-      h += `<p class="why">Ассистент перебрал ${r.tried} ${plural(r.tried, 'вариант', 'варианта', 'вариантов')} порядка${hasFx ? ' и выбрал самый быстрый, где вы успеваете к началу событий' : ' и выбрал самый быстрый'}. ${res.wait > 0.5 ? 'Ожидание ' + fmtD(res.wait) + '.' : ''}</p>`;
+      h += S.ord === 'mine'
+        ? `<p class="why">Порядок ваш: в той последовательности, в которой вы выбрали места. ${res.wait > 0.5 ? 'Ожидание ' + fmtD(res.wait) + '.' : ''}</p>`
+        : `<p class="why">Ассистент перебрал ${r.tried} ${plural(r.tried, 'вариант', 'варианта', 'вариантов')} порядка${r.alt ? ` и показывает вариант ${r.alt + 1}: ${res.end - r.alts[0].end < 0.5 ? 'по времени как самый быстрый, но в другом порядке' : 'он на ' + fmtD(res.end - r.alts[0].end) + ' дольше самого быстрого'}` : hasFx ? ' и выбрал самый быстрый, где вы успеваете к началу событий' : ' и выбрал самый быстрый'}. ${res.wait > 0.5 ? 'Ожидание ' + fmtD(res.wait) + '.' : ''}</p>`;
       setH(dyn, h);
       const ex = explain(M, S.mode, MM, eng.cur.f && eng.cur.f.res.order.length ? metrics(M, eng.cur.f.res.legs) : MM);
       setH(this.$('#explain'), `<div class="explain"><b>${esc(ex.head)}</b><p>${esc(ex.text)}</p>${ex.list.length ? `<ul>${ex.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`);
@@ -595,6 +604,7 @@ class Planner {
     const q = (s) => t.closest(s);
     let b;
     if ((b = q('[data-tab]')) && b.closest('.pl-tabs')) return this.setTab(b.dataset.tab);
+    if ((b = q('[data-wd]'))) return this.wdClick(b);
     if ((b = q('[data-tabgo]'))) return this.setTab(b.dataset.tabgo);
     if ((b = q('[data-m],[data-p]'))) {
       const id = b.dataset.m || b.dataset.p;
@@ -667,6 +677,52 @@ class Planner {
     this.tab = t;
     this.root.querySelectorAll('.pl-tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
     this.root.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== t));
+  }
+  /* ---------- W&D: variants 1/2/3, my order, auto time, choosing on the map ---------- */
+  wdHTML(r) {
+    const S = this.S, N = this.eng.M.NODES, nm = (id) => esc(N[id].short || N[id].name);
+    const alts = r.alts || [];
+    let h = `<div class="wd-ctl">
+      <div class="chips" role="radiogroup" aria-label="Порядок мест"><button class="chip" role="radio" data-wd="ord" data-v="auto" aria-pressed="${S.ord !== 'mine'}">Самый быстрый порядок</button><button class="chip" role="radio" data-wd="ord" data-v="mine" aria-pressed="${S.ord === 'mine'}">Мой порядок</button></div>
+      <div class="chips"><button class="chip" data-wd="tap" aria-pressed="${!!this.tapMode}">${icon('cursor')}Выбор на карте</button><button class="chip" data-wd="auto" aria-pressed="${!!S.auto}">${icon('clock')}Авто-время</button></div>`;
+    if (this.tapMode) h += `<p class="hint">Нажимайте на места на карте по очереди: 1, 2, 3… Повторное нажатие убирает место. Порядок станет вашим.</p>`;
+    if (S.ord !== 'mine' && alts.length > 1) {
+      h += `<div class="wd-alts" role="radiogroup" aria-label="Варианты маршрута">${alts.map((a, i) => `<button class="wd-alt" role="radio" data-wd="alt" data-i="${i}" aria-pressed="${r.alt === i}"><b>Вариант ${i + 1}</b><span class="tnum">${fmtD(a.total)}${i ? altGap(a.end - alts[0].end) : ' · быстрее всех'}${a.missed.length ? ' · опоздание' : ''}</span><small>${a.order.map(nm).join(' → ')}</small></button>`).join('')}</div>`;
+    }
+    return h + '</div>';
+  }
+  wdClick(b) {
+    const S = this.S, eng = this.eng, k = b.dataset.wd;
+    if (k === 'alt') S.alt = +b.dataset.i || 0;
+    else if (k === 'ord') {
+      if (b.dataset.v === 'mine' && S.ord !== 'mine' && eng.cur) {
+        /* «Мой порядок» starts from the route that is on screen */
+        const o = eng.cur.r.res.order;
+        S.sel = S.sel.slice().sort((x, y) => (o.indexOf(x) + 1 || 99) - (o.indexOf(y) + 1 || 99));
+      }
+      S.ord = b.dataset.v === 'mine' ? 'mine' : 'auto';
+      S.alt = 0;
+      if (S.ord === 'auto') this.tapMode = false; // the sequence of taps only matters in «Мой порядок»
+    } else if (k === 'auto') S.auto = !S.auto;
+    else if (k === 'tap') {
+      this.tapMode = !this.tapMode;
+      if (this.tapMode) {
+        if (S.ord !== 'mine') S.sel = [];
+        S.ord = 'mine';
+        toast('Нажимайте на места на карте в нужном порядке');
+      }
+    }
+    if (eng.L) return this.liveChange();
+    this.upd();
+  }
+  tapPlace(id) {
+    const S = this.S;
+    S.ord = 'mine';
+    S.sel = S.sel.includes(id) ? S.sel.filter((p) => p !== id) : S.sel.concat(id);
+    const n = S.sel.indexOf(id);
+    toast(n < 0 ? 'Убрано из маршрута' : `${n + 1}. ${this.eng.M.NODES[id].name}`);
+    if (this.eng.L) this.liveChange();
+    else this.upd();
   }
   toggle(id) {
     const S = this.S;

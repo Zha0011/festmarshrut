@@ -221,3 +221,32 @@ test('restore fills the cap of a session saved without it', () => {
   const raw = { date: '2026-12-04', stops: [{ node: 'mvc-arena', title: 'Тьюринг-арена', ev: IT, i: 5, win: { fx: 840 }, min: 130 }] };
   assert.equal(restorePlan(raw, nav).stops[0].cap, 105);
 });
+
+/* ---------- W&D: choosing the sequence by tapping the 3D map ---------- */
+import { tapStop } from '../src/nav/plan.js';
+test('taps on the map build the sequence in my order; a second tap removes', () => {
+  const p = emptyPlan();
+  assert.ok(tapStop(p, nav, { node: 'aitu-353' }, D1).ok);
+  assert.ok(tapStop(p, nav, { b: 'aitu' }, D1).ok);
+  assert.ok(tapStop(p, nav, { ev: IT, i: 3 }, D1).ok);
+  assert.equal(p.ord, 'mine');
+  assert.deepEqual(p.stops.map((s) => s.node), ['aitu-353', nav.resolve({ b: 'aitu' }).id, 'mvc-hall1']);
+  const r = tapStop(p, nav, { node: 'aitu-353' }, D1);
+  assert.ok(r.ok && r.removed);
+  assert.deepEqual(p.stops.map((s) => s.node), [nav.resolve({ b: 'aitu' }).id, 'mvc-hall1']);
+});
+
+test('a tap on an event marker picks its first session that has not ended', () => {
+  const p = emptyPlan();
+  tapStop(p, nav, { ev: IT }, new Date(2026, 11, 4, 12, 0)); // 12:00 on 4 Dec: registration and the opening are over
+  assert.equal(p.stops.length, 1);
+  assert.ok(p.stops[0].i >= 2, 'session ' + p.stops[0].i);
+});
+
+test('the plan keeps the chosen variant for the engine', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { node: 'aitu-353' }, D1);
+  p.alt = 2;
+  p.from = { x: 442, y: 330 };
+  assert.equal(engineState(p, PROFILE, nav, D1).S.alt, 2);
+});
