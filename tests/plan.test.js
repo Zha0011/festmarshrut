@@ -196,3 +196,23 @@ test('the walk compass knows where each stop of a multi-leg route ends', () => {
   assert.deepEqual(r.stops, [{ i: 2, id: 'b', n: 1 }, { i: 5, id: 'c', n: 2 }, { i: 6, id: 'a', n: 3, exit: true }]);
   assert.deepEqual(routeStops([{ to: 'b', nodes: ['a', 'b'] }]).stops, [{ i: 1, id: 'b', n: 1 }]);
 });
+
+test('auto time never gives a stop more than its session lasts', () => {
+  /* Тьюринг-арена 14:00–15:45: 105 minutes, however long the plan is */
+  const sel = [...THREE, 'mvc-arena'];
+  const eng = engine({ sel, vis: {}, start: 600, limit: 600, auto: true, win: { 'mvc-arena': { fx: 840 } }, cap: { 'mvc-arena': 105 } });
+  eng.compute();
+  assert.ok(eng.S.vis['mvc-arena'] <= 105, 'arena ' + eng.S.vis['mvc-arena']);
+  ['aitu-353', 'mvc-hall1', 'aitu-hall'].forEach((p) => assert.ok(eng.S.vis[p] >= 60, 'the others fill the morning before 14:00: ' + p + ' ' + eng.S.vis[p]));
+});
+
+test('a session stop carries its length as the cap for auto time', () => {
+  const p = emptyPlan();
+  addStop(p, nav, { ev: IT, i: 5 }, D1); // Тьюринг-арена 14:00–15:45
+  addStop(p, nav, { ev: IT, i: 3 }, D1); // Робо-полигон 10:30–20:00
+  assert.equal(p.stops[0].cap, 105);
+  assert.equal(p.stops[1].cap, 570);
+  p.from = { x: 442, y: 330 };
+  const { S } = engineState(p, PROFILE, nav, D1);
+  assert.deepEqual(S.cap, { 'mvc-arena': 105, 'mvc-hall1': 570 });
+});

@@ -150,7 +150,7 @@ export class PlanUI {
       case 'pl-up': case 'pl-down': moveStop(P, node, act === 'pl-up' ? -1 : 1); P.ord = 'mine'; this.changed(); return true;
       case 'pl-min': case 'pl-plus': {
         const s = P.stops.find((x) => x.node === node);
-        if (s) { s.min = Math.max(5, Math.min(600, s.min + (act === 'pl-min' ? -5 : 5))); P.auto = false; }
+        if (s) { s.min = Math.max(5, Math.min(s.cap || 600, s.min + (act === 'pl-min' ? -5 : 5))); P.auto = false; }
         if (this.eng && this.eng.L) this.liveChange(); else this.changed();
         return true;
       }

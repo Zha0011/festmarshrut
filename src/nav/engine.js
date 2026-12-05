@@ -355,11 +355,13 @@ export class RouteEngine {
     const S = this.S, o = this.baseOpts();
     const pl = o.sel.filter((p) => !S.off.has(p) && o.ctx.sp(o.origin, p) && (!o.ret || o.ctx.sp(p, o.exit)));
     if (!pl.length) return;
+    /* a session is never given more time than it lasts (S.cap, minutes per stop) */
+    const cap = (p) => (S.cap && S.cap[p]) || Infinity;
     const w = {};
-    pl.forEach((p) => (w[p] = S.vis[p] || 20));
+    pl.forEach((p) => (w[p] = Math.min(cap(p), S.vis[p] || 20)));
     pl.forEach((p) => (S.vis[p] = w[p]));
     const order = this.best(pl, o).order;
-    const set = (k) => pl.forEach((p) => (S.vis[p] = Math.max(5, Math.floor(w[p] * k))));
+    const set = (k) => pl.forEach((p) => (S.vis[p] = Math.min(cap(p), Math.max(5, Math.floor(w[p] * k)))));
     set(0);
     const m0 = this.simulate(order, o).missed.length;
     const ok = () => { const r = this.simulate(order, o); return r.total <= o.limit + 0.01 && r.missed.length <= m0; };
@@ -371,7 +373,7 @@ export class RouteEngine {
     set(lo);
     for (let grew = true, guard = 0; grew && guard < 2000; guard++) {
       grew = false;
-      for (const p of order) { S.vis[p]++; if (ok()) grew = true; else S.vis[p]--; }
+      for (const p of order) { if (S.vis[p] >= cap(p)) continue; S.vis[p]++; if (ok()) grew = true; else S.vis[p]--; }
     }
   }
   compute() {

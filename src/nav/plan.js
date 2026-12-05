@@ -24,7 +24,7 @@ function stopOf(nav, item, now) {
     if (!r || (r.off || 0) > FAR_M) return { err: 'Место этого сеанса не связано с дорожками на карте.' };
     const len = s.end - s.start, short = len <= SHORT_SESSION;
     const date = onDay(ev, todayISO(now)) ? todayISO(now) : ev.date;
-    return { node: r.id, title: s.title, ev: ev.id, i: item.i, win: short ? { fx: s.start } : { open: s.start, close: s.end }, min: short ? len : 30, date };
+    return { node: r.id, title: s.title, ev: ev.id, i: item.i, win: short ? { fx: s.start } : { open: s.start, close: s.end }, min: short ? len : 30, cap: len, date };
   }
   if (item.node) {
     const n = M.NODES[item.node];
@@ -83,11 +83,11 @@ export function engineState(plan, profile, nav, now = new Date()) {
   if ((r.off || 0) > FAR_M) return { err: `Точка старта в ${Math.round(r.off)} м от ближайшей пешеходной дорожки на карте. Выберите точку ближе к дорожкам.` };
   const S = {
     age: profile.age, h: profile.h, w: profile.w, mob: profile.mob, stepFree: !!profile.stepFree, rest: !!profile.rest,
-    sel: plan.stops.map((x) => x.node), vis: {}, win: {},
+    sel: plan.stops.map((x) => x.node), vis: {}, win: {}, cap: {},
     start: plan.start ?? defaultStart(plan, now), limit: plan.limit, ret: !!plan.ret,
     closed: new Set(), off: new Set(), mode: plan.mode, ord: plan.ord, auto: !!plan.auto, gate: r.id, exit: r.id,
   };
-  plan.stops.forEach((x) => { S.vis[x.node] = x.min; if (x.win) S.win[x.node] = x.win; });
+  plan.stops.forEach((x) => { S.vis[x.node] = x.min; if (x.win) S.win[x.node] = x.win; if (x.cap) S.cap[x.node] = x.cap; });
   return { S };
 }
 
